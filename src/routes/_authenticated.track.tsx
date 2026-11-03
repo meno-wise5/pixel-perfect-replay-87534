@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/AppShell";
 import { SymptomForm } from "@/components/SymptomForm";
 import { useApp } from "@/lib/store";
 import { SYMPTOMS, type Symptom } from "@/lib/symptoms";
+import { sendEntryToN8n } from "@/lib/n8n.functions";
 
 export const Route = createFileRoute("/_authenticated/track")({
   validateSearch: (s: Record<string, unknown>): { symptom?: Symptom } =>
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/_authenticated/track")({
 });
 
 function Track() {
-  const { addEntry } = useApp();
+  const { addEntry, session } = useApp();
   const { symptom } = Route.useSearch();
   const navigate = useNavigate();
   return (
@@ -33,6 +34,9 @@ function Track() {
           onSubmit={(e) => {
             addEntry(e);
             toast.success("Symptom saved", { description: `${e.symptom} · ${e.severity}/10` });
+            sendEntryToN8n({ data: { ...e, email: session?.email } })
+              .then((r) => { if (!r.ok) toast.error("Couldn't send to n8n", { description: `Status ${r.status}` }); })
+              .catch(() => toast.error("Couldn't send to n8n"));
             navigate({ to: "/dashboard" });
           }}
           onCancel={() => navigate({ to: "/dashboard" })}
