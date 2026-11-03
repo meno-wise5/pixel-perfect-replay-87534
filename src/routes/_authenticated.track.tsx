@@ -7,7 +7,7 @@ import { SYMPTOMS, type Symptom } from "@/lib/symptoms";
 
 export const Route = createFileRoute("/_authenticated/track")({
   validateSearch: (s: Record<string, unknown>): { symptom?: Symptom } =>
-    SYMPTOMS.includes(s.symptom as Symptom) ? { symptom: s.symptom as Symptom } : {},
+    SYMPTOMS.includes(s["symptom"] as Symptom) ? { symptom: s["symptom"] as Symptom } : {},
   head: () => ({
     meta: [
       { title: "Track Symptoms · MenoWise AI" },

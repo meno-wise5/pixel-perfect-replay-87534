@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
 });
 
-export function Card({ title, badge, children, className = "" }: { title: string; badge?: string; children: React.ReactNode; className?: string }) {
+export function Card({ title, badge, children, className = "" }: { title: string; badge?: string | undefined; children: React.ReactNode; className?: string }) {
   return (
     <section className={`rounded-3xl bg-card p-6 shadow-soft ${className}`}>
       <div className="mb-4 flex items-center gap-2">

@@ -16,14 +16,15 @@ export interface SymptomEntry {
   date: string;
   symptom: Symptom;
   severity: number;
-  durationMinutes?: number;
-  notes?: string;
+  durationMinutes?: number | undefined;
+  notes?: string | undefined;
   context: ContextTag;
   /** ISO timestamp (UTC) */
   createdAt: string;
-  sample?: boolean;
+  sample?: boolean | undefined;
 }
 
+export type EntryErrors = Partial<Record<"date" | "symptom" | "context" | "severity" | "durationMinutes", string>>;
 export type EntryInput = Omit<SymptomEntry, "id" | "createdAt" | "sample">;
 
 export function toLocalDateKey(d: Date): string {
@@ -33,7 +34,7 @@ export function toLocalDateKey(d: Date): string {
 }
 
 export function parseDateKey(key: string): Date {
-  const [y, m, d] = key.split("-").map(Number);
+  const [y = 1970, m = 1, d = 1] = key.split("-").map(Number);
   return new Date(y, m - 1, d);
 }
 
@@ -46,8 +47,8 @@ export function formatDate(key: string): string {
   });
 }
 
-export function validateEntry(input: Partial<EntryInput>): Record<string, string> {
-  const errors: Record<string, string> = {};
+export function validateEntry(input: { [K in keyof EntryInput]?: EntryInput[K] | undefined }): EntryErrors {
+  const errors: EntryErrors = {};
   if (!input.date || !/^\d{4}-\d{2}-\d{2}$/.test(input.date)) errors.date = "Please choose a date.";
   if (!input.symptom || !SYMPTOMS.includes(input.symptom)) errors.symptom = "Please select a symptom.";
   if (!input.context || !CONTEXT_TAGS.includes(input.context)) errors.context = "Please choose a context.";

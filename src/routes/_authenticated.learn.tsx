@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_authenticated/learn")({
   component: Learn,
 });
 
-const COMMON = [
+const COMMON: [string, string][] = [
   ["Hot flashes", "A sudden feeling of warmth, often in the face, neck or chest, that may come with flushing or sweating and pass after a few minutes."],
   ["Night sweats", "Episodes of heavy sweating during sleep, which can disturb rest and leave bedding damp."],
   ["Menstrual changes", "Periods may become irregular, lighter, heavier, closer together or further apart. Any unexpected bleeding is worth discussing with a professional."],

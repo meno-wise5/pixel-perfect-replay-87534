@@ -4,13 +4,13 @@ import { filterByDays, isValidEmail, neutralSummaries, validateEntry, type Sympt
 const base = { date: "2026-11-01", symptom: "Hot flashes" as const, context: "Not sure" as const };
 
 describe("symptom rules", () => {
-  it("rejects severity above 10", () => expect(validateEntry({ ...base, severity: 11 }).severity).toBeTruthy());
-  it("rejects severity below 0", () => expect(validateEntry({ ...base, severity: -1 }).severity).toBeTruthy());
+  it("rejects severity above 10", () => expect(validateEntry({ ...base, severity: 11 })["severity"]).toBeTruthy());
+  it("rejects severity below 0", () => expect(validateEntry({ ...base, severity: -1 })["severity"]).toBeTruthy());
   it("accepts severity 0 and 10", () => {
     expect(validateEntry({ ...base, severity: 0 })).toEqual({});
     expect(validateEntry({ ...base, severity: 10 })).toEqual({});
   });
-  it("requires a symptom", () => expect(validateEntry({ ...base, symptom: undefined, severity: 3 }).symptom).toBeTruthy());
+  it("requires a symptom", () => expect(validateEntry({ ...base, symptom: undefined, severity: 3 })["symptom"]).toBeTruthy());
   it("validates email", () => {
     expect(isValidEmail("a@b.co")).toBe(true);
     expect(isValidEmail("nope")).toBe(false);

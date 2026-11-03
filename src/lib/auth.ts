@@ -15,7 +15,7 @@ export interface AuthProvider {
 export const mockAuthProvider: AuthProvider = {
   async signIn(email) {
     await new Promise((r) => setTimeout(r, 700));
-    const name = email.split("@")[0].split(/[._-]/)[0] || "there";
+    const name: string = email.split("@")[0].split(/[._-]/)[0] || "there";
     return { email, displayName: name.charAt(0).toUpperCase() + name.slice(1) };
   },
   async signOut() {},

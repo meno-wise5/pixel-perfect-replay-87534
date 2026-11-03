@@ -10,14 +10,15 @@ import {
   SYMPTOMS,
   toLocalDateKey,
   validateEntry,
+  type EntryErrors,
   type ContextTag,
   type EntryInput,
   type Symptom,
 } from "@/lib/symptoms";
 
 interface Props {
-  initial?: Partial<EntryInput>;
-  submitLabel?: string;
+  initial?: { [K in keyof EntryInput]?: EntryInput[K] | undefined } | undefined;
+  submitLabel?: string | undefined;
   onSubmit: (e: EntryInput) => void;
   onCancel: () => void;
 }
@@ -29,11 +30,11 @@ export function SymptomForm({ initial, submitLabel = "Save", onSubmit, onCancel 
   const [severity, setSeverity] = useState<string>(initial?.severity?.toString() ?? "5");
   const [duration, setDuration] = useState(initial?.durationMinutes?.toString() ?? "");
   const [notes, setNotes] = useState(initial?.notes ?? "");
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<EntryErrors>({});
 
   const submit = (ev: React.FormEvent) => {
     ev.preventDefault();
-    const input: Partial<EntryInput> = {
+    const input: { [K in keyof EntryInput]?: EntryInput[K] | undefined } = {
       date,
       symptom,
       context,
@@ -147,6 +148,6 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
   );
 }
 
-function FieldError({ msg }: { msg?: string }) {
+function FieldError({ msg }: { msg?: string | undefined }) {
   return msg ? <p className="text-sm text-destructive">{msg}</p> : null;
 }
