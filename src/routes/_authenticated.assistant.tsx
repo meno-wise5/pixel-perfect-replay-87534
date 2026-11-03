@@ -41,7 +41,9 @@ function Assistant() {
   const [draft, setDraft] = useState("");
   const [thinking, setThinking] = useState(false);
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => end.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), [msgs, thinking]);
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [msgs, thinking]);
 
   const ask = (q: string) => {
     const text = q.trim();
