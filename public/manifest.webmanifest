@@ -1,0 +1,13 @@
+{
+  "name": "MenoWise AI",
+  "short_name": "MenoWise",
+  "description": "Stay in tune with your body, wherever you are in the journey.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF9F2",
+  "theme_color": "#5E9C96",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
