@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- App data and the mock session live in React context (`src/lib/store.tsx`); auth goes through the `AuthProvider` interface in `src/lib/auth.ts` so a real provider can replace the mock.
+- Signed-in pages live under the `_authenticated` pathless layout, which redirects to the login at `/` without a session.
