@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { toast } from "sonner";
 import { mockAuthProvider, type AuthProvider, type Session } from "./auth";
 import { sampleEntries, type EntryInput, type SymptomEntry } from "./symptoms";
 
@@ -24,6 +25,7 @@ export function AppProvider({ children, auth = mockAuthProvider }: { children: R
   const signOut = useCallback(async () => {
     await auth.signOut();
     setSession(null);
+    toast("You've been signed out", { description: "Your demo data stays only in this tab until you close it." });
   }, [auth]);
 
   const value = useMemo<AppState>(
