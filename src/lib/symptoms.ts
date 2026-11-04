@@ -1,3 +1,5 @@
+import type { Delivery } from "./delivery";
+
 export const SYMPTOMS = [
   "Hot flashes",
   "Night sweats",
@@ -22,10 +24,11 @@ export interface SymptomEntry {
   /** ISO timestamp (UTC) */
   createdAt: string;
   sample?: boolean | undefined;
+  delivery?: Delivery | undefined;
 }
 
 export type EntryErrors = Partial<Record<"date" | "symptom" | "context" | "severity" | "durationMinutes", string>>;
-export type EntryInput = Omit<SymptomEntry, "id" | "createdAt" | "sample">;
+export type EntryInput = Omit<SymptomEntry, "id" | "createdAt" | "sample" | "delivery">;
 
 export function toLocalDateKey(d: Date): string {
   const m = String(d.getMonth() + 1).padStart(2, "0");
