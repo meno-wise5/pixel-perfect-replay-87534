@@ -2,6 +2,7 @@ import { CheckCircle2, CircleAlert, Loader2, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useApp } from "@/lib/store";
 import type { SymptomEntry } from "@/lib/symptoms";
+import { FINDINGS_DISCLAIMER } from "@/lib/neutral";
 
 export function DeliveryStatus({ entry }: { entry: SymptomEntry }) {
   const { retryDelivery } = useApp();
