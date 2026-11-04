@@ -18,6 +18,14 @@ export function DeliveryStatus({ entry }: { entry: SymptomEntry }) {
           <Button variant="outline" size="sm" aria-label={`Retry delivery for ${entry.symptom} on ${entry.date}`} onClick={() => retryDelivery(entry.id)}><RotateCw className="h-3.5 w-3.5" /> Retry</Button>
         </>}
       </div>
+      {delivery.status === "delivered" && delivery.findings && (
+        <div className="mt-2 rounded-2xl border border-border bg-secondary/40 p-3 text-sm">
+          {delivery.findings.matched ? <>
+            <p className="font-medium">Related findings</p>
+            <p className="mt-1 whitespace-pre-line text-muted-foreground">{delivery.findings.summary}</p>
+          </> : <p className="text-muted-foreground">No research findings for this symptom yet.</p>}
+        </div>
+      )}
       {delivery.status === "failed" && <p className="max-w-md text-xs text-muted-foreground">{delivery.error}</p>}
     </div>
   );

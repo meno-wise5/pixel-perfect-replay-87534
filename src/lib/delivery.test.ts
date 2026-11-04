@@ -25,3 +25,16 @@ describe("n8n delivery", () => {
     expect(send).toHaveBeenCalledTimes(2);
   });
 });
+import { describe as d2, it as i2, expect as e2 } from "vitest";
+import { attemptDelivery as ad } from "./delivery";
+d2("findings", () => {
+  const input = { date: "2026-11-04", symptom: "Hot flashes", severity: 5, context: "Not sure" } as const;
+  i2("keeps matched summary", async () => {
+    const r = await ad(input, undefined, async () => ({ ok: true, findings: { matched: true, summary: "S" } }));
+    e2(r.status === "delivered" && r.findings).toEqual({ matched: true, summary: "S" });
+  });
+  i2("keeps unmatched", async () => {
+    const r = await ad(input, undefined, async () => ({ ok: true, findings: { matched: false, summary: "" } }));
+    e2(r.status === "delivered" && r.findings?.matched).toBe(false);
+  });
+});
