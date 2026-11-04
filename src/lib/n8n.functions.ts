@@ -2,8 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { CONTEXT_TAGS, SYMPTOMS } from "./symptoms";
 
-// Test webhook: only listens while "Listen for test event" is active in the n8n editor.
-const N8N_WEBHOOK_URL = "https://visionnex.app.n8n.cloud/webhook-test/bf799d41-ffe0-4af0-a02f-49930db95231";
+// Production webhook: receives one symptom event per POST while the workflow is active.
+const N8N_WEBHOOK_URL = "https://visionnex.app.n8n.cloud/webhook/lovable";
 
 const entrySchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -21,7 +21,7 @@ export const sendEntryToN8n = createServerFn({ method: "POST" })
     const res = await fetch(N8N_WEBHOOK_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ event: "symptom_saved", sentAt: new Date().toISOString(), entry: data }),
+      body: JSON.stringify({ event: "symptom.saved", record: data }),
     });
     if (!res.ok) {
       const body = await res.text();

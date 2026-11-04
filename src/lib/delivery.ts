@@ -18,7 +18,7 @@ export async function attemptDelivery(
     return {
       status: "failed",
       error: result.status === 404
-        ? "n8n isn't listening. Start ‘Listen for test event’ before retrying."
+        ? "n8n isn't listening. Make sure the workflow is active, then retry."
         : `n8n did not accept the entry (HTTP ${result.status}).`,
     };
   } catch {
