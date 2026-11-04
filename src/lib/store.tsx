@@ -18,7 +18,9 @@ interface AppState {
   retryDelivery: (id: string) => void;
 }
 
-const Ctx = createContext<AppState | null>(null);
+// Keep one context instance across hot reloads so providers and consumers always match.
+const g = globalThis as typeof globalThis & { __menowiseCtx?: React.Context<AppState | null> };
+const Ctx = (g.__menowiseCtx ??= createContext<AppState | null>(null));
 
 // All data lives in React state only — nothing is written to localStorage.
 export function AppProvider({ children, auth = mockAuthProvider }: { children: ReactNode; auth?: AuthProvider }) {
