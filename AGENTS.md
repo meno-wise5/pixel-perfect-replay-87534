@@ -11,3 +11,4 @@
 
 - App data and the mock session live in React context (`src/lib/store.tsx`); auth goes through the `AuthProvider` interface in `src/lib/auth.ts` so a real provider can replace the mock.
 - Signed-in pages live under the `_authenticated` pathless layout, which redirects to the login at `/` without a session.
+- Symptom delivery is coordinated in AppProvider, with shared indicators on history and dashboard; keep receipt state separate from symptom inputs so retries cannot create local duplicate entries. Edits resend real entries and are disabled during delivery to avoid stale receipts.

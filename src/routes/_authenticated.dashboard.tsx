@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, MessageCircleHeart, Plus } from "lucide-react";
 import { Disclaimer, PageHeader } from "@/components/AppShell";
 import { TrendsPanel } from "@/components/TrendsPanel";
+import { DeliveryStatus } from "@/components/DeliveryStatus";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { sortedEntries, useApp } from "@/lib/store";
@@ -62,10 +63,11 @@ function Dashboard() {
           ) : (
             <ul className="divide-y divide-border">
               {recent.map((e) => (
-                <li key={e.id} className="flex items-center justify-between py-3 text-sm">
-                  <div>
+                <li key={e.id} className="flex items-start justify-between gap-3 py-3 text-sm">
+                  <div className="min-w-0 space-y-1">
                     <p className="font-medium">{e.symptom}</p>
                     <p className="text-muted-foreground">{formatDate(e.date)}</p>
+                    <DeliveryStatus entry={e} />
                   </div>
                   <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold">{e.severity}/10</span>
                 </li>

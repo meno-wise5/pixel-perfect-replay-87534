@@ -4,6 +4,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/AppShell";
 import { SymptomForm } from "@/components/SymptomForm";
+import { DeliveryStatus } from "@/components/DeliveryStatus";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -93,9 +94,10 @@ function History() {
                   {formatDate(e.date)}{e.durationMinutes !== undefined && ` · ${e.durationMinutes} min`} · {e.context}
                 </p>
                 {e.notes && <p className="text-sm">{e.notes}</p>}
+                <DeliveryStatus entry={e} />
               </div>
               <div className="flex gap-2">
-                <Button variant="outline" size="sm" onClick={() => setEditing(e)}><Pencil className="h-4 w-4" /> Edit</Button>
+                <Button variant="outline" size="sm" disabled={e.delivery?.status === "sending"} onClick={() => setEditing(e)}><Pencil className="h-4 w-4" /> Edit</Button>
                 <Button variant="outline" size="sm" onClick={() => setDeleting(e)}><Trash2 className="h-4 w-4" /> Delete</Button>
               </div>
             </li>
