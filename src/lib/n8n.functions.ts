@@ -28,5 +28,10 @@ export const sendEntryToN8n = createServerFn({ method: "POST" })
       console.error(`n8n webhook failed [${res.status}]: ${body}`);
       return { ok: false as const, status: res.status };
     }
-    return { ok: true as const };
+    let raw: unknown = null;
+    try { raw = await res.json(); } catch { raw = null; }
+    const body = (Array.isArray(raw) ? raw[0] : raw) as { matched?: unknown; summary?: unknown } | null;
+    const matched = body?.matched === true || body?.matched === "true";
+    const summary = typeof body?.summary === "string" ? body.summary : "";
+    return { ok: true as const, findings: { matched: matched && summary.trim() !== "", summary } };
   });

@@ -2,10 +2,12 @@ import type { EntryInput } from "./symptoms";
 
 export type Delivery =
   | { status: "sending" }
-  | { status: "delivered"; deliveredAt: string }
+  | { status: "delivered"; deliveredAt: string; findings?: Findings | undefined }
   | { status: "failed"; error: string };
 
-export type DeliveryResult = { ok: true } | { ok: false; status: number };
+export type Findings = { matched: boolean; summary: string };
+
+export type DeliveryResult = { ok: true; findings?: Findings | undefined } | { ok: false; status: number };
 
 export async function attemptDelivery(
   input: EntryInput,
@@ -14,7 +16,7 @@ export async function attemptDelivery(
 ): Promise<Delivery> {
   try {
     const result = await send({ ...input, email });
-    if (result.ok) return { status: "delivered", deliveredAt: new Date().toISOString() };
+    if (result.ok) return { status: "delivered", deliveredAt: new Date().toISOString(), findings: result.findings };
     return {
       status: "failed",
       error: result.status === 404
