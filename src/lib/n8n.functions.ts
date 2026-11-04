@@ -33,6 +33,6 @@ export const sendEntryToN8n = createServerFn({ method: "POST" })
     try { raw = await res.json(); } catch { raw = null; }
     const body = (Array.isArray(raw) ? raw[0] : raw) as { matched?: unknown; summary?: unknown } | null;
     const matched = body?.matched === true || body?.matched === "true";
-    const summary = typeof body?.summary === "string" ? body.summary : "";
+    const summary = typeof body?.summary === "string" ? neutralizeSummary(body.summary) : "";
     return { ok: true as const, findings: { matched: matched && summary.trim() !== "", summary } };
   });

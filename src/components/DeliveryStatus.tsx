@@ -23,6 +23,7 @@ export function DeliveryStatus({ entry }: { entry: SymptomEntry }) {
           {delivery.findings.matched ? <>
             <p className="font-medium">Related findings</p>
             <p className="mt-1 whitespace-pre-line text-muted-foreground">{delivery.findings.summary}</p>
+            <p className="mt-2 text-xs text-muted-foreground">{FINDINGS_DISCLAIMER}</p>
           </> : <p className="text-muted-foreground">No research findings for this symptom yet.</p>}
         </div>
       )}
