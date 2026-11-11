@@ -13,6 +13,8 @@ export const Route = createFileRoute("/_authenticated/assistant")({
       { name: "description", content: "Ask preset questions about perimenopause and menopause in demo mode." },
       { property: "og:title", content: "AI Assistant (Demo) · MenoWise AI" },
       { property: "og:description", content: "Ask preset questions about perimenopause and menopause in demo mode." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Assistant,

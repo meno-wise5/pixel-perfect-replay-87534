@@ -10,6 +10,8 @@ export const Route = createFileRoute("/_authenticated/learn")({
       { name: "description", content: "Plain-language introductions to perimenopause, menopause and common symptoms." },
       { property: "og:title", content: "Learn · MenoWise AI" },
       { property: "og:description", content: "Plain-language introductions to perimenopause, menopause and common symptoms." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Learn,

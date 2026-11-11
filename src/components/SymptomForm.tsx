@@ -19,7 +19,7 @@ import {
 interface Props {
   initial?: { [K in keyof EntryInput]?: EntryInput[K] | undefined } | undefined;
   submitLabel?: string | undefined;
-  onSubmit: (e: EntryInput) => void;
+  onSubmit: (e: EntryInput) => void | Promise<void>;
   onCancel: () => void;
 }
 
@@ -31,8 +31,10 @@ export function SymptomForm({ initial, submitLabel = "Save", onSubmit, onCancel 
   const [duration, setDuration] = useState(initial?.durationMinutes?.toString() ?? "");
   const [notes, setNotes] = useState(initial?.notes ?? "");
   const [errors, setErrors] = useState<EntryErrors>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const submit = (ev: React.FormEvent) => {
+  const submit = async (ev: React.FormEvent) => {
     ev.preventDefault();
     const input: { [K in keyof EntryInput]?: EntryInput[K] | undefined } = {
       date,
@@ -46,7 +48,15 @@ export function SymptomForm({ initial, submitLabel = "Save", onSubmit, onCancel 
     if (date > toLocalDateKey(new Date())) errs.date = "The date can't be in the future.";
     setErrors(errs);
     if (Object.keys(errs).length) return;
-    onSubmit(input as EntryInput);
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      await onSubmit(input as EntryInput);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : "Your entry couldn't be saved. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const sevNum = Number(severity);
@@ -124,9 +134,10 @@ export function SymptomForm({ initial, submitLabel = "Save", onSubmit, onCancel 
         <Textarea id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Anything you'd like to remember…" />
       </div>
 
+      {submitError && <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">Your entry couldn't be saved: {submitError}</p>}
       <div className="flex gap-3">
-        <Button type="submit">{submitLabel}</Button>
-        <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
+        <Button type="submit" disabled={submitting}>{submitting ? "Saving…" : submitLabel}</Button>
+        <Button type="button" variant="outline" onClick={onCancel} disabled={submitting}>Cancel</Button>
       </div>
     </form>
   );

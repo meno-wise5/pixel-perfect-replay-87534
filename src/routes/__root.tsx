@@ -8,12 +8,22 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { AppProvider } from "../lib/store";
 import { Toaster } from "@/components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { supabase } from "@/integrations/supabase/client";
+import type { Session } from "@/lib/auth";
+
+function toIdentity(user: { id: string; email?: string | undefined; user_metadata?: Record<string, unknown> }): Session {
+  const email = user.email || "";
+  const metadataName = typeof user.user_metadata?.["display_name"] === "string" ? user.user_metadata["display_name"] : "";
+  const fallback = (email.split("@")[0] || "there").split(/[._-]/)[0] || "there";
+  const displayName = metadataName || fallback.charAt(0).toUpperCase() + fallback.slice(1);
+  return { id: user.id, email, displayName };
+}
 
 function NotFoundComponent() {
   return (
@@ -123,11 +133,35 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+  const [identity, setIdentity] = useState<Session | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void supabase.auth.getUser().then(({ data }) => {
+      if (!active) return;
+      setIdentity(data.user ? toIdentity(data.user) : null);
+      setAuthReady(true);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, authSession) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      if (!active) return;
+      setIdentity(authSession?.user ? toIdentity(authSession.user) : null);
+      setAuthReady(true);
+      void router.invalidate();
+      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
+    });
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [queryClient, router]);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <AppProvider>
+      <AppProvider identity={identity} authReady={authReady}>
         <Outlet />
         <Toaster position="top-center" />
       </AppProvider>

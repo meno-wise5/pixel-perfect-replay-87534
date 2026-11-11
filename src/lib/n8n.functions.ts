@@ -1,9 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { CONTEXT_TAGS, SYMPTOMS } from "./symptoms";
 import { neutralizeSummary } from "./neutral";
 
-// Production webhook: receives one symptom event per POST while the workflow is active.
+// Production webhook: one symptom event per POST while the workflow is active.
 const N8N_WEBHOOK_URL = "https://visionnex.app.n8n.cloud/webhook/lovable";
 
 const entrySchema = z.object({
@@ -13,16 +14,19 @@ const entrySchema = z.object({
   durationMinutes: z.number().min(0).optional(),
   notes: z.string().max(2000).optional(),
   context: z.enum(CONTEXT_TAGS),
-  email: z.string().email().max(255).optional(),
 });
 
 export const sendEntryToN8n = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => entrySchema.parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { data: userData, error: userError } = await context.supabase.auth.getUser();
+    if (userError || !userData.user) throw new Error("Unauthorized");
+    const record = { ...data, email: userData.user.email };
     const res = await fetch(N8N_WEBHOOK_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ event: "symptom.saved", record: data }),
+      body: JSON.stringify({ event: "symptom.saved", record }),
     });
     if (!res.ok) {
       const body = await res.text();

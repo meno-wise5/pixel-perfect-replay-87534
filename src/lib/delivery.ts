@@ -6,16 +6,14 @@ export type Delivery =
   | { status: "failed"; error: string };
 
 export type Findings = { matched: boolean; summary: string };
-
 export type DeliveryResult = { ok: true; findings?: Findings | undefined } | { ok: false; status: number };
 
 export async function attemptDelivery(
   input: EntryInput,
-  email: string | undefined,
-  send: (data: EntryInput & { email?: string | undefined }) => Promise<DeliveryResult>,
+  send: (data: EntryInput) => Promise<DeliveryResult>,
 ): Promise<Delivery> {
   try {
-    const result = await send({ ...input, email });
+    const result = await send(input);
     if (result.ok) return { status: "delivered", deliveredAt: new Date().toISOString(), findings: result.findings };
     return {
       status: "failed",

@@ -9,7 +9,8 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- App data and the mock session live in React context (`src/lib/store.tsx`); auth goes through the `AuthProvider` interface in `src/lib/auth.ts` so a real provider can replace the mock.
-- Signed-in pages live under the `_authenticated` pathless layout, which redirects to the login at `/` without a session.
-- Symptom delivery is coordinated in AppProvider, with shared indicators on history and dashboard; keep receipt state separate from symptom inputs so retries cannot create local duplicate entries. Edits resend real entries and are disabled during delivery to avoid stale receipts.
-- n8n research summaries are rewritten by `neutralizeSummary` (src/lib/neutral.ts) in the server function before storage, so prescriptive, diagnostic or predictive wording from n8n never reaches the app; the findings card always shows a "not medical advice" line.
+- The user's external Supabase project permanently stores profiles, symptom entries, daily check-ins, and quest completions. Private reads/writes use protected TanStack server functions in `src/lib/data.functions.ts`; derive `userId` from `requireSupabaseAuth`, never from client input.
+- Email/password auth lives at `/auth`, with public password recovery at `/reset-password`. Signed-in pages use the `_authenticated/route.tsx` gate; the single root auth-state listener keeps identity fresh and `src/start.ts` attaches bearer tokens to server functions.
+- AppProvider coordinates saved data and symptom delivery, with shared indicators on history and dashboard; keep receipt state separate from symptom inputs so retries cannot create duplicate entries. Edits resend real entries and are disabled during delivery to avoid stale receipts.
+- Daily check-ins, wellness quests, and My Meno Journey use the same saved-data provider and existing calm design; quests have no points, streaks, or gamification.
+- n8n research summaries are rewritten by `neutralizeSummary` (src/lib/neutral.ts) in the server function before storage, so prescriptive, diagnostic or predictive wording from n8n never reaches the app; the findings card always shows a "not medical advice" line. Preserve the production event shape and Excel evidence workflow.
