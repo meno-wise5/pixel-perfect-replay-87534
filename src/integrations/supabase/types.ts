@@ -14,7 +14,147 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      daily_checkins: {
+        Row: {
+          created_at: string
+          energy_level: number
+          entry_date: string
+          id: string
+          mood: string
+          notes: string | null
+          sleep_quality: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          energy_level: number
+          entry_date: string
+          id?: string
+          mood: string
+          notes?: string | null
+          sleep_quality: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          energy_level?: number
+          entry_date?: string
+          id?: string
+          mood?: string
+          notes?: string | null
+          sleep_quality?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string
+          id: string
+          life_stage: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string
+          id: string
+          life_stage?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          id?: string
+          life_stage?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      quest_completions: {
+        Row: {
+          completed_at: string
+          created_at: string
+          id: string
+          quest_name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string
+          created_at?: string
+          id?: string
+          quest_name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          created_at?: string
+          id?: string
+          quest_name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      symptom_entries: {
+        Row: {
+          context: string
+          created_at: string
+          delivered_at: string | null
+          delivery_error: string | null
+          delivery_status: string
+          duration_minutes: number | null
+          entry_date: string
+          findings_matched: boolean | null
+          findings_summary: string | null
+          id: string
+          notes: string | null
+          severity: number
+          symptom: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          context?: string
+          created_at?: string
+          delivered_at?: string | null
+          delivery_error?: string | null
+          delivery_status?: string
+          duration_minutes?: number | null
+          entry_date: string
+          findings_matched?: boolean | null
+          findings_summary?: string | null
+          id?: string
+          notes?: string | null
+          severity: number
+          symptom: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          context?: string
+          created_at?: string
+          delivered_at?: string | null
+          delivery_error?: string | null
+          delivery_status?: string
+          duration_minutes?: number | null
+          entry_date?: string
+          findings_matched?: boolean | null
+          findings_summary?: string | null
+          id?: string
+          notes?: string | null
+          severity?: number
+          symptom?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
