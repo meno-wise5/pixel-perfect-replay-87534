@@ -126,6 +126,26 @@
 }
 
 @utility bg-calm { background-image: var(--gradient-calm); }
+
+.symptom-choice-icon { transition: transform 180ms ease; }
+.symptom-choice:hover .symptom-choice-icon,
+.symptom-choice[aria-pressed="true"] .symptom-choice-icon { transform: rotate(-6deg) scale(1.06); }
+.save-bloom { animation: save-bloom 650ms ease-out both; }
+.save-sparkle { animation: save-sparkle 800ms ease-out both; }
+@keyframes save-bloom {
+  from { opacity: 0; transform: scale(0.85) rotate(-8deg); }
+  to { opacity: 1; transform: scale(1) rotate(0); }
+}
+@keyframes save-sparkle {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .symptom-choice-icon { transition: none; }
+  .symptom-choice:hover .symptom-choice-icon,
+  .symptom-choice[aria-pressed="true"] .symptom-choice-icon { transform: none; }
+  .save-bloom, .save-sparkle { animation: none; }
+}
 @layer base {
   body { font-family: var(--font-sans); }
   h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }

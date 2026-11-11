@@ -4,6 +4,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
+import { SymptomIcon } from "@/components/SymptomIcon";
+import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   CONTEXT_TAGS,
@@ -77,9 +79,13 @@ export function SymptomForm({ initial, submitLabel = "Save", onSubmit, onCancel 
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Symptom *</legend>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {SYMPTOMS.map((s) => (
-            <Chip key={s} active={symptom === s} onClick={() => setSymptom(s)}>{s}</Chip>
+            <Button key={s} type="button" variant="outline" aria-pressed={symptom === s} disabled={submitting} onClick={() => setSymptom(s)} className={cn("symptom-choice relative h-auto min-h-32 flex-col gap-3 whitespace-normal rounded-lg px-3 py-4 text-center", symptom === s ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary" : "border-border bg-card")}>
+              <SymptomIcon symptom={s} className="symptom-choice-icon h-12 w-12" />
+              <span className="min-h-10 text-sm leading-5">{s}</span>
+              {symptom === s && <Check aria-hidden="true" className="absolute right-2 top-2 text-primary" />}
+            </Button>
           ))}
         </div>
         <FieldError msg={errors.symptom} />
@@ -145,8 +151,9 @@ export function SymptomForm({ initial, submitLabel = "Save", onSubmit, onCancel 
 
 function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
       aria-pressed={active}
       onClick={onClick}
       className={cn(
@@ -155,7 +162,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       )}
     >
       {children}
-    </button>
+    </Button>
   );
 }
 

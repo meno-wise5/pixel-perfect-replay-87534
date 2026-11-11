@@ -1,9 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { toast } from "sonner";
+import { useState } from "react";
 import { PageHeader } from "@/components/AppShell";
 import { SymptomForm } from "@/components/SymptomForm";
+import { SymptomSaved } from "@/components/SymptomSaved";
 import { useApp } from "@/lib/store";
-import { SYMPTOMS, type Symptom } from "@/lib/symptoms";
+import { SYMPTOMS, type Symptom, type SymptomEntry } from "@/lib/symptoms";
 
 export const Route = createFileRoute("/_authenticated/track")({
   validateSearch: (search: Record<string, unknown>): { symptom?: Symptom } => SYMPTOMS.includes(search["symptom"] as Symptom) ? { symptom: search["symptom"] as Symptom } : {},
@@ -18,18 +19,18 @@ export const Route = createFileRoute("/_authenticated/track")({
   component: Track,
 });
 
-function Track() {
+export function Track() {
   const { addEntry } = useApp();
   const { symptom } = Route.useSearch();
   const navigate = useNavigate();
+  const [savedEntry, setSavedEntry] = useState<SymptomEntry | null>(null);
   return <>
     <PageHeader title="Track Symptoms" subtitle="Note what you're noticing. Only you decide what's relevant." />
     <div className="rounded-3xl bg-card p-6 shadow-soft md:p-8">
-      <SymptomForm key={symptom} initial={{ symptom }} onSubmit={async (entry) => {
-        await addEntry(entry);
-        toast.success("Symptom saved", { description: `${entry.symptom} · ${entry.severity}/10` });
-        await navigate({ to: "/dashboard" });
-      }} onCancel={() => navigate({ to: "/dashboard" })} />
+      {savedEntry ? <SymptomSaved entry={savedEntry} onAddAnother={() => setSavedEntry(null)} /> : <SymptomForm key={symptom} initial={{ symptom }} onSubmit={async (entry) => {
+        const saved = await addEntry(entry);
+        setSavedEntry(saved);
+      }} onCancel={() => navigate({ to: "/dashboard" })} />}
     </div>
   </>;
 }
