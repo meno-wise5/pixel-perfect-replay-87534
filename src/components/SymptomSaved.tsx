@@ -2,7 +2,7 @@ import { ArrowRight, Check, Flower2, Plus, Sparkles } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { SymptomIcon } from "@/components/SymptomIcon";
-import { formatDate, type SymptomEntry } from "@/lib/symptoms";
+import { describeEntry, type SymptomEntry } from "@/lib/symptoms";
 
 export function SymptomSaved({ entry, onAddAnother }: { entry: SymptomEntry; onAddAnother: () => void }) {
   return <section className="py-8 text-center" aria-labelledby="symptom-saved-title">
@@ -15,7 +15,7 @@ export function SymptomSaved({ entry, onAddAnother }: { entry: SymptomEntry; onA
     <p className="mx-auto mt-3 max-w-sm text-sm text-muted-foreground">Your symptom is saved. Your journey is yours, at your own pace.</p>
     <div className="mt-6 flex items-center justify-center gap-3 text-left">
       <SymptomIcon symptom={entry.symptom} />
-      <div><p className="font-medium">{entry.symptom}</p><p className="text-sm text-muted-foreground">{formatDate(entry.date)} · {entry.severity}/10</p></div>
+      <div><p className="font-medium">{entry.symptom}</p><p className="text-sm text-muted-foreground">{describeEntry(entry)}</p></div>
     </div>
     <div className="mt-8 flex flex-wrap justify-center gap-3">
       <Button asChild><Link to="/dashboard">Back to my journey <ArrowRight /></Link></Button>

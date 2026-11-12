@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterByDays, isValidEmail, neutralSummaries, validateEntry, type SymptomEntry } from "./symptoms";
+import { describeEntry, durationPhrase, filterByDays, isValidEmail, neutralSummaries, severityWord, validateEntry, type SymptomEntry } from "./symptoms";
 
 const base = { date: "2026-11-01", symptom: "Hot flashes" as const, context: "Not sure" as const };
 
@@ -28,5 +28,45 @@ describe("symptom rules", () => {
       "2026-11-04",
       "2026-11-10",
     ]);
+  });
+});
+
+describe("plain language entry summary", () => {
+  const entry = (over: Partial<SymptomEntry>): SymptomEntry => ({
+    ...base,
+    id: "1",
+    severity: 6,
+    createdAt: "",
+    ...over,
+  });
+
+  it("describes symptom, severity number and word, and duration", () => {
+    const out = describeEntry(entry({ durationMinutes: 5, context: "Exploring perimenopause" }));
+    expect(out).toContain("you logged hot flashes at severity 6 of 10 (moderate), lasting 5 minutes.");
+    expect(out).toContain("You noted this while exploring perimenopause.");
+    expect(out.startsWith("On ")).toBe(true);
+  });
+
+  it("omits duration when none was recorded", () => {
+    expect(describeEntry(entry({}))).not.toMatch(/lasting/);
+  });
+
+  it("says the stage was unclear instead of inventing one", () => {
+    expect(describeEntry(entry({ context: "Not sure" }))).toContain("You weren't sure which stage this fits.");
+  });
+
+  it("keeps neutral wording", () => {
+    const out = describeEntry(entry({ symptom: "Joint and muscular pain", severity: 9, durationMinutes: 90 }));
+    expect(out).toContain("lasting 1.5 hours");
+    expect(out).toContain("(very strong)");
+    expect(out).not.toMatch(/diagnos|prescrib|prognos|\bwill\b/i);
+  });
+
+  it("words the 0-10 severity scale", () => {
+    expect([0, 3, 6, 8, 10].map(severityWord)).toEqual(["none", "mild", "moderate", "strong", "very strong"]);
+  });
+
+  it("phrases durations in minutes or hours", () => {
+    expect([0, 1, 5, 60, 90].map(durationPhrase)).toEqual(["0 minutes", "1 minute", "5 minutes", "1 hour", "1.5 hours"]);
   });
 });

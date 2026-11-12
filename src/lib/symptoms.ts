@@ -91,6 +91,32 @@ export function neutralSummaries(entries: SymptomEntry[]): string[] {
     .map((c) => `You recorded ${c.symptom.toLowerCase()} ${occasionPhrase(c.count)} during this period.`);
 }
 
+/** Plain-language word for the existing 0-10 severity number. */
+export function severityWord(severity: number): string {
+  if (severity <= 0) return "none";
+  if (severity <= 3) return "mild";
+  if (severity <= 6) return "moderate";
+  if (severity <= 8) return "strong";
+  return "very strong";
+}
+
+/** "5 minutes" / "1 hour" / "1.5 hours" for a recorded minute count. */
+export function durationPhrase(minutes: number): string {
+  if (minutes < 60) return `${minutes} minute${minutes === 1 ? "" : "s"}`;
+  const hours = Math.round((minutes / 60) * 10) / 10;
+  return `${hours} hour${hours === 1 ? "" : "s"}`;
+}
+
+/** One or two plain sentences describing a single saved symptom entry. */
+export function describeEntry(entry: SymptomEntry): string {
+  const bits = [`On ${formatDate(entry.date)}, you logged ${entry.symptom.toLowerCase()} at severity ${entry.severity} of 10 (${severityWord(entry.severity)})`];
+  if (entry.durationMinutes !== undefined) bits.push(`lasting ${durationPhrase(entry.durationMinutes)}`);
+  const stage = entry.context === "Not sure"
+    ? "You weren't sure which stage this fits."
+    : `You noted this while ${entry.context.toLowerCase()}.`;
+  return `${bits.join(", ")}. ${stage}`;
+}
+
 export function sampleEntries(now = new Date()): SymptomEntry[] {
   const plan: [number, Symptom, number, number | undefined, string?][] = [
     [0, "Hot flashes", 6, 5, "Afternoon, after coffee."],

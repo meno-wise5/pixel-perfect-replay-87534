@@ -6,7 +6,7 @@ import { DeliveryStatus } from "@/components/DeliveryStatus";
 import { SymptomIcon } from "@/components/SymptomIcon";
 import { Button } from "@/components/ui/button";
 import { sortedEntries, useApp } from "@/lib/store";
-import { formatDate, SYMPTOMS, toLocalDateKey } from "@/lib/symptoms";
+import { describeEntry, SYMPTOMS, toLocalDateKey } from "@/lib/symptoms";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [
@@ -40,7 +40,7 @@ function Dashboard() {
     <div className="grid gap-6 lg:grid-cols-2">
       <Card title="Quick Symptom Check-in"><p className="mb-4 text-sm text-muted-foreground">What would you like to note today? Everyone's experience is different — log only what applies to you.</p><div className="flex flex-wrap gap-2">{SYMPTOMS.map((symptom) => <Button key={symptom} asChild variant="outline" className="symptom-choice h-auto whitespace-normal rounded-full px-3 py-2 text-left"><Link to="/track" search={{ symptom }}><SymptomIcon symptom={symptom} className="symptom-choice-icon h-8 w-8" />{symptom}</Link></Button>)}</div></Card>
       <Card title="My Recent Symptoms">
-        {recent.length === 0 ? <p className="text-sm text-muted-foreground">No records available yet. Add your first symptom to get started.</p> : <ul className="divide-y divide-border">{recent.map((entry) => <li key={entry.id} className="flex items-start justify-between gap-3 py-3 text-sm"><div className="min-w-0 space-y-1"><p className="font-medium">{entry.symptom}</p><p className="text-muted-foreground">{formatDate(entry.date)}</p><DeliveryStatus entry={entry} /></div><span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold">{entry.severity}/10</span></li>)}</ul>}
+        {recent.length === 0 ? <p className="text-sm text-muted-foreground">No records available yet. Add your first symptom to get started.</p> : <ul className="divide-y divide-border">{recent.map((entry) => <li key={entry.id} className="flex items-start justify-between gap-3 py-3 text-sm"><div className="min-w-0 space-y-1"><p className="font-medium">{entry.symptom}</p><p className="text-muted-foreground">{describeEntry(entry)}</p><DeliveryStatus entry={entry} /></div><span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold">{entry.severity}/10</span></li>)}</ul>}
         <Link to="/history" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary">View history <ArrowRight className="h-4 w-4" /></Link>
       </Card>
       <Card title="Symptom Trends" className="lg:col-span-2"><TrendsPanel entries={entries} /></Card>
