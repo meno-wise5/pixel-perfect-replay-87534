@@ -53,7 +53,7 @@ function ResetPassword() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-calm px-4 py-12">
+    <div className="flex min-h-screen items-center justify-center bg-tone-dashboard px-4 py-12">
       <div className="w-full max-w-md rounded-3xl bg-card p-8 shadow-soft md:p-10">
         <Brand />
         <h1 className="mt-8 text-3xl font-semibold">Choose a new password</h1>

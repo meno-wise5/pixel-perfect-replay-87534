@@ -25,7 +25,7 @@ export function Track() {
   const navigate = useNavigate();
   const [savedEntry, setSavedEntry] = useState<SymptomEntry | null>(null);
   return <>
-    <PageHeader title="Track Symptoms" subtitle="Note what you're noticing. Only you decide what's relevant." />
+    <PageHeader tone="track" title="Track Symptoms" subtitle="Note what you're noticing. Only you decide what's relevant." />
     <div className="rounded-3xl bg-card p-6 shadow-soft md:p-8">
       {savedEntry ? <SymptomSaved entry={savedEntry} onAddAnother={() => setSavedEntry(null)} /> : <SymptomForm key={symptom} initial={{ symptom }} onSubmit={async (entry) => {
         const saved = await addEntry(entry);

@@ -39,12 +39,12 @@ function WellnessQuests() {
   };
 
   return <>
-    <PageHeader title="Wellness Quests" subtitle="Optional, gentle activities for your day. No points, streaks, or pressure — choose only what suits you." />
+    <PageHeader tone="quests" title="Wellness Quests" subtitle="Optional, gentle activities for your day. No points, streaks, or pressure — choose only what suits you." />
     <div className="grid gap-4 md:grid-cols-3">
-      {WELLNESS_QUESTS.map((quest) => {
+      {WELLNESS_QUESTS.map((quest, i) => {
         const done = completedToday.has(quest.name);
-        return <section key={quest.name} className="flex flex-col rounded-3xl bg-card p-6 shadow-soft">
-          <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-plum">{done ? <Check className="h-5 w-5" /> : <ClipboardCheck className="h-5 w-5" />}</span>
+        return <section key={quest.name} className="lift-card flex flex-col rounded-3xl border-t-4 bg-card p-6 shadow-soft" style={{ borderTopColor: ["var(--teal)", "var(--coral)", "var(--sunshine)"][i % 3] }}>
+          <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-full text-ink" style={{ background: `color-mix(in oklab, ${["var(--teal)", "var(--coral)", "var(--sunshine)"][i % 3]} 25%, white)` }}>{done ? <Check className="h-5 w-5" /> : <ClipboardCheck className="h-5 w-5" />}</span>
           <h2 className="text-xl font-semibold">{quest.name}</h2>
           <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{quest.description}</p>
           <Button className="mt-6" variant={done ? "outline" : "default"} disabled={done || saving !== null} onClick={() => void complete(quest.name)}>{saving === quest.name ? "Saving…" : done ? "Completed today" : "Mark as complete"}</Button>

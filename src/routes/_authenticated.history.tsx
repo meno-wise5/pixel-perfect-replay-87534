@@ -53,7 +53,7 @@ function History() {
   };
 
   return <>
-    <PageHeader title="Symptom History" subtitle="Everything you've recorded, newest first." />
+    <PageHeader tone="track" title="Symptom History" subtitle="Everything you've recorded, newest first." />
     <div className="mb-6 grid gap-4 rounded-3xl bg-card p-5 shadow-soft sm:grid-cols-4 sm:items-end">
       <div className="space-y-2 sm:col-span-2"><Label>Symptom</Label><Select value={symptom} onValueChange={setSymptom}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All symptoms</SelectItem>{SYMPTOMS.map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent></Select></div>
       <div className="space-y-2"><Label htmlFor="from">From</Label><Input id="from" type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></div>

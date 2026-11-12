@@ -65,7 +65,7 @@ function DailyCheckinPage() {
   };
 
   return <>
-    <PageHeader title="Daily Check-in" subtitle="A quiet moment to note how things feel today. There are no right or wrong answers." />
+    <PageHeader tone="checkin" title="Daily Check-in" subtitle="A quiet moment to note how things feel today. There are no right or wrong answers." />
     <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
       <form onSubmit={submit} className="space-y-6 rounded-3xl bg-card p-6 shadow-soft md:p-8">
         <div className="space-y-2"><Label htmlFor="checkin-date">Date</Label><Input id="checkin-date" type="date" max={today} value={date} onChange={(event) => setDate(event.target.value)} className="max-w-xs" /></div>

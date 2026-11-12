@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 });
 
 export function Card({ title, children, className = "" }: { title: string; children: React.ReactNode; className?: string }) {
-  return <section className={`rounded-3xl bg-card p-6 shadow-soft ${className}`}><h2 className="mb-4 text-xl font-semibold">{title}</h2>{children}</section>;
+  return <section className={`lift-card rounded-3xl border border-border bg-card p-6 shadow-soft ${className}`}><h2 className="mb-4 text-xl font-semibold">{title}</h2>{children}</section>;
 }
 
 function Dashboard() {
@@ -33,7 +33,7 @@ function Dashboard() {
   const questsToday = quests.filter((item) => toLocalDateKey(new Date(item.completedAt)) === today).length;
 
   return <>
-    <p className="mb-2 text-sm font-semibold text-primary">Hello, {session?.displayName} 🌿</p>
+    <p className="mb-3 inline-flex rounded-full bg-peach px-3 py-1 text-sm font-semibold text-berry">Hello, {session?.displayName} 🌿</p>
     <PageHeader title="Welcome to MenoWise AI" subtitle="Your personal space to track symptoms and explore reliable information." action={<Button size="lg" onClick={() => navigate({ to: "/track" })}><Plus className="h-4 w-4" /> Add Symptom</Button>} />
     <Disclaimer className="mb-6" />
     {dataLoading && <p className="mb-6 text-sm text-muted-foreground">Loading your saved records…</p>}

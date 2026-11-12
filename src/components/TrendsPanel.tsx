@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, Cell, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { countBySymptom, filterByDays, neutralSummaries, parseDateKey, type SymptomEntry } from "@/lib/symptoms";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +25,7 @@ export function TrendsPanel({ entries, compact = false }: { entries: SymptomEntr
               key={d}
               onClick={() => setDays(d)}
               aria-pressed={days === d}
-              className={cn("rounded-full px-3 py-1 text-sm", days === d ? "bg-card shadow-soft" : "text-muted-foreground")}
+              className={cn("rounded-full px-3 py-1 text-sm", days === d ? "bg-card font-semibold text-primary shadow-soft" : "text-muted-foreground")}
             >
               Past {d} days
             </button>
@@ -47,7 +47,7 @@ export function TrendsPanel({ entries, compact = false }: { entries: SymptomEntr
                     <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} interval={0} />
                     <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
                     <Tooltip cursor={{ fill: "var(--muted)" }} />
-                    <Bar dataKey="count" name="Entries" fill="var(--teal)" radius={[8, 8, 0, 0]} />
+                    <Bar dataKey="count" name="Entries" radius={[8, 8, 0, 0]}>{counts.map((c, i) => <Cell key={c.symptom} fill={`var(--chart-${(i % 5) + 1})`} />)}</Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -62,7 +62,7 @@ export function TrendsPanel({ entries, compact = false }: { entries: SymptomEntr
                       <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
                       <YAxis domain={[0, 10]} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
                       <Tooltip formatter={(v, _n, p) => [`${v} / 10`, p.payload.symptom]} />
-                      <Line type="linear" dataKey="severity" stroke="var(--rose)" strokeWidth={2} dot={{ r: 4, fill: "var(--rose)" }} connectNulls={false} />
+                      <Line type="linear" dataKey="severity" stroke="var(--lavender)" strokeWidth={2.5} dot={{ r: 4, fill: "var(--coral)", stroke: "var(--card)" }} connectNulls={false} />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>

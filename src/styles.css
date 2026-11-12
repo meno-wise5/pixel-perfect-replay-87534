@@ -64,6 +64,11 @@
   --color-teal: var(--teal);
   --color-cream: var(--cream);
   --color-plum: var(--plum);
+  --color-coral: var(--coral);
+  --color-berry: var(--berry);
+  --color-sunshine: var(--sunshine);
+  --color-peach: var(--peach);
+  --color-ink: var(--ink);
   --font-display: var(--font-display);
   --font-sans: var(--font-sans);
   --shadow-soft: var(--shadow-soft);
@@ -73,45 +78,59 @@
   --radius: 1rem;
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Nunito Sans", system-ui, sans-serif;
-  --lavender: oklch(0.925 0.03 300);
-  --rose: oklch(0.77 0.08 0);
-  --teal: oklch(0.63 0.07 185);
-  --cream: oklch(0.985 0.012 75);
-  --plum: oklch(0.37 0.05 310);
+  --coral: oklch(0.66 0.17 12);
+  --berry: oklch(0.45 0.12 335);
+  --sunshine: oklch(0.85 0.13 85);
+  --peach: oklch(0.965 0.02 50);
+  --ink: oklch(0.32 0.015 320);
+  --lavender: oklch(0.62 0.14 290);
+  --rose: var(--coral);
+  --teal: oklch(0.62 0.1 185);
+  --cream: oklch(0.98 0.005 70);
+  --plum: var(--berry);
   --background: var(--cream);
-  --foreground: var(--plum);
+  --foreground: var(--ink);
   --card: oklch(1 0 0);
-  --card-foreground: var(--plum);
+  --card-foreground: var(--ink);
   --popover: oklch(1 0 0);
-  --popover-foreground: var(--plum);
-  --primary: var(--teal);
+  --popover-foreground: var(--ink);
+  --primary: var(--berry);
   --primary-foreground: oklch(1 0 0);
-  --secondary: var(--lavender);
-  --secondary-foreground: var(--plum);
-  --muted: oklch(0.96 0.015 300);
-  --muted-foreground: oklch(0.5 0.04 310);
-  --accent: oklch(0.93 0.035 0);
-  --accent-foreground: var(--plum);
-  --destructive: oklch(0.58 0.17 25);
+  --secondary: oklch(0.93 0.04 295);
+  --secondary-foreground: var(--berry);
+  --muted: oklch(0.965 0.015 50);
+  --muted-foreground: oklch(0.47 0.03 330);
+  --accent: var(--peach);
+  --accent-foreground: var(--ink);
+  --destructive: oklch(0.55 0.19 25);
   --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.91 0.02 300);
-  --input: oklch(0.89 0.025 300);
-  --ring: var(--teal);
-  --chart-1: var(--teal);
-  --chart-2: var(--rose);
-  --chart-3: var(--plum);
-  --chart-4: oklch(0.7 0.07 300);
-  --chart-5: oklch(0.75 0.08 80);
+  --border: oklch(0.92 0.02 30);
+  --input: oklch(0.89 0.03 20);
+  --ring: var(--coral);
+  --chart-1: var(--coral);
+  --chart-2: var(--lavender);
+  --chart-3: var(--teal);
+  --chart-4: var(--sunshine);
+  --chart-5: var(--berry);
   --sidebar: oklch(1 0 0);
-  --sidebar-foreground: var(--plum);
-  --sidebar-primary: var(--teal);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--berry);
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: var(--lavender);
-  --sidebar-accent-foreground: var(--plum);
-  --sidebar-border: oklch(0.91 0.02 300);
-  --sidebar-ring: var(--teal);
-  --shadow-soft: 0 8px 30px -12px color-mix(in oklab, var(--plum) 18%, transparent);
-  --gradient-calm: linear-gradient(135deg, var(--lavender), color-mix(in oklab, var(--rose) 35%, var(--cream)));
+  --sidebar-accent: var(--peach);
+  --sidebar-accent-foreground: var(--berry);
+  --sidebar-border: oklch(0.92 0.02 30);
+  --sidebar-ring: var(--coral);
+  --shadow-soft: 0 10px 30px -14px color-mix(in oklab, var(--berry) 28%, transparent);
+  --shadow-lift: 0 18px 40px -16px color-mix(in oklab, var(--coral) 40%, transparent);
+  --gradient-calm: linear-gradient(135deg, color-mix(in oklab, var(--lavender) 22%, white), var(--peach));
+  --gradient-dashboard: linear-gradient(135deg, color-mix(in oklab, var(--coral) 22%, white), var(--peach) 55%, color-mix(in oklab, var(--sunshine) 30%, white));
+  --gradient-journey: linear-gradient(135deg, color-mix(in oklab, var(--lavender) 30%, white), color-mix(in oklab, var(--berry) 16%, white));
+  --gradient-track: linear-gradient(135deg, color-mix(in oklab, var(--coral) 18%, white), var(--peach));
+  --gradient-checkin: linear-gradient(135deg, color-mix(in oklab, var(--sunshine) 35%, white), var(--peach) 50%, color-mix(in oklab, var(--lavender) 22%, white));
+  --gradient-quests: linear-gradient(135deg, color-mix(in oklab, var(--teal) 20%, white), color-mix(in oklab, var(--sunshine) 25%, white) 60%, color-mix(in oklab, var(--coral) 15%, white));
+  --gradient-learn: linear-gradient(135deg, color-mix(in oklab, var(--lavender) 22%, white), color-mix(in oklab, var(--teal) 18%, white));
+  --gradient-companion: linear-gradient(135deg, color-mix(in oklab, var(--berry) 18%, white), color-mix(in oklab, var(--coral) 18%, white) 55%, var(--peach));
+  --gradient-brand: linear-gradient(135deg, var(--coral), var(--berry));
 }
 
 @layer base {
@@ -126,6 +145,20 @@
 }
 
 @utility bg-calm { background-image: var(--gradient-calm); }
+@utility bg-tone-dashboard { background-image: var(--gradient-dashboard); }
+@utility bg-tone-journey { background-image: var(--gradient-journey); }
+@utility bg-tone-track { background-image: var(--gradient-track); }
+@utility bg-tone-checkin { background-image: var(--gradient-checkin); }
+@utility bg-tone-quests { background-image: var(--gradient-quests); }
+@utility bg-tone-learn { background-image: var(--gradient-learn); }
+@utility bg-tone-companion { background-image: var(--gradient-companion); }
+@utility bg-brand-gradient { background-image: var(--gradient-brand); }
+@utility shadow-lift { box-shadow: var(--shadow-lift); }
+@utility lift-card {
+  transition: transform 200ms ease, box-shadow 200ms ease;
+  &:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+  @media (prefers-reduced-motion: reduce) { transition: none; &:hover { transform: none; } }
+}
 
 .symptom-choice-icon { transition: transform 180ms ease; }
 .symptom-choice:hover .symptom-choice-icon,

@@ -52,7 +52,7 @@ function MyMenoJourney() {
   };
 
   return <>
-    <PageHeader title="My Meno Journey" subtitle="A private view of the information you have actually saved, all in one place." action={<Button asChild><Link to="/track"><PlusCircle className="h-4 w-4" /> Add symptom</Link></Button>} />
+    <PageHeader tone="journey" title="My Meno Journey" subtitle="A private view of the information you have actually saved, all in one place." action={<Button asChild><Link to="/track"><PlusCircle className="h-4 w-4" /> Add symptom</Link></Button>} />
     <div className="mb-6 grid gap-4 sm:grid-cols-3">
       <Stat icon={<PlusCircle className="h-5 w-5" />} value={entries.length} label="Saved symptoms" to="/history" />
       <Stat icon={<CalendarHeart className="h-5 w-5" />} value={checkins.length} label="Daily check-ins" to="/check-in" />
@@ -83,5 +83,5 @@ function MyMenoJourney() {
 }
 
 function Stat({ icon, value, label, to }: { icon: React.ReactNode; value: number; label: string; to: "/history" | "/check-in" | "/quests" }) {
-  return <Link to={to} className="flex items-center gap-4 rounded-3xl bg-card p-5 shadow-soft"><span className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-plum">{icon}</span><span><span className="block text-2xl font-semibold">{value}</span><span className="text-sm text-muted-foreground">{label}</span></span></Link>;
+  return <Link to={to} className="lift-card flex items-center gap-4 rounded-3xl bg-card p-5 shadow-soft"><span className="flex h-11 w-11 items-center justify-center rounded-full bg-tone-journey text-berry">{icon}</span><span><span className="block text-2xl font-semibold">{value}</span><span className="text-sm text-muted-foreground">{label}</span></span></Link>;
 }

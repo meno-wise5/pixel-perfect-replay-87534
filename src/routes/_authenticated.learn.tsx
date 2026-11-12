@@ -28,7 +28,7 @@ const COMMON: [string, string][] = [
 function Learn() {
   return (
     <>
-      <PageHeader title="Learn" subtitle="Gentle, plain-language introductions. Everyone's experience is different." />
+      <PageHeader tone="learn" title="Learn" subtitle="Gentle, plain-language introductions. Everyone's experience is different." />
       <div className="mb-6 flex gap-3 rounded-2xl border border-rose bg-accent px-4 py-3 text-sm">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
         <p><strong>Placeholder content — unverified.</strong> This text has not yet been reviewed against clinical sources. Verified sources will be added before release.</p>
@@ -44,7 +44,7 @@ function Learn() {
           consecutive months, without another cause. If you're unsure where you are, a healthcare professional can help
           assess your situation.
         </Section>
-        <section className="rounded-3xl bg-card p-6 shadow-soft">
+        <section className="rounded-3xl border-l-4 border-teal bg-card p-6 shadow-soft">
           <h2 className="mb-2 text-2xl font-semibold">Common symptoms</h2>
           <p className="mb-2 text-sm text-muted-foreground">You may experience some, all or none of these.</p>
           <Accordion type="multiple">
@@ -68,7 +68,7 @@ function Learn() {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-3xl bg-card p-6 shadow-soft">
+    <section className="rounded-3xl border-l-4 border-lavender bg-card p-6 shadow-soft">
       <h2 className="mb-2 text-2xl font-semibold">{title}</h2>
       <p className="leading-relaxed text-muted-foreground">{children}</p>
     </section>
