@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkinInputSchema, profileInputSchema, questInputSchema, WELLNESS_QUESTS } from "./wellness";
+import { checkinInputSchema, profileInputSchema, questInputSchema, MOODS, MOOD_EMOJIS, WELLNESS_QUESTS } from "./wellness";
 
 const checkin = { date: "2026-11-11", mood: "Calm", sleepQuality: 3, energyLevel: 3 };
 
@@ -23,6 +23,9 @@ describe("wellness data rules", () => {
   it("accepts only the three fixed wellness quests", () => {
     for (const quest of WELLNESS_QUESTS) expect(questInputSchema.parse({ questName: quest.name }).questName).toBe(quest.name);
     expect(questInputSchema.safeParse({ questName: "Invented quest" }).success).toBe(false);
+  });
+  it("has an emoji for every mood", () => {
+    for (const mood of MOODS) expect(MOOD_EMOJIS[mood]).toBeTruthy();
   });
   it("requires a display name and a known life stage", () => {
     expect(profileInputSchema.safeParse({ displayName: "", lifeStage: "Not sure" }).success).toBe(false);

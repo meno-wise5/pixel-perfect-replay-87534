@@ -4,6 +4,14 @@ import { CONTEXT_TAGS, type ContextTag } from "./symptoms";
 export const MOODS = ["Calm", "Okay", "Low", "Irritable", "Anxious"] as const;
 export type Mood = (typeof MOODS)[number];
 
+export const MOOD_EMOJIS: Record<Mood, string> = {
+  Calm: "😌",
+  Okay: "🙂",
+  Low: "😔",
+  Irritable: "😤",
+  Anxious: "😰",
+};
+
 export const WELLNESS_QUESTS = [
   { name: "Take a five-minute breathing pause", description: "Make a little room for a quiet pause, at your own pace." },
   { name: "Go for a gentle walk", description: "A short, comfortable walk counts — only if it feels right for you." },

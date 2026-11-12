@@ -8,7 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useApp } from "@/lib/store";
 import { formatDate, toLocalDateKey } from "@/lib/symptoms";
-import { MOODS, type Mood } from "@/lib/wellness";
+import { MOODS, MOOD_EMOJIS, type Mood } from "@/lib/wellness";
+import { SymptomIcon } from "@/components/SymptomIcon";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/check-in")({
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/_authenticated/check-in")({
 });
 
 function DailyCheckinPage() {
-  const { checkins, saveCheckin, dataLoading } = useApp();
+  const { checkins, saveCheckin, dataLoading, entries } = useApp();
   const today = toLocalDateKey(new Date());
   const todaysRecord = checkins.find((item) => item.date === today);
   const [date, setDate] = useState(today);
@@ -33,6 +34,7 @@ function DailyCheckinPage() {
   const [energyLevel, setEnergyLevel] = useState(3);
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
+  const daysSymptoms = [...new Set(entries.filter((entry) => entry.date === date).map((entry) => entry.symptom))];
 
   useEffect(() => {
     if (!todaysRecord) return;
@@ -69,7 +71,11 @@ function DailyCheckinPage() {
     <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
       <form onSubmit={submit} className="space-y-6 rounded-3xl bg-card p-6 shadow-soft md:p-8">
         <div className="space-y-2"><Label htmlFor="checkin-date">Date</Label><Input id="checkin-date" type="date" max={today} value={date} onChange={(event) => setDate(event.target.value)} className="max-w-xs" /></div>
-        <fieldset className="space-y-3"><legend className="text-sm font-medium">How would you describe your mood?</legend><div className="flex flex-wrap gap-2">{MOODS.map((item) => <button key={item} type="button" aria-pressed={mood === item} onClick={() => setMood(item)} className={cn("rounded-full border px-4 py-2 text-sm", mood === item ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-secondary")}>{item}</button>)}</div></fieldset>
+        <fieldset className="space-y-3"><legend className="text-sm font-medium">How would you describe your mood?</legend><div className="flex flex-wrap gap-2">{MOODS.map((item) => <button key={item} type="button" aria-pressed={mood === item} onClick={() => setMood(item)} className={cn("flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-transform hover:-translate-y-0.5", mood === item ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-secondary")}><span aria-hidden="true" className="text-lg leading-none">{MOOD_EMOJIS[item]}</span>{item}</button>)}</div></fieldset>
+        <section className="space-y-3 rounded-2xl bg-secondary/50 p-4">
+          <h2 className="text-sm font-medium">Symptoms logged on {formatDate(date)}</h2>
+          {daysSymptoms.length === 0 ? <p className="text-sm text-muted-foreground">No symptoms logged for this date yet. You can add them from the symptom tracker.</p> : <ul className="flex flex-wrap gap-3">{daysSymptoms.map((item) => <li key={item} className="flex items-center gap-2 rounded-full bg-card px-3 py-1.5 text-sm shadow-soft"><SymptomIcon symptom={item} className="h-7 w-7" />{item}</li>)}</ul>}
+        </section>
         <Rating label="Sleep quality" value={sleepQuality} onChange={setSleepQuality} low="Restless" high="Restful" />
         <Rating label="Energy level" value={energyLevel} onChange={setEnergyLevel} low="Very low" high="Very high" />
         <div className="space-y-2"><Label htmlFor="checkin-notes">Notes (optional)</Label><Textarea id="checkin-notes" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Anything you'd like to remember about today…" /></div>
@@ -77,7 +83,7 @@ function DailyCheckinPage() {
       </form>
       <section className="rounded-3xl bg-card p-6 shadow-soft">
         <h2 className="text-xl font-semibold">Recent check-ins</h2>
-        {checkins.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">Your saved check-ins will appear here.</p> : <ul className="mt-4 divide-y divide-border">{checkins.slice(0, 7).map((item) => <li key={item.id} className="py-4 text-sm"><p className="font-medium">{formatDate(item.date)}</p><p className="mt-1 text-muted-foreground">{item.mood} · Sleep {item.sleepQuality}/5 · Energy {item.energyLevel}/5</p>{item.notes && <p className="mt-2">{item.notes}</p>}</li>)}</ul>}
+        {checkins.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">Your saved check-ins will appear here.</p> : <ul className="mt-4 divide-y divide-border">{checkins.slice(0, 7).map((item) => <li key={item.id} className="py-4 text-sm"><p className="font-medium">{formatDate(item.date)}</p><p className="mt-1 text-muted-foreground"><span aria-hidden="true" className="mr-1">{MOOD_EMOJIS[item.mood]}</span>{item.mood} · Sleep {item.sleepQuality}/5 · Energy {item.energyLevel}/5</p>{item.notes && <p className="mt-2">{item.notes}</p>}</li>)}</ul>}
       </section>
     </div>
   </>;
