@@ -19,6 +19,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedHistoryRouteImport } from './routes/_authenticated.history'
 import { Route as AuthenticatedJourneyRouteImport } from './routes/_authenticated.journey'
 import { Route as AuthenticatedLearnRouteImport } from './routes/_authenticated.learn'
+import { Route as AuthenticatedPeriodRouteImport } from './routes/_authenticated.period'
 import { Route as AuthenticatedQuestsRouteImport } from './routes/_authenticated.quests'
 import { Route as AuthenticatedTrackRouteImport } from './routes/_authenticated.track'
 
@@ -71,6 +72,11 @@ const AuthenticatedLearnRoute = AuthenticatedLearnRouteImport.update({
   path: '/learn',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPeriodRoute = AuthenticatedPeriodRouteImport.update({
+  id: '/period',
+  path: '/period',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedQuestsRoute = AuthenticatedQuestsRouteImport.update({
   id: '/quests',
   path: '/quests',
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/history': typeof AuthenticatedHistoryRoute
   '/journey': typeof AuthenticatedJourneyRoute
   '/learn': typeof AuthenticatedLearnRoute
+  '/period': typeof AuthenticatedPeriodRoute
   '/quests': typeof AuthenticatedQuestsRoute
   '/track': typeof AuthenticatedTrackRoute
 }
@@ -105,6 +112,7 @@ export interface FileRoutesByTo {
   '/history': typeof AuthenticatedHistoryRoute
   '/journey': typeof AuthenticatedJourneyRoute
   '/learn': typeof AuthenticatedLearnRoute
+  '/period': typeof AuthenticatedPeriodRoute
   '/quests': typeof AuthenticatedQuestsRoute
   '/track': typeof AuthenticatedTrackRoute
 }
@@ -120,6 +128,7 @@ export interface FileRoutesById {
   '/_authenticated/history': typeof AuthenticatedHistoryRoute
   '/_authenticated/journey': typeof AuthenticatedJourneyRoute
   '/_authenticated/learn': typeof AuthenticatedLearnRoute
+  '/_authenticated/period': typeof AuthenticatedPeriodRoute
   '/_authenticated/quests': typeof AuthenticatedQuestsRoute
   '/_authenticated/track': typeof AuthenticatedTrackRoute
 }
@@ -135,6 +144,7 @@ export interface FileRouteTypes {
     | '/history'
     | '/journey'
     | '/learn'
+    | '/period'
     | '/quests'
     | '/track'
   fileRoutesByTo: FileRoutesByTo
@@ -148,6 +158,7 @@ export interface FileRouteTypes {
     | '/history'
     | '/journey'
     | '/learn'
+    | '/period'
     | '/quests'
     | '/track'
   id:
@@ -162,6 +173,7 @@ export interface FileRouteTypes {
     | '/_authenticated/history'
     | '/_authenticated/journey'
     | '/_authenticated/learn'
+    | '/_authenticated/period'
     | '/_authenticated/quests'
     | '/_authenticated/track'
   fileRoutesById: FileRoutesById
@@ -245,6 +257,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLearnRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/period': {
+      id: '/_authenticated/period'
+      path: '/period'
+      fullPath: '/period'
+      preLoaderRoute: typeof AuthenticatedPeriodRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/quests': {
       id: '/_authenticated/quests'
       path: '/quests'
@@ -269,6 +288,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHistoryRoute: typeof AuthenticatedHistoryRoute
   AuthenticatedJourneyRoute: typeof AuthenticatedJourneyRoute
   AuthenticatedLearnRoute: typeof AuthenticatedLearnRoute
+  AuthenticatedPeriodRoute: typeof AuthenticatedPeriodRoute
   AuthenticatedQuestsRoute: typeof AuthenticatedQuestsRoute
   AuthenticatedTrackRoute: typeof AuthenticatedTrackRoute
 }
@@ -280,6 +300,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHistoryRoute: AuthenticatedHistoryRoute,
   AuthenticatedJourneyRoute: AuthenticatedJourneyRoute,
   AuthenticatedLearnRoute: AuthenticatedLearnRoute,
+  AuthenticatedPeriodRoute: AuthenticatedPeriodRoute,
   AuthenticatedQuestsRoute: AuthenticatedQuestsRoute,
   AuthenticatedTrackRoute: AuthenticatedTrackRoute,
 }

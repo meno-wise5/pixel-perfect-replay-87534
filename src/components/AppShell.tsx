@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BookOpen, CalendarHeart, ClipboardCheck, History, LayoutDashboard, LogOut, MessageCircleHeart, Milestone, PlusCircle, Flower2 } from "lucide-react";
+import { BookOpen, CalendarDays, CalendarHeart, ClipboardCheck, History, LayoutDashboard, LogOut, MessageCircleHeart, Milestone, PlusCircle, Flower2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { useApp } from "@/lib/store";
@@ -14,9 +14,10 @@ const NAV = [
   { to: "/history", label: "Symptom History", short: "History", icon: History },
   { to: "/learn", label: "Learn", short: "Learn", icon: BookOpen },
   { to: "/assistant", label: "AI Assistant", short: "Assistant", icon: MessageCircleHeart },
+  { to: "/period", label: "Period Tracker", short: "Period", icon: CalendarDays },
 ] as const;
 
-const MOBILE_NAV = [NAV[0], NAV[1], NAV[2], NAV[3], NAV[5]];
+const MOBILE_NAV = [NAV[0], NAV[1], NAV[2], NAV[3], NAV[8]];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { session, signOut, dataError, reloadData } = useApp();

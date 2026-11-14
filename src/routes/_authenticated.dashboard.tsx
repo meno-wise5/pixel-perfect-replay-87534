@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, CalendarHeart, ClipboardCheck, MessageCircleHeart, Milestone, Plus } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, CalendarHeart, ClipboardCheck, MessageCircleHeart, Milestone, Plus } from "lucide-react";
 import { Disclaimer, PageHeader } from "@/components/AppShell";
 import { TrendsPanel } from "@/components/TrendsPanel";
 import { DeliveryStatus } from "@/components/DeliveryStatus";
@@ -48,6 +48,7 @@ function Dashboard() {
         <div className="flex items-start gap-3"><CalendarHeart className="mt-1 h-5 w-5 text-primary" /><p className="text-sm text-muted-foreground">{todaysCheckin ? `Today: ${todaysCheckin.mood} · Sleep ${todaysCheckin.sleepQuality}/5 · Energy ${todaysCheckin.energyLevel}/5` : "You haven't checked in today. Note your mood, sleep, and energy when you're ready."}</p></div>
         <Button variant="outline" className="mt-4" onClick={() => navigate({ to: "/check-in" })}>{todaysCheckin ? "Update today's check-in" : "Check in today"}</Button>
       </Card>
+      <Card title="Period Tracker"><div className="flex items-start gap-3"><CalendarDays className="mt-1 h-5 w-5 text-coral" /><p className="text-sm text-muted-foreground">Your flow, symptoms, daily notes, and cycle history.</p></div><Button variant="outline" className="mt-4" onClick={() => navigate({ to: "/period" })}>Open period calendar</Button></Card>
       <Card title="Wellness Quests"><div className="flex items-start gap-3"><ClipboardCheck className="mt-1 h-5 w-5 text-primary" /><p className="text-sm text-muted-foreground">{questsToday} of 3 optional wellness activities recorded today. No points or pressure.</p></div><Button variant="outline" className="mt-4" onClick={() => navigate({ to: "/quests" })}>View wellness quests</Button></Card>
       <Card title="My Meno Journey"><div className="flex items-start gap-3"><Milestone className="mt-1 h-5 w-5 text-primary" /><p className="text-sm text-muted-foreground">{entries.length} saved symptoms, {checkins.length} check-ins, and {quests.length} completed wellness activities — all from your account.</p></div><Button variant="outline" className="mt-4" onClick={() => navigate({ to: "/journey" })}>Open my journey</Button></Card>
       <Card title="Learn About Menopause"><p className="mb-4 text-sm text-muted-foreground">Plain-language guides to perimenopause, menopause and common symptoms.</p><Button variant="outline" onClick={() => navigate({ to: "/learn" })}><BookOpen className="h-4 w-4" /> Explore guides</Button></Card>
