@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { CONTEXT_TAGS, SYMPTOMS } from "./symptoms";
 import { neutralizeSummary } from "./neutral";
+import { toPlainFindings } from "./plain-findings";
 
 // Production webhook: one symptom event per POST while the workflow is active.
 const N8N_WEBHOOK_URL = "https://visionnex.app.n8n.cloud/webhook/lovable";
@@ -38,5 +39,7 @@ export const sendEntryToN8n = createServerFn({ method: "POST" })
     const body = (Array.isArray(raw) ? raw[0] : raw) as { matched?: unknown; summary?: unknown } | null;
     const matched = body?.matched === true || body?.matched === "true";
     const summary = typeof body?.summary === "string" ? neutralizeSummary(body.summary) : "";
-    return { ok: true as const, findings: { matched: matched && summary.trim() !== "", summary } };
+    const isMatch = matched && summary.trim() !== "";
+    const plain = isMatch ? await toPlainFindings(summary, data.symptom, data.notes) : summary;
+    return { ok: true as const, findings: { matched: isMatch, summary: plain } };
   });
