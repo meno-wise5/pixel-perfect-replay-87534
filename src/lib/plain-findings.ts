@@ -20,7 +20,7 @@ export async function toPlainFindings(summary: string, symptom: string, notes?: 
       model: "openai/gpt-6-astra",
       instructions:
         "Rewrite the research summary as ONE paragraph of 50-60 words in simple, warm, everyday language for someone who logged a menopause symptom. " +
-        "Use only facts stated in the summary; add no new claims, statistics, advice, instructions, diagnoses, predictions or treatment recommendations. " +
+        "Use only facts stated in the summary; add no new claims, statistics, advice, instructions, diagnoses, predictions or treatment recommendations, and do not rank or call any treatment the best or most effective. " +
         "Remove technical terms, research IDs, citations and bullet points. Keep it relevant to the logged symptom and notes. No disclaimer, no headings, plain text only.",
       input: `Logged symptom: ${symptom}\nUser notes: ${notes?.trim() || "none"}\n\nResearch summary:\n${summary}`,
     });

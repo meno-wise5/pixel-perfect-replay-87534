@@ -12,6 +12,7 @@ const RULES: ReadonlyArray<readonly [RegExp, string]> = [
   // Treatment superlatives and recommendations
   [/\bis the most effective treatment\b/gi, "is a treatment that has been studied"],
   [/\bare the most effective treatments?\b/gi, "are treatments that have been studied"],
+  [/\b(?:the|a)\s+most effective (treatments?|options?|therap(?:y|ies))\b/gi, "a studied $1"],
   [/\b(doctors|clinicians|guidelines|guidance)\s+(recommend|advises|advise|suggests|suggest)\b/gi, "$1 discuss"],
   [/\badvises? offering\b/gi, "discusses"],
   [/\b(we|experts)\s+(recommend|advise|suggest)\b/gi, "$1 mention"],
