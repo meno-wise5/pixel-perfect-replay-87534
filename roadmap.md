@@ -15,3 +15,9 @@
 - [x] Add shared symptom icons and interactive selection without points or streaks.
 - [x] Show a gentle, reduced-motion-safe celebration after a successful save.
 - [x] Verify submission behavior with tests and desktop/mobile layouts in an isolated visual check; authenticated database end-to-end checks are unavailable for external unmanaged Supabase.
+
+# Additional symptoms
+
+- [x] Add the five requested symptoms to the shared choices and icon mapping.
+- [x] Keep history, daily check-in icons, summaries, and trends using the shared symptom choices.
+- [x] Verify all five additions through the real save and n8n validators/handlers with mocked services; 41 tests pass and isolated desktop/mobile selection and chart checks pass. Live authenticated saving/n8n delivery remains unverified because external Supabase provides no test session.

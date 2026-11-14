@@ -40,14 +40,14 @@ export function TrendsPanel({ entries, compact = false }: { entries: SymptomEntr
           <div className={cn("grid gap-6", !compact && "lg:grid-cols-2")}>
             <figure>
               <figcaption className="mb-2 text-sm font-medium">Entries per symptom</figcaption>
-              <div className="h-56">
+              <div className="h-96">
                 <ResponsiveContainer>
-                  <BarChart data={counts} margin={{ left: -20 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                    <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} interval={0} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                  <BarChart data={counts} layout="vertical" margin={{ left: 0, right: 16 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
+                    <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                    <YAxis type="category" dataKey="label" width={130} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} interval={0} />
                     <Tooltip cursor={{ fill: "var(--muted)" }} />
-                    <Bar dataKey="count" name="Entries" radius={[8, 8, 0, 0]}>{counts.map((c, i) => <Cell key={c.symptom} fill={`var(--chart-${(i % 5) + 1})`} />)}</Bar>
+                    <Bar dataKey="count" name="Entries" radius={[0, 8, 8, 0]}>{counts.map((c, i) => <Cell key={c.symptom} fill={`var(--chart-${(i % 5) + 1})`} />)}</Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>

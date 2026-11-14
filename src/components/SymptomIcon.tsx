@@ -1,4 +1,4 @@
-import { CalendarHeart, CloudSun, Flame, Leaf, MoonStar } from "lucide-react";
+import { BatteryLow, Brain, CalendarHeart, CloudSun, Droplets, Flame, Leaf, MoonStar, Scale, BedDouble } from "lucide-react";
 import type { Symptom } from "@/lib/symptoms";
 import { cn } from "@/lib/utils";
 
@@ -8,6 +8,11 @@ const icons = {
   "Menstrual changes": CalendarHeart,
   "Mood changes": CloudSun,
   "Joint and muscular pain": Leaf,
+  "Fatigue": BatteryLow,
+  "Sleep disturbances": BedDouble,
+  "Brain fog": Brain,
+  "Weight and appetite": Scale,
+  "Genitourinary issues": Droplets,
 } satisfies Record<Symptom, typeof Flame>;
 
 const tones = {
@@ -16,6 +21,11 @@ const tones = {
   "Menstrual changes": "bg-accent text-accent-foreground",
   "Mood changes": "bg-secondary text-secondary-foreground",
   "Joint and muscular pain": "bg-primary/10 text-foreground",
+  "Fatigue": "bg-accent text-accent-foreground",
+  "Sleep disturbances": "bg-secondary text-secondary-foreground",
+  "Brain fog": "bg-primary/10 text-foreground",
+  "Weight and appetite": "bg-accent text-accent-foreground",
+  "Genitourinary issues": "bg-secondary text-secondary-foreground",
 } satisfies Record<Symptom, string>;
 
 export function SymptomIcon({ symptom, className }: { symptom: Symptom; className?: string }) {

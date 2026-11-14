@@ -6,6 +6,11 @@ export const SYMPTOMS = [
   "Menstrual changes",
   "Mood changes",
   "Joint and muscular pain",
+  "Fatigue",
+  "Sleep disturbances",
+  "Brain fog",
+  "Weight and appetite",
+  "Genitourinary issues",
 ] as const;
 export type Symptom = (typeof SYMPTOMS)[number];
 
