@@ -1,5 +1,11 @@
 # Supabase connection
 
+# Period tracker
+
+- [ ] Add private daily period records and protected save/read/delete functions.
+- [ ] Add monthly calendar, daily editor, history, and cycle calculations with uncertain estimates.
+- [ ] Test calculations, editing/deletion, and mobile layout; report authenticated verification limits.
+
 - [x] Inspect the existing database tables and access policies.
 - [x] Confirm severity scale, sign-in method, and scope for missing check-in/quest screens.
 - [x] Create only the missing tables, timestamps, grants, and owner-only policies.
