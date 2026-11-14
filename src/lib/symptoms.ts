@@ -8,7 +8,7 @@ export const SYMPTOMS = [
   "Joint and muscular pain",
   "Fatigue",
   "Sleep disturbances",
-  "Brain fog",
+  "Brain fog and concentration",
   "Weight and appetite",
   "Genitourinary issues",
 ] as const;

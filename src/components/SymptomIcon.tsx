@@ -10,7 +10,7 @@ const icons = {
   "Joint and muscular pain": Leaf,
   "Fatigue": BatteryLow,
   "Sleep disturbances": BedDouble,
-  "Brain fog": Brain,
+  "Brain fog and concentration": Brain,
   "Weight and appetite": Scale,
   "Genitourinary issues": Droplets,
 } satisfies Record<Symptom, typeof Flame>;
@@ -23,7 +23,7 @@ const tones = {
   "Joint and muscular pain": "bg-primary/10 text-foreground",
   "Fatigue": "bg-accent text-accent-foreground",
   "Sleep disturbances": "bg-secondary text-secondary-foreground",
-  "Brain fog": "bg-primary/10 text-foreground",
+  "Brain fog and concentration": "bg-primary/10 text-foreground",
   "Weight and appetite": "bg-accent text-accent-foreground",
   "Genitourinary issues": "bg-secondary text-secondary-foreground",
 } satisfies Record<Symptom, string>;

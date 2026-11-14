@@ -19,7 +19,7 @@ vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth:
 import { createSymptomEntry } from "./data.functions";
 import { sendEntryToN8n } from "./n8n.functions";
 
-const additions = ["Fatigue", "Sleep disturbances", "Brain fog", "Weight and appetite", "Genitourinary issues"] as const;
+const additions = ["Fatigue", "Sleep disturbances", "Brain fog and concentration", "Weight and appetite", "Genitourinary issues"] as const;
 afterEach(() => vi.unstubAllGlobals());
 
 describe("additional symptoms use the existing save and delivery handlers", () => {
