@@ -1,11 +1,5 @@
 # Supabase connection
 
-# Period tracker
-
-- [ ] Add private daily period records and protected save/read/delete functions.
-- [ ] Add monthly calendar, daily editor, history, and cycle calculations with uncertain estimates.
-- [ ] Test calculations, editing/deletion, and mobile layout; report authenticated verification limits.
-
 - [x] Inspect the existing database tables and access policies.
 - [x] Confirm severity scale, sign-in method, and scope for missing check-in/quest screens.
 - [x] Create only the missing tables, timestamps, grants, and owner-only policies.
@@ -27,3 +21,9 @@
 - [x] Add the five requested symptoms to the shared choices and icon mapping.
 - [x] Keep history, daily check-in icons, summaries, and trends using the shared symptom choices.
 - [x] Verify all five additions through the real save and n8n validators/handlers with mocked services; 41 tests pass and isolated desktop/mobile selection and chart checks pass. Live authenticated saving/n8n delivery remains unverified because external Supabase provides no test session.
+
+# Period tracker
+
+- [x] Add private daily period records and protected save/read/delete functions.
+- [x] Add monthly calendar, daily editor, history, and cycle calculations with uncertain estimates.
+- [x] Verify all 71 tests and isolated desktop/mobile add/edit/delete checks; live authenticated saving remains unverified because external Supabase provides no test session.
