@@ -35,6 +35,14 @@ function PeriodPage() {
     const saved = await save({ data: input });
     client.setQueryData<PeriodEntry[]>(periodQuery.queryKey, (prev) => [saved, ...(prev ?? []).filter((entry) => entry.date !== saved.date)]);
     toast.success("Your daily record is saved.");
+  }} onSaveMany={async (inputs) => {
+    const saved: PeriodEntry[] = [];
+    for (const input of inputs) saved.push(await save({ data: input }));
+    client.setQueryData<PeriodEntry[]>(periodQuery.queryKey, (prev) => {
+      const dates = new Set(saved.map((entry) => entry.date));
+      return [...saved, ...(prev ?? []).filter((entry) => !dates.has(entry.date))];
+    });
+    toast.success("Your period is saved.");
   }} onDelete={async (id) => {
     await remove({ data: { id } });
     client.setQueryData<PeriodEntry[]>(periodQuery.queryKey, (prev) => (prev ?? []).filter((entry) => entry.id !== id));

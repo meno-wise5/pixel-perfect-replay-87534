@@ -12,6 +12,24 @@ export const periodInputSchema = z.object({
 }).refine((entry) => !entry.periodStart || entry.flow !== "None", { message: "Choose a flow for a period start.", path: ["periodStart"] });
 export type PeriodInput = z.infer<typeof periodInputSchema>;
 export type PeriodEntry = PeriodInput & { id: string };
+
+const dateKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((date) => isValid(parseISO(date)) && toLocalDateKey(parseISO(date)) === date, "Choose a valid date.").refine((date) => date <= toLocalDateKey(new Date()), "Records cannot be in the future.");
+/** A whole period picked as a start and last date. */
+export const periodRangeInputSchema = z.object({ start: dateKey, end: dateKey }).refine((range) => range.start <= range.end, { message: "The last date must be on or after the start date.", path: ["end"] });
+export type PeriodRangeInput = z.infer<typeof periodRangeInputSchema>;
+
+/** Every calendar day from start to end, inclusive. */
+export function rangeDays(start: string, end: string): string[] {
+  const days: string[] = [];
+  for (let day = parseISO(start); toLocalDateKey(day) <= end; day = addDays(day, 1)) days.push(toLocalDateKey(day));
+  return days;
+}
+
+/** Saved flow records that would clash with the chosen days. */
+export function findOverlaps(entries: PeriodEntry[], days: string[]): PeriodEntry[] {
+  const chosen = new Set(days);
+  return entries.filter((entry) => entry.flow !== "None" && chosen.has(entry.date));
+}
 export type RecordedPeriod = { start: string; end: string; duration: number; cycleLength: number | null };
 
 /** Only consecutive recorded flow days form a period; spotting alone is not a period. */

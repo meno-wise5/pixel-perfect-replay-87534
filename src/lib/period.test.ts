@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cycleSummary, periodInputSchema, type PeriodEntry } from "./period";
+import { cycleSummary, findOverlaps, periodInputSchema, periodRangeInputSchema, rangeDays, type PeriodEntry } from "./period";
 const entry = (date: string, flow: PeriodEntry["flow"] = "Medium", periodStart = false): PeriodEntry => ({ id: date, date, flow, periodStart, pain: "None", symptoms: [], notes: "" });
 
 describe("period logging and cycle calculations", () => {
@@ -46,5 +46,24 @@ describe("period logging and cycle calculations", () => {
   it("rejects impossible dates and future logging", () => {
     expect(periodInputSchema.safeParse(entry("2026-02-30")).success).toBe(false);
     expect(periodInputSchema.safeParse(entry("2099-01-01")).success).toBe(false);
+  });
+});
+
+describe("period range picking", () => {
+  it("lists every day from start to last date inclusive, across months", () => {
+    expect(rangeDays("2026-01-28", "2026-02-02")).toEqual(["2026-01-28", "2026-01-29", "2026-01-30", "2026-01-31", "2026-02-01", "2026-02-02"]);
+  });
+  it("accepts a single-day period and rejects a last date before the start", () => {
+    expect(periodRangeInputSchema.safeParse({ start: "2026-01-05", end: "2026-01-05" }).success).toBe(true);
+    expect(periodRangeInputSchema.safeParse({ start: "2026-01-05", end: "2026-01-04" }).success).toBe(false);
+  });
+  it("rejects future and impossible range dates", () => {
+    expect(periodRangeInputSchema.safeParse({ start: "2099-01-01", end: "2099-01-03" }).success).toBe(false);
+    expect(periodRangeInputSchema.safeParse({ start: "2026-02-30", end: "2026-03-02" }).success).toBe(false);
+  });
+  it("flags saved flow days that clash with the chosen range, ignoring note-only days", () => {
+    const entries = [entry("2026-01-02"), { ...entry("2026-01-03", "None"), notes: "Felt tired" }];
+    expect(findOverlaps(entries, rangeDays("2026-01-01", "2026-01-04")).map((item) => item.date)).toEqual(["2026-01-02"]);
+    expect(findOverlaps(entries, rangeDays("2026-02-01", "2026-02-03"))).toEqual([]);
   });
 });
