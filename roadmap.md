@@ -35,7 +35,8 @@
 - [ ] Verify validation, saving handlers, and desktop/mobile screens.
 - [ ] Connect verified food search, meal generation, substitutions and meal plans when the user supplies the n8n workflow and approved workbook (blocked on those inputs).
 - [ ] Add the new five-step nutrition questionnaire, optional measurements, consent and privacy controls.
-- [ ] Create owner-only nutrition_preferences and nutrition_plans without changing existing tables.
+- [ ] Show exact nutrition migration SQL for user review; do not execute until approved.
+- [ ] Create owner-only nutrition_preferences and nutrition_plans without changing existing tables (blocked on SQL approval).
 - [ ] Connect preference save/read/edit/delete and previous plan retrieval; keep manual diary temporary.
 - [ ] Add daily/weekly/recipe/shopping-list views with truthful preparation states until approved plans exist.
 - [ ] Verify nutrition rules, protected handlers, existing symptom tests and mobile layouts.
