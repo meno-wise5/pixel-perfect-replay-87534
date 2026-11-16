@@ -1,15 +1,48 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { NutritionWorkspace } from "@/components/NutritionWorkspace";
+import { Button } from "@/components/ui/button";
+import { getNutritionPreferences, getNutritionPlans, saveNutritionPreferences, deleteNutritionPreferences } from "@/lib/nutrition.functions";
 import { useApp } from "@/lib/store";
+import { supabase } from "@/integrations/supabase/client";
 
+const nutritionQuery = (owner: string) => queryOptions({ queryKey: ["my-nutrition", owner], queryFn: async () => {
+  const [saved, plans] = await Promise.all([getNutritionPreferences(), getNutritionPlans()]);
+  return { saved, plans };
+} });
 export const Route = createFileRoute("/_authenticated/nutrition")({
+  loader: async ({ context }) => {
+    const { data: { session } } = await supabase.auth.getSession();
+    const owner = session?.user.id ?? 'signed-out';
+    await context.queryClient.ensureQueryData(nutritionQuery(owner));
+    return { owner };
+  },
   head: () => ({ meta: [
-    { title: "Food & Wellness · MenoWise AI" },
-    { name: "description", content: "Your Indian food preferences, daily food diary and personal hydration record." },
-    { property: "og:title", content: "Food & Wellness · MenoWise AI" },
-    { property: "og:description", content: "Your Indian food preferences, daily food diary and personal hydration record." },
+    { title: "Nutrition Planner · MenoWise AI" },
+    { name: "description", content: "Your private food preferences, dietary needs, lifestyle and nutrition goals." },
+    { property: "og:title", content: "Nutrition Planner · MenoWise AI" },
+    { property: "og:description", content: "Your private food preferences, dietary needs, lifestyle and nutrition goals." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: NutritionPage,
+  pendingComponent: () => <p role="status" className="py-8 text-muted-foreground">Loading your nutrition preferences…</p>,
+  errorComponent: NutritionError,
 });
-function NutritionPage() { const { session } = useApp(); return <NutritionWorkspace key={session?.id ?? "signed-out"} />; }
+function NutritionError() { const router = useRouter(); return <section role="alert" className="space-y-4 py-8"><p>Your nutrition preferences or plan history could not be loaded.</p><Button onClick={() => void router.invalidate()}>Try again</Button></section>; }
+function NutritionPage() {
+  const { session } = useApp();
+  const { owner } = Route.useLoaderData();
+  const query = nutritionQuery(owner);
+  const { data } = useSuspenseQuery(query);
+  const client = useQueryClient();
+  const save = useServerFn(saveNutritionPreferences);
+  const remove = useServerFn(deleteNutritionPreferences);
+  return <NutritionWorkspace key={session?.id ?? "signed-out"} saved={data.saved} plans={data.plans} onSave={async input => {
+    const saved = await save({ data: input });
+    client.setQueryData(query.queryKey, { ...data, saved });
+  }} onDelete={async () => {
+    await remove();
+    client.setQueryData(query.queryKey, { saved: null, plans: data.plans.map(plan => ({ ...plan, preference_id: plan.preference_id === data.saved?.id ? null : plan.preference_id })) });
+  }} />;
+}

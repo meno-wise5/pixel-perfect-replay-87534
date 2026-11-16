@@ -30,6 +30,8 @@
 
 # Diet planner and food tracker
 
+- [ ] Implement and connect the five-step questionnaire to existing nutrition tables, validate consent and arrays, and test save/retrieve/edit without n8n or schema changes.
+
 - [ ] Add temporary diet questionnaire and review, with exact workbook labels.
 - [ ] Add temporary food diary, hydration settings/logs, and optional symptom day tags.
 - [ ] Verify validation, saving handlers, and desktop/mobile screens.
