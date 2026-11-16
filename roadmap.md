@@ -44,3 +44,5 @@
 - [ ] Add daily/weekly/recipe/shopping-list views when an approved plan contract and workbook are supplied (blocked on those inputs).
 - [x] Verify nutrition rules, protected handlers, existing symptom tests and mobile layouts; 51 tests passed. Live authenticated storage tests are blocked by unavailable external Supabase sessions.
 - [ ] Connect dedicated nutrition webhook and exact workbook mappings (blocked on webhook contract and approved workbook).
+- [ ] Map state to region/region_id from exact Region_Map sheet (blocked: Food_Database.xlsx not received in uploads)
+- [ ] Live signed-in nutrition preference save/reload/edit/delete/isolation test (blocked: external Supabase gives no test session)
