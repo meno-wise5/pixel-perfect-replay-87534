@@ -27,3 +27,10 @@
 - [x] Add private daily period records and protected save/read/delete functions.
 - [x] Add monthly calendar, daily editor, history, and cycle calculations with uncertain estimates.
 - [x] Verify all 71 tests and isolated desktop/mobile add/edit/delete checks; live authenticated saving remains unverified because external Supabase provides no test session.
+
+# Diet planner and food tracker
+
+- [ ] Add saved diet questionnaire and review, with exact workbook labels.
+- [ ] Add private food diary, hydration settings/logs, and optional symptom day tags.
+- [ ] Verify validation, saving handlers, and desktop/mobile screens.
+- [ ] Connect verified food search, meal generation, substitutions and meal plans when the user supplies the n8n workflow and approved workbook (blocked on those inputs).
