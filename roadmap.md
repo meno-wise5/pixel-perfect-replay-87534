@@ -30,17 +30,17 @@
 
 # Diet planner and food tracker
 
-- [ ] Implement and connect the five-step questionnaire to existing nutrition tables, validate consent and arrays, and test save/retrieve/edit without n8n or schema changes.
+- [x] Implement and connect the five-step questionnaire to existing nutrition tables; validate consent and arrays and test handlers and isolated save/edit/delete UI without n8n or schema changes. Live signed-in storage testing is unavailable for external unmanaged Supabase.
 
-- [ ] Add temporary diet questionnaire and review, with exact workbook labels.
-- [ ] Add temporary food diary, hydration settings/logs, and optional symptom day tags.
-- [ ] Verify validation, saving handlers, and desktop/mobile screens.
+- [x] Replace the temporary questionnaire with five-step saved preferences and review, using supplied labels.
+- [x] Add temporary food diary, hydration settings/logs, and optional symptom day tags.
+- [x] Verify validation, saving handlers, and desktop/mobile screens with mocks and isolated browser checks; live signed-in storage remains unverified.
 - [ ] Connect verified food search, meal generation, substitutions and meal plans when the user supplies the n8n workflow and approved workbook (blocked on those inputs).
-- [ ] Add the new five-step nutrition questionnaire, optional measurements, consent and privacy controls.
+- [x] Add the new five-step nutrition questionnaire, optional measurements, consent and privacy controls.
 - [x] Show revised nutrition SQL with food arrays, retained plan history, restricted plan writes, and confirmed timestamp function; user approved execution after verification.
 - [x] Expand the verification report with timestamp compatibility, exact migration scope, and execution status.
 - [x] Create owner-only nutrition_preferences and nutrition_plans without changing existing tables; verify installed RLS, grants, constraints, enabled triggers and indexes. Actual signed-in row updates remain untested; app connection is a separate pending task.
-- [ ] Connect preference save/read/edit/delete and previous plan retrieval; keep manual diary temporary.
-- [ ] Add daily/weekly/recipe/shopping-list views with truthful preparation states until approved plans exist.
-- [ ] Verify nutrition rules, protected handlers, existing symptom tests and mobile layouts.
+- [x] Connect preference save/read/edit/delete and read-only previous plan metadata; keep manual diary temporary.
+- [ ] Add daily/weekly/recipe/shopping-list views when an approved plan contract and workbook are supplied (blocked on those inputs).
+- [x] Verify nutrition rules, protected handlers, existing symptom tests and mobile layouts; 51 tests passed. Live authenticated storage tests are blocked by unavailable external Supabase sessions.
 - [ ] Connect dedicated nutrition webhook and exact workbook mappings (blocked on webhook contract and approved workbook).
