@@ -50,6 +50,140 @@ export type Database = {
         }
         Relationships: []
       }
+      nutrition_plans: {
+        Row: {
+          created_at: string
+          id: string
+          plan_content: Json
+          preference_id: string | null
+          review_status: string
+          source_references: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          plan_content: Json
+          preference_id?: string | null
+          review_status?: string
+          source_references?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          plan_content?: Json
+          preference_id?: string | null
+          review_status?: string
+          source_references?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nutrition_plans_preference_id_fkey"
+            columns: ["preference_id"]
+            isOneToOne: false
+            referencedRelation: "nutrition_preferences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      nutrition_preferences: {
+        Row: {
+          activity_level: string
+          age: number | null
+          age_group: string | null
+          allergies: string[]
+          allergy_other: string
+          budget_band: string
+          country: string
+          created_at: string
+          cuisine_regions: string[]
+          diet_other: string
+          diet_type: string
+          disliked_foods: string[]
+          favourite_foods: string[]
+          glass_size_ml: number
+          health_conditions: string[]
+          health_information_consent: boolean
+          health_other: string
+          height_cm: number | null
+          hydration_goal: number | null
+          id: string
+          max_prep_time_min: number
+          meals_per_day: number
+          nutrition_goals: string[]
+          region: string
+          state: string
+          updated_at: string
+          user_id: string
+          weight_kg: number | null
+        }
+        Insert: {
+          activity_level: string
+          age?: number | null
+          age_group?: string | null
+          allergies?: string[]
+          allergy_other?: string
+          budget_band: string
+          country: string
+          created_at?: string
+          cuisine_regions?: string[]
+          diet_other?: string
+          diet_type: string
+          disliked_foods?: string[]
+          favourite_foods?: string[]
+          glass_size_ml?: number
+          health_conditions?: string[]
+          health_information_consent?: boolean
+          health_other?: string
+          height_cm?: number | null
+          hydration_goal?: number | null
+          id?: string
+          max_prep_time_min: number
+          meals_per_day: number
+          nutrition_goals?: string[]
+          region?: string
+          state?: string
+          updated_at?: string
+          user_id: string
+          weight_kg?: number | null
+        }
+        Update: {
+          activity_level?: string
+          age?: number | null
+          age_group?: string | null
+          allergies?: string[]
+          allergy_other?: string
+          budget_band?: string
+          country?: string
+          created_at?: string
+          cuisine_regions?: string[]
+          diet_other?: string
+          diet_type?: string
+          disliked_foods?: string[]
+          favourite_foods?: string[]
+          glass_size_ml?: number
+          health_conditions?: string[]
+          health_information_consent?: boolean
+          health_other?: string
+          height_cm?: number | null
+          hydration_goal?: number | null
+          id?: string
+          max_prep_time_min?: number
+          meals_per_day?: number
+          nutrition_goals?: string[]
+          region?: string
+          state?: string
+          updated_at?: string
+          user_id?: string
+          weight_kg?: number | null
+        }
+        Relationships: []
+      }
       period_entries: {
         Row: {
           created_at: string
