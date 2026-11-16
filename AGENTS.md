@@ -17,3 +17,4 @@
 - Share symptom icon mapping in SymptomIcon; show SymptomSaved only after addEntry resolves, so visual acknowledgement never implies n8n delivery or an unsaved entry.
 - Use the shared SYMPTOMS list for selection, tracking, and both persistence and n8n validators so new symptoms follow the same save/delivery flow.
 - Period records use a separate owner-only table and protected functions with a user-session-cleared Query cache; keep period logging independent of the symptom/n8n evidence workflow. Cycle calculations use consecutive logged flow days and explicit start markers, with recent observed ranges for uncertain estimates rather than a fixed cycle assumption.
+- Keep the nutrition workspace browser-only and temporary until storage and meal workflows are supplied; questionnaire labels are separate from symptom-tracker labels to preserve the workbook contract without changing existing symptom delivery.

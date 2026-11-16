@@ -19,6 +19,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedHistoryRouteImport } from './routes/_authenticated.history'
 import { Route as AuthenticatedJourneyRouteImport } from './routes/_authenticated.journey'
 import { Route as AuthenticatedLearnRouteImport } from './routes/_authenticated.learn'
+import { Route as AuthenticatedNutritionRouteImport } from './routes/_authenticated.nutrition'
 import { Route as AuthenticatedPeriodRouteImport } from './routes/_authenticated.period'
 import { Route as AuthenticatedQuestsRouteImport } from './routes/_authenticated.quests'
 import { Route as AuthenticatedTrackRouteImport } from './routes/_authenticated.track'
@@ -72,6 +73,11 @@ const AuthenticatedLearnRoute = AuthenticatedLearnRouteImport.update({
   path: '/learn',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedNutritionRoute = AuthenticatedNutritionRouteImport.update({
+  id: '/nutrition',
+  path: '/nutrition',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPeriodRoute = AuthenticatedPeriodRouteImport.update({
   id: '/period',
   path: '/period',
@@ -98,6 +104,7 @@ export interface FileRoutesByFullPath {
   '/history': typeof AuthenticatedHistoryRoute
   '/journey': typeof AuthenticatedJourneyRoute
   '/learn': typeof AuthenticatedLearnRoute
+  '/nutrition': typeof AuthenticatedNutritionRoute
   '/period': typeof AuthenticatedPeriodRoute
   '/quests': typeof AuthenticatedQuestsRoute
   '/track': typeof AuthenticatedTrackRoute
@@ -112,6 +119,7 @@ export interface FileRoutesByTo {
   '/history': typeof AuthenticatedHistoryRoute
   '/journey': typeof AuthenticatedJourneyRoute
   '/learn': typeof AuthenticatedLearnRoute
+  '/nutrition': typeof AuthenticatedNutritionRoute
   '/period': typeof AuthenticatedPeriodRoute
   '/quests': typeof AuthenticatedQuestsRoute
   '/track': typeof AuthenticatedTrackRoute
@@ -128,6 +136,7 @@ export interface FileRoutesById {
   '/_authenticated/history': typeof AuthenticatedHistoryRoute
   '/_authenticated/journey': typeof AuthenticatedJourneyRoute
   '/_authenticated/learn': typeof AuthenticatedLearnRoute
+  '/_authenticated/nutrition': typeof AuthenticatedNutritionRoute
   '/_authenticated/period': typeof AuthenticatedPeriodRoute
   '/_authenticated/quests': typeof AuthenticatedQuestsRoute
   '/_authenticated/track': typeof AuthenticatedTrackRoute
@@ -144,6 +153,7 @@ export interface FileRouteTypes {
     | '/history'
     | '/journey'
     | '/learn'
+    | '/nutrition'
     | '/period'
     | '/quests'
     | '/track'
@@ -158,6 +168,7 @@ export interface FileRouteTypes {
     | '/history'
     | '/journey'
     | '/learn'
+    | '/nutrition'
     | '/period'
     | '/quests'
     | '/track'
@@ -173,6 +184,7 @@ export interface FileRouteTypes {
     | '/_authenticated/history'
     | '/_authenticated/journey'
     | '/_authenticated/learn'
+    | '/_authenticated/nutrition'
     | '/_authenticated/period'
     | '/_authenticated/quests'
     | '/_authenticated/track'
@@ -257,6 +269,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLearnRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/nutrition': {
+      id: '/_authenticated/nutrition'
+      path: '/nutrition'
+      fullPath: '/nutrition'
+      preLoaderRoute: typeof AuthenticatedNutritionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/period': {
       id: '/_authenticated/period'
       path: '/period'
@@ -288,6 +307,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHistoryRoute: typeof AuthenticatedHistoryRoute
   AuthenticatedJourneyRoute: typeof AuthenticatedJourneyRoute
   AuthenticatedLearnRoute: typeof AuthenticatedLearnRoute
+  AuthenticatedNutritionRoute: typeof AuthenticatedNutritionRoute
   AuthenticatedPeriodRoute: typeof AuthenticatedPeriodRoute
   AuthenticatedQuestsRoute: typeof AuthenticatedQuestsRoute
   AuthenticatedTrackRoute: typeof AuthenticatedTrackRoute
@@ -300,6 +320,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHistoryRoute: AuthenticatedHistoryRoute,
   AuthenticatedJourneyRoute: AuthenticatedJourneyRoute,
   AuthenticatedLearnRoute: AuthenticatedLearnRoute,
+  AuthenticatedNutritionRoute: AuthenticatedNutritionRoute,
   AuthenticatedPeriodRoute: AuthenticatedPeriodRoute,
   AuthenticatedQuestsRoute: AuthenticatedQuestsRoute,
   AuthenticatedTrackRoute: AuthenticatedTrackRoute,

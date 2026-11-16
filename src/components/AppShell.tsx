@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BookOpen, CalendarDays, CalendarHeart, ClipboardCheck, History, LayoutDashboard, LogOut, MessageCircleHeart, Milestone, PlusCircle, Flower2 } from "lucide-react";
+import { BookOpen, CalendarDays, CalendarHeart, ClipboardCheck, History, LayoutDashboard, LogOut, MessageCircleHeart, Milestone, PlusCircle, Flower2, Utensils } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { useApp } from "@/lib/store";
@@ -15,6 +15,7 @@ const NAV = [
   { to: "/learn", label: "Learn", short: "Learn", icon: BookOpen },
   { to: "/assistant", label: "AI Assistant", short: "Assistant", icon: MessageCircleHeart },
   { to: "/period", label: "Period Tracker", short: "Period", icon: CalendarDays },
+  { to: "/nutrition", label: "Food & Wellness", short: "Food", icon: Utensils },
 ] as const;
 
 const MOBILE_NAV = [NAV[0], NAV[1], NAV[2], NAV[3], NAV[8]];
@@ -47,7 +48,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-card/90 px-4 py-3 backdrop-blur md:hidden">
         <Brand />
-        <Button variant="ghost" size="sm" onClick={() => void signOut()} aria-label="Sign out"><LogOut className="h-4 w-4" /> Sign out</Button>
+        <div className="flex gap-1"><Button asChild variant="ghost" size="icon"><Link to="/nutrition" aria-label="Food and wellness" title="Food and wellness"><Utensils className="h-4 w-4" /></Link></Button><Button variant="ghost" size="sm" onClick={() => void signOut()} aria-label="Sign out"><LogOut className="h-4 w-4" /> Sign out</Button></div>
       </header>
 
       <main className="px-4 pb-28 pt-6 md:ml-64 md:px-10 md:pb-12 md:pt-10">

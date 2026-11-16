@@ -30,7 +30,8 @@
 
 # Diet planner and food tracker
 
-- [ ] Add saved diet questionnaire and review, with exact workbook labels.
-- [ ] Add private food diary, hydration settings/logs, and optional symptom day tags.
+- [ ] Add temporary diet questionnaire and review, with exact workbook labels.
+- [ ] Add temporary food diary, hydration settings/logs, and optional symptom day tags.
 - [ ] Verify validation, saving handlers, and desktop/mobile screens.
 - [ ] Connect verified food search, meal generation, substitutions and meal plans when the user supplies the n8n workflow and approved workbook (blocked on those inputs).
+- [ ] Connect permanent preferences and tracker saving to Supabase (deferred by the user).
