@@ -3,8 +3,8 @@ import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-// Dedicated nutrition test webhook; the symptom webhook remains unchanged.
-const N8N_WEBHOOK_URL = "https://visionnex.app.n8n.cloud/webhook-test/menowise-nutrition-planner";
+// Dedicated nutrition production webhook; the symptom webhook remains unchanged.
+const N8N_WEBHOOK_URL = "https://visionnex.app.n8n.cloud/webhook/menowise-nutrition-planner";
 const N8N_TIMEOUT_MS = 20_000;
 
 export type PlanRequestResult =
