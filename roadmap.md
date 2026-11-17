@@ -37,6 +37,7 @@
 - [x] Verify validation, saving handlers, and desktop/mobile screens with mocks and isolated browser checks; live signed-in storage remains unverified.
 - [x] Add a "Generate plan" button that sends request_type=nutrition_plan to the main n8n webhook with the session owner's saved preference record, waits for the row n8n writes, and displays plan_content and source_references.
 - [ ] n8n side: branch on request_type=nutrition_plan, verify the user, read the workbook, and insert the plan row with its own key (blocked on the workbook and the n8n workflow edit).
+- [ ] Confirm the n8n nutrition contract: the app sends no request_id, no Authorization bearer and no apikey header today, so decide whether the workflow needs an idempotency id or a shared secret before it is wired (blocked on the n8n workflow).
 - [ ] Connect verified food search, meal generation, substitutions and meal plans when the user supplies the n8n workflow and approved workbook (blocked on those inputs).
 - [x] Add the new five-step nutrition questionnaire, optional measurements, consent and privacy controls.
 - [x] Show revised nutrition SQL with food arrays, retained plan history, restricted plan writes, and confirmed timestamp function; user approved execution after verification.

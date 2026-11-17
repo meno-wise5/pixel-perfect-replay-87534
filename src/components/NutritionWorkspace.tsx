@@ -25,6 +25,10 @@ export function NutritionWorkspace({ saved, plans, onSave, onDelete, onGenerate,
   const [planMessage, setPlanMessage] = useState("");
   const seenPlans = useRef<string[] | null>(null);
   const deadline = useRef(0);
+  const plansRef = useRef(plans);
+  plansRef.current = plans;
+  const refreshRef = useRef(onRefresh);
+  refreshRef.current = onRefresh;
 
   const generate = async () => {
     setPlanStatus("sending"); setPlanMessage("");
@@ -37,11 +41,16 @@ export function NutritionWorkspace({ saved, plans, onSave, onDelete, onGenerate,
 
   useEffect(() => {
     if (planStatus !== "waiting") return;
-    if (plans.some(plan => !seenPlans.current?.includes(plan.id))) { setPlanStatus("ready"); setPlanMessage(""); return; }
-    if (Date.now() > deadline.current) { setPlanStatus("timeout"); return; }
-    const timer = setTimeout(() => { void onRefresh(); }, 4000);
-    return () => clearTimeout(timer);
-  }, [planStatus, plans, onRefresh]);
+    const settled = () => {
+      if (plansRef.current.some(plan => !seenPlans.current?.includes(plan.id))) { setPlanStatus("ready"); setPlanMessage(""); return true; }
+      if (Date.now() > deadline.current) { setPlanStatus("timeout"); return true; }
+      return false;
+    };
+    if (settled()) return;
+    // The tick keeps running on its own: a refresh that returns the same plans does not re-render us.
+    const id = setInterval(() => { if (!settled()) void refreshRef.current(); }, 4000);
+    return () => clearInterval(id);
+  }, [planStatus]);
 
   return <>
     <header className="mb-8 space-y-4 border-b border-border pb-6"><div className="flex items-center gap-2 text-sm font-semibold text-teal"><Utensils className="h-5 w-5" />Nutrition Planner</div><h1 className="max-w-3xl text-3xl font-semibold md:text-4xl">Eat Well. Feel Better. Your Food Journey, Your Way.</h1><p className="max-w-2xl text-muted-foreground">Discover practical food choices that fit your preferences, lifestyle and nutritional goals.</p></header>
