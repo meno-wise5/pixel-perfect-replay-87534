@@ -94,8 +94,10 @@ function PeriodEditor({ date, record, entries, onSave, onDelete }: { date: strin
     const days = [record.date];
     for (let day = addDays(parseDateKey(record.date), -1); ; day = addDays(day, -1)) {
       const entry = byDate.get(toLocalDateKey(day));
-      if (!entry || entry.flow === "None" || entry.periodStart) break;
+      if (!entry || entry.flow === "None") break;
       days.unshift(entry.date);
+      // The marked first day belongs to this period; anything earlier is a different one.
+      if (entry.periodStart) break;
     }
     for (let day = addDays(parseDateKey(record.date), 1); ; day = addDays(day, 1)) {
       const entry = byDate.get(toLocalDateKey(day));

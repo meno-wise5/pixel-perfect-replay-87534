@@ -1,9 +1,11 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { useCallback } from "react";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { NutritionWorkspace } from "@/components/NutritionWorkspace";
+import { NutritionWorkspace, type GenerateResult } from "@/components/NutritionWorkspace";
 import { Button } from "@/components/ui/button";
 import { getNutritionPreferences, getNutritionPlans, saveNutritionPreferences, deleteNutritionPreferences } from "@/lib/nutrition.functions";
+import { requestNutritionPlan } from "@/lib/nutrition-plan.functions";
 import { useApp } from "@/lib/store";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -38,11 +40,22 @@ function NutritionPage() {
   const client = useQueryClient();
   const save = useServerFn(saveNutritionPreferences);
   const remove = useServerFn(deleteNutritionPreferences);
+  const requestPlan = useServerFn(requestNutritionPlan);
+  const refresh = useCallback(async () => { await client.invalidateQueries({ queryKey: ["my-nutrition", owner] }); }, [client, owner]);
+  const generate = useCallback(async (): Promise<GenerateResult> => {
+    try {
+      const result = await requestPlan();
+      return result.ok ? { ok: true } : { ok: false, message: "Your meal plan could not be generated at that moment. Please try again." };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      return { ok: false, message: message && message.length < 200 && !message.includes("[object") ? message : "Your meal plan could not be generated at that moment. Please try again." };
+    }
+  }, [requestPlan]);
   return <NutritionWorkspace key={session?.id ?? "signed-out"} saved={data.saved} plans={data.plans} onSave={async input => {
     const saved = await save({ data: input });
     client.setQueryData(query.queryKey, { ...data, saved });
   }} onDelete={async () => {
     await remove();
     client.setQueryData(query.queryKey, { saved: null, plans: data.plans.map(plan => ({ ...plan, preference_id: plan.preference_id === data.saved?.id ? null : plan.preference_id })) });
-  }} />;
+  }} onGenerate={generate} onRefresh={refresh} />;
 }

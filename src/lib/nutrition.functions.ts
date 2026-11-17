@@ -22,7 +22,7 @@ export const deleteNutritionPreferences = createServerFn({ method: 'POST' }).mid
 });
 // No plan mutation endpoints: generation and review are deliberately not connected.
 export const getNutritionPlans = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
-  const { data, error } = await context.supabase.from('nutrition_plans').select('id,preference_id,review_status,created_at,updated_at')
+  const { data, error } = await context.supabase.from('nutrition_plans').select('id,preference_id,review_status,created_at,updated_at,plan_content,source_references')
     .eq('user_id', context.userId).order('created_at', { ascending: false }).limit(100);
   if (error) throw new Error('Your plan history could not be loaded. Please try again.');
   return data;
