@@ -14,7 +14,7 @@ export type GenerateResult = { ok: boolean; message?: string };
 
 const PLAN_FALLBACK = "Your meal plan could not be generated at that moment. Please try again.";
 
-export function NutritionWorkspace({ saved, plans, onSave, onDelete, onGenerate, onRefresh }: { saved: Tables<'nutrition_preferences'> | null; plans: Plan[]; onSave: (input: PreferenceInput) => Promise<void>; onDelete: () => Promise<void>; onGenerate: () => Promise<GenerateResult>; onRefresh: () => Promise<void> }) {
+export function NutritionWorkspace({ saved, plans, onSave, onDelete, onGenerate, onRefresh, planPollMs = 4000 }: { saved: Tables<'nutrition_preferences'> | null; plans: Plan[]; onSave: (input: PreferenceInput) => Promise<void>; onDelete: () => Promise<void>; onGenerate: () => Promise<GenerateResult>; onRefresh: () => Promise<void>; planPollMs?: number }) {
   const [tab, setTab] = useState<"preferences" | "plan" | "tracker">("preferences");
   const [data, setData] = useState<TrackerData>({ ...EMPTY_TRACKER, goal: saved?.hydration_goal ?? null, glass: saved?.glass_size_ml ?? 250 });
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -48,7 +48,7 @@ export function NutritionWorkspace({ saved, plans, onSave, onDelete, onGenerate,
     };
     if (settled()) return;
     // The tick keeps running on its own: a refresh that returns the same plans does not re-render us.
-    const id = setInterval(() => { if (!settled()) void refreshRef.current(); }, 4000);
+    const id = setInterval(() => { if (!settled()) void refreshRef.current(); }, planPollMs);
     return () => clearInterval(id);
   }, [planStatus]);
 
