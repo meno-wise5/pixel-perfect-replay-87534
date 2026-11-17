@@ -6,6 +6,7 @@ import { EMPTY_TRACKER, NutritionTracker, type TrackerData } from "./NutritionTr
 import { NUTRITION_DISCLAIMER } from "@/lib/nutrition";
 import { preferenceAnswers, type PreferenceInput } from "@/lib/nutrition-preferences";
 import { planRows, sourceLines } from "@/lib/plan-content";
+import { nextRequestId, planRequestId } from "@/lib/plan-request";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Plan = Pick<Tables<'nutrition_plans'>, 'id' | 'preference_id' | 'review_status' | 'created_at' | 'updated_at' | 'plan_content' | 'source_references'>;
@@ -14,7 +15,7 @@ export type GenerateResult = { ok: boolean; message?: string };
 
 const PLAN_FALLBACK = "Your meal plan could not be generated at that moment. Please try again.";
 
-export function NutritionWorkspace({ saved, plans, onSave, onDelete, onGenerate, onRefresh, planPollMs = 4000 }: { saved: Tables<'nutrition_preferences'> | null; plans: Plan[]; onSave: (input: PreferenceInput) => Promise<void>; onDelete: () => Promise<void>; onGenerate: () => Promise<GenerateResult>; onRefresh: () => Promise<void>; planPollMs?: number }) {
+export function NutritionWorkspace({ saved, plans, onSave, onDelete, onGenerate, onRefresh, planPollMs = 4000 }: { saved: Tables<'nutrition_preferences'> | null; plans: Plan[]; onSave: (input: PreferenceInput) => Promise<void>; onDelete: () => Promise<void>; onGenerate: (requestId: string) => Promise<GenerateResult>; onRefresh: () => Promise<void>; planPollMs?: number }) {
   const [tab, setTab] = useState<"preferences" | "plan" | "tracker">("preferences");
   const [data, setData] = useState<TrackerData>({ ...EMPTY_TRACKER, goal: saved?.hydration_goal ?? null, glass: saved?.glass_size_ml ?? 250 });
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -23,18 +24,18 @@ export function NutritionWorkspace({ saved, plans, onSave, onDelete, onGenerate,
   const [reset, setReset] = useState(0);
   const [planStatus, setPlanStatus] = useState<PlanStatus>("idle");
   const [planMessage, setPlanMessage] = useState("");
-  const seenPlans = useRef<string[] | null>(null);
+  const requestId = useRef<string | null>(null);
   const deadline = useRef(0);
   const plansRef = useRef(plans);
   plansRef.current = plans;
   const refreshRef = useRef(onRefresh);
   refreshRef.current = onRefresh;
 
-  const generate = async () => {
+  const generate = async (retry = false) => {
     setPlanStatus("sending"); setPlanMessage("");
-    seenPlans.current = plans.map(plan => plan.id);
+    requestId.current = nextRequestId(requestId.current, retry);
     deadline.current = Date.now() + 180_000;
-    const result = await onGenerate();
+    const result = await onGenerate(requestId.current);
     if (result.ok) setPlanStatus("waiting");
     else { setPlanStatus("failed"); setPlanMessage(result.message ?? PLAN_FALLBACK); }
   };
@@ -42,7 +43,7 @@ export function NutritionWorkspace({ saved, plans, onSave, onDelete, onGenerate,
   useEffect(() => {
     if (planStatus !== "waiting") return;
     const settled = () => {
-      if (plansRef.current.some(plan => !seenPlans.current?.includes(plan.id))) { setPlanStatus("ready"); setPlanMessage(""); return true; }
+      if (plansRef.current.some(plan => planRequestId(plan.plan_content) === requestId.current)) { setPlanStatus("ready"); setPlanMessage(""); return true; }
       if (Date.now() > deadline.current) { setPlanStatus("timeout"); return true; }
       return false;
     };
@@ -64,7 +65,7 @@ export function NutritionWorkspace({ saved, plans, onSave, onDelete, onGenerate,
       {!saved && <p className="text-sm text-muted-foreground">Save your food preferences first, then generate a plan.</p>}
       {planStatus === "waiting" && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />Your plan is on its way. This page updates itself when it arrives.</p>}
       {planStatus === "ready" && <p role="status" className="text-sm text-teal">Your new plan is here. Open it below to read it.</p>}
-      {planStatus === "failed" && <p role="alert" className="text-sm text-destructive">{planMessage} <Button variant="link" className="h-auto p-0 text-sm" onClick={() => void generate()}>Try again</Button></p>}
+      {planStatus === "failed" && <p role="alert" className="text-sm text-destructive">{planMessage} <Button variant="link" className="h-auto p-0 text-sm" onClick={() => void generate(true)}>Try again</Button></p>}
       {planStatus === "timeout" && <p role="status" className="text-sm text-muted-foreground">Your request was sent, but no plan has arrived yet. <Button variant="link" className="h-auto p-0 text-sm" onClick={() => { deadline.current = Date.now() + 180_000; setPlanStatus("waiting"); }}>Check again</Button></p>}
       {plans.length === 0 ? <p className="text-sm text-muted-foreground">No saved nutrition plans yet.</p> : <ul className="divide-y divide-border">{plans.map(plan => {
         const rows = planRows(plan.plan_content);

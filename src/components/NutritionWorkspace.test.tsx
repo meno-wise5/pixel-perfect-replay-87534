@@ -18,9 +18,15 @@ const workspace = (props: Partial<Parameters<typeof NutritionWorkspace>[0]>) => 
 function WaitingForPlan() {
   const [plans, setPlans] = useState<Plan[]>([before]);
   const calls = useRef(0);
+  const asked = useRef("");
   return <NutritionWorkspace saved={saved} plans={plans} planPollMs={50} onSave={vi.fn()} onDelete={vi.fn()}
-    onGenerate={async () => ({ ok: true as const })}
-    onRefresh={async () => { calls.current += 1; if (calls.current === 2) setPlans(list => [arrival, ...list]); }} />;
+    onGenerate={async id => { asked.current = id; return { ok: true as const }; }}
+    onRefresh={async () => {
+      calls.current += 1;
+      // A plan for some other request must not be announced as this one.
+      if (calls.current === 1) setPlans(list => [{ ...arrival, id: "other", plan_content: { request_id: "someone-else" } } as unknown as Plan, ...list]);
+      if (calls.current === 3) setPlans(list => [{ ...arrival, plan_content: { request_id: asked.current, note: "Roti with dal" } } as unknown as Plan, ...list]);
+    }} />;
 }
 
 describe("nutrition plan requests", () => {
@@ -37,6 +43,21 @@ describe("nutrition plan requests", () => {
     fireEvent.click(screen.getByRole("button", { name: /Generate plan/ }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Your meal plan could not be generated at that moment");
     expect(onGenerate).toHaveBeenCalledTimes(1);
+  });
+  it("retries with the same request_id and a new press gets a new one", async () => {
+    const onGenerate = vi.fn(async (_id: string) => ({ ok: false as const, message: "Workflow error." }));
+    workspace({ saved, onGenerate });
+    fireEvent.click(screen.getByRole("button", { name: "Plan history" }));
+    fireEvent.click(screen.getByRole("button", { name: /Generate plan/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    await screen.findByRole("button", { name: "Try again" });
+    fireEvent.click(screen.getByRole("button", { name: /Generate plan/ }));
+    await screen.findByRole("button", { name: "Try again" });
+    await vi.waitFor(() => expect(onGenerate).toHaveBeenCalledTimes(3));
+    const [first, retry, fresh] = onGenerate.mock.calls.map(call => call[0]);
+    expect(first).toMatch(/^[0-9a-f-]{36}$/);
+    expect(retry).toBe(first);
+    expect(fresh).not.toBe(first);
   });
   it("shows the plan content a workflow stored, and nothing it did not store", async () => {
     workspace({ saved, plans: [before] });

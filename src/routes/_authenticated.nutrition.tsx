@@ -42,12 +42,16 @@ function NutritionPage() {
   const remove = useServerFn(deleteNutritionPreferences);
   const requestPlan = useServerFn(requestNutritionPlan);
   const refresh = useCallback(async () => { await client.invalidateQueries({ queryKey: ["my-nutrition", owner] }); }, [client, owner]);
-  const generate = useCallback(async (): Promise<GenerateResult> => {
+  const generate = useCallback(async (requestId: string): Promise<GenerateResult> => {
     try {
-      const result = await requestPlan();
-      return result.ok ? { ok: true } : { ok: false, message: "Your meal plan could not be generated at that moment. Please try again." };
+      const result = await requestPlan({ data: { request_id: requestId } });
+      if (result.ok) return { ok: true };
+      if (result.reason === "auth") return { ok: false, message: "Your sign-in has expired. Please sign in again, then try again." };
+      if (result.reason === "timeout") return { ok: false, message: "The meal plan service took too long to answer. Please try again." };
+      return { ok: false, message: "Your meal plan could not be generated at that moment. Please try again." };
     } catch (error) {
       const message = error instanceof Error ? error.message : "";
+      if (message.startsWith("Unauthorized")) return { ok: false, message: "Your sign-in has expired. Please sign in again, then try again." };
       return { ok: false, message: message && message.length < 200 && !message.includes("[object") ? message : "Your meal plan could not be generated at that moment. Please try again." };
     }
   }, [requestPlan]);
