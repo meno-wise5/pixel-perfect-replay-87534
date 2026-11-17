@@ -5,7 +5,8 @@ import { DietQuestionnaire } from "./DietQuestionnaire";
 import { EMPTY_TRACKER, NutritionTracker, type TrackerData } from "./NutritionTracker";
 import { NUTRITION_DISCLAIMER } from "@/lib/nutrition";
 import { preferenceAnswers, type PreferenceInput } from "@/lib/nutrition-preferences";
-import { planRows, sourceLines } from "@/lib/plan-content";
+import { planTable, sourceLines } from "@/lib/plan-content";
+import { downloadPlanPdf } from "@/lib/plan-pdf";
 import { nextRequestId, planRequestId } from "@/lib/plan-request";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -68,9 +69,9 @@ export function NutritionWorkspace({ saved, plans, onSave, onDelete, onGenerate,
       {planStatus === "failed" && <p role="alert" className="text-sm text-destructive">{planMessage} <Button variant="link" className="h-auto p-0 text-sm" onClick={() => void generate(true)}>Try again</Button></p>}
       {planStatus === "timeout" && <p role="status" className="text-sm text-muted-foreground">Your request was sent, but no plan has arrived yet. <Button variant="link" className="h-auto p-0 text-sm" onClick={() => { deadline.current = Date.now() + 180_000; setPlanStatus("waiting"); }}>Check again</Button></p>}
       {plans.length === 0 ? <p className="text-sm text-muted-foreground">No saved nutrition plans yet.</p> : <ul className="divide-y divide-border">{plans.map(plan => {
-        const rows = planRows(plan.plan_content);
+        const table = planTable(plan.plan_content);
         const sources = sourceLines(plan.source_references);
-        return <li key={plan.id} className="py-4"><details className="group"><summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3"><span className="font-medium">{new Date(plan.created_at).toLocaleString()}</span><span className="text-sm text-muted-foreground">{plan.review_status}{plan.preference_id === null ? " · Previous preferences removed" : ""}</span></summary><div className="mt-3 space-y-1 rounded-2xl border border-border bg-secondary/40 p-4">{rows.length === 0 ? <p className="text-sm text-muted-foreground">This plan has no readable content yet.</p> : rows.map((row, index) => <p key={index} className="text-sm" style={{ marginLeft: row.depth * 14 }}>{row.label && <span className="font-medium">{row.label}: </span>}<span className="text-muted-foreground">{row.value}</span></p>)}{sources.length > 0 && <div className="mt-3 space-y-1 border-t border-border pt-3"><p className="text-xs font-semibold">Sources</p>{sources.map((source, index) => <p key={index} className="text-xs text-muted-foreground">{source}</p>)}</div>}</div></details></li>;
+        return <li key={plan.id} className="py-4"><details className="group"><summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3"><span className="font-medium">{new Date(plan.created_at).toLocaleString()}</span><span className="text-sm text-muted-foreground">{plan.review_status}{plan.preference_id === null ? " · Previous preferences removed" : ""}</span></summary><div className="mt-3 space-y-1 rounded-2xl border border-border bg-secondary/40 p-4"><div className="flex justify-end"><button type="button" onClick={() => void downloadPlanPdf(plan)} className="rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground">Download PDF</button></div>{table.rows.length === 0 ? <p className="text-sm text-muted-foreground">This plan has no readable content yet.</p> : <div className="overflow-x-auto"><table className="w-full border-collapse text-left text-sm"><thead><tr>{table.columns.map((c) => <th key={c} className="border-b border-border px-2 py-2 font-semibold">{c}</th>)}</tr></thead><tbody>{table.rows.map((r, i) => <tr key={i} className="align-top">{r.map((cell, j) => <td key={j} className="border-b border-border px-2 py-2 text-muted-foreground">{cell}</td>)}</tr>)}</tbody></table></div>}{sources.length > 0 && <div className="mt-3 space-y-1 border-t border-border pt-3"><p className="text-xs font-semibold">Sources</p>{sources.map((source, index) => <p key={index} className="text-xs text-muted-foreground">{source}</p>)}</div>}</div></details></li>;
       })}</ul>}
       <Button variant="outline" onClick={() => setTab("preferences")}>{saved ? "Edit preferences" : "Complete preferences"}</Button>
     </section>}

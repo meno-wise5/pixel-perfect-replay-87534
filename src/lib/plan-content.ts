@@ -54,3 +54,38 @@ export function sourceLines(content: unknown, out: string[] = [], limit = MAX_SO
   }
   return out;
 }
+
+export type PlanTable = { columns: string[]; rows: string[][] };
+
+// Flattens lists of objects (e.g. days → meals) into table rows. Parent text fields
+// (such as the day name) are carried into each child row. Only stored values appear.
+export function planTable(content: unknown): PlanTable {
+  const records: Record<string, string>[] = [];
+  const columns: string[] = [];
+  const addCol = (c: string) => { if (!columns.includes(c)) columns.push(c); };
+  const walk = (value: unknown, context: Record<string, string>) => {
+    if (records.length >= MAX_ROWS || value === null || value === undefined) return;
+    if (Array.isArray(value)) {
+      if (value.every(isText)) return;
+      for (const item of value) walk(item, context);
+      return;
+    }
+    if (typeof value !== "object") return;
+    const own: Record<string, string> = { ...context };
+    const nested: unknown[] = [];
+    for (const [key, v] of Object.entries(value as Record<string, unknown>)) {
+      if (TECHNICAL_KEYS.has(key) || v === null || v === undefined || v === "") continue;
+      if (isText(v)) own[pretty(key)] = String(v);
+      else if (Array.isArray(v) && v.every(isText)) own[pretty(key)] = v.map(String).join(", ");
+      else nested.push(v);
+    }
+    const before = records.length;
+    for (const n of nested) walk(n, own);
+    if (records.length === before && Object.keys(own).length > Object.keys(context).length) {
+      Object.keys(own).forEach(addCol);
+      records.push(own);
+    }
+  };
+  walk(content, {});
+  return { columns, rows: records.map((r) => columns.map((c) => r[c] ?? "")) };
+}
