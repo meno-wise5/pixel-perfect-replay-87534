@@ -3,9 +3,8 @@ import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-// Same main n8n webhook the symptom flow uses. The nutrition request is told apart
-// by request_type = "nutrition_plan", so the existing symptom branch is unchanged.
-const N8N_WEBHOOK_URL = "https://visionnex.app.n8n.cloud/webhook/lovable";
+// Dedicated nutrition test webhook; the symptom webhook remains unchanged.
+const N8N_WEBHOOK_URL = "https://visionnex.app.n8n.cloud/webhook-test/menowise-nutrition-planner";
 const N8N_TIMEOUT_MS = 20_000;
 
 export type PlanRequestResult =

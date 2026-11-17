@@ -35,12 +35,12 @@ describe("nutrition plan requests", () => {
     await expect(run(withPreference(null))).rejects.toThrow("Save your food preferences first");
     expect(fetchMock).not.toHaveBeenCalled();
   });
-  it("forwards the user's bearer token and the request_id to the main webhook", async () => {
+  it("forwards the user's bearer token and the request_id to the nutrition test webhook", async () => {
     const post = vi.fn(async (_url: string, _init: RequestInit) => ({ ok: true, status: 200 }));
     vi.stubGlobal("fetch", post);
     expect(await run(withPreference({ id: "pref-1", updated_at: "2026-11-17T10:00:00.000Z" }))).toEqual({ ok: true });
     const [url, init] = post.mock.calls[0] ?? [];
-    expect(url).toBe("https://visionnex.app.n8n.cloud/webhook/lovable");
+    expect(url).toBe("https://visionnex.app.n8n.cloud/webhook-test/menowise-nutrition-planner");
     expect(new Headers(init?.headers).get("authorization")).toBe("Bearer header.payload.signature");
     expect(JSON.parse(String(init?.body))).toEqual({
       request_type: "nutrition_plan", event: "nutrition.plan.requested", request_id: REQUEST_ID,
