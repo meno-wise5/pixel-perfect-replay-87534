@@ -4,7 +4,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { parseSummaryReply, type SummaryResponse } from "./doctor-summary";
 
-const N8N_WEBHOOK_URL = "https://visionnex.app.n8n.cloud/webhook/menowise-doctor-visit-summary";
+const N8N_WEBHOOK_URL = "https://visionnex.app.n8n.cloud/webhook-test/menowise-doctor-visit-summary";
 const TIMEOUT_MS = 60_000;
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
