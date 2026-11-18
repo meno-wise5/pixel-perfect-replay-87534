@@ -22,9 +22,9 @@ export const Route = createFileRoute("/_authenticated/nutrition")({
   },
   head: () => ({ meta: [
     { title: "Nutrition Planner · MenoWise AI" },
-    { name: "description", content: "Your private food preferences, dietary needs, lifestyle and nutrition goals." },
+    { name: "description", content: "Your private food preferences, dietary needs and daily meals." },
     { property: "og:title", content: "Nutrition Planner · MenoWise AI" },
-    { property: "og:description", content: "Your private food preferences, dietary needs, lifestyle and nutrition goals." },
+    { property: "og:description", content: "Your private food preferences, dietary needs and daily meals." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: NutritionPage,

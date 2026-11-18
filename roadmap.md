@@ -30,6 +30,7 @@
 
 # Diet planner and food tracker
 
+- [x] Simplify Food Wellness to four sections, three health condition choices and a default five-meal structure; 138 tests and isolated desktop/phone submission checks pass. Tables and workflows unchanged; live signed-in storage remains unverified because external Supabase provides no test session.
 - [x] Implement and connect the five-step questionnaire to existing nutrition tables; validate consent and arrays and test handlers and isolated save/edit/delete UI without n8n or schema changes. Live signed-in storage testing is unavailable for external unmanaged Supabase.
 
 - [x] Replace the temporary questionnaire with five-step saved preferences and review, using supplied labels.

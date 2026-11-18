@@ -3,8 +3,8 @@ import { EMPTY_ANSWERS, foodInputSchema, mealSlots, toggleChoice, validateDietSt
 
 describe("nutrition rules", () => {
   it("uses exactly three main meals for 3 meals per day", () => { expect(mealSlots(3)).toEqual(["Breakfast", "Lunch", "Dinner"]); });
-  it("adds only evening snack for 4 meals per day", () => { expect(mealSlots(4)).toEqual(["Breakfast", "Lunch", "Evening snack", "Dinner"]); });
-  it("adds both snacks for 5 meals per day", () => { expect(mealSlots(5)).toEqual(["Breakfast", "Mid-morning snack", "Lunch", "Evening snack", "Dinner"]); });
+  it("adds only evening snack for 4 meals per day", () => { expect(mealSlots(4)).toEqual(["Breakfast", "Lunch", "Evening Snacks", "Dinner"]); });
+  it("adds both snacks for 5 meals per day", () => { expect(mealSlots(5)).toEqual(["Breakfast", "Morning Snacks", "Lunch", "Evening Snacks", "Dinner"]); });
   it("allows optional portion-sizing details to be skipped", () => { expect(validateDietStep({ ...EMPTY_ANSWERS, state: "Kerala", region: "South" }, 0)).toBeNull(); });
   it("rejects fractional exact age", () => { expect(validateDietStep({ ...EMPTY_ANSWERS, state: "Kerala", region: "South", age: "45.5" }, 0)).not.toBeNull(); });
   it("keeps None exclusive from declared allergies", () => { expect(toggleChoice(["Peanuts"], "None")).toEqual(["None"]); expect(toggleChoice(["None"], "Milk")).toEqual(["Milk"]); });

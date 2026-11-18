@@ -29,7 +29,7 @@ export const preferenceShape = {
   meals_per_day: z.union([z.literal(3), z.literal(4), z.literal(5)]),
   max_prep_time_min: z.preprocess(v => typeof v === 'string' ? Number(v) : v, z.number().int().positive().max(2147483647)),
   budget_band: z.enum(['Low', 'Medium']),
-  nutrition_goals: selections(NUTRITION_GOALS, 1),
+  nutrition_goals: selections(NUTRITION_GOALS),
   hydration_goal: optionalNumber(1, 2147483647, true), glass_size_ml: optionalNumber(1, 5000, true).refine(v => v !== null, 'Enter a glass size.'),
 };
 export const nutritionPreferenceSchema = z.object(preferenceShape).strict().superRefine((a, ctx) => {
@@ -50,14 +50,13 @@ export const EMPTY_PREFERENCES: PreferenceAnswers = {
   age_group: '', age: '', height_cm: '', weight_kg: '', country: 'India', state: '', region: '',
   diet_type: 'Vegetarian', diet_other: '', cuisine_regions: [], favourite_foods: [], disliked_foods: [],
   allergies: [], allergy_other: '', health_conditions: [], health_other: '', health_information_consent: false,
-  activity_level: 'sedentary', meals_per_day: 3, max_prep_time_min: '', budget_band: 'Low', nutrition_goals: [], hydration_goal: '', glass_size_ml: '250',
+  activity_level: 'sedentary', meals_per_day: 5, max_prep_time_min: '30', budget_band: 'Low', nutrition_goals: [], hydration_goal: '', glass_size_ml: '250',
 };
 export const STEP_FIELDS = [
-  ['age_group', 'age', 'height_cm', 'weight_kg', 'country', 'state', 'region'],
-  ['diet_type', 'diet_other', 'cuisine_regions', 'favourite_foods', 'disliked_foods'],
+  ['age_group', 'age', 'height_cm', 'weight_kg', 'country', 'state'],
+  ['diet_type', 'diet_other', 'cuisine_regions'],
   ['allergies', 'allergy_other', 'health_conditions', 'health_other', 'health_information_consent'],
-  ['activity_level', 'meals_per_day', 'max_prep_time_min', 'budget_band'],
-  ['nutrition_goals', 'hydration_goal', 'glass_size_ml'],
+  ['hydration_goal', 'glass_size_ml'],
 ] as const;
 export function validatePreferenceStep(answers: PreferenceAnswers, step: number) {
   const parsed = nutritionPreferenceSchema.safeParse(answers);
@@ -69,7 +68,7 @@ export function preferenceAnswers(row: Tables<'nutrition_preferences'>): Prefere
   return { ...fields, age_group: AGE_GROUPS.find(group => group === fields.age_group) ?? '', region: '',
     diet_type: DIETS.find(diet => diet === fields.diet_type) ?? 'Other',
     activity_level: ACTIVITY.find(level => level.value === fields.activity_level)?.value ?? 'sedentary',
-    meals_per_day: fields.meals_per_day === 4 || fields.meals_per_day === 5 ? fields.meals_per_day : 3,
+    meals_per_day: 5,
     budget_band: fields.budget_band === 'Medium' ? 'Medium' : 'Low',
     age: fields.age?.toString() ?? '', height_cm: fields.height_cm?.toString() ?? '', weight_kg: fields.weight_kg?.toString() ?? '',
     max_prep_time_min: String(fields.max_prep_time_min), hydration_goal: fields.hydration_goal?.toString() ?? '', glass_size_ml: String(fields.glass_size_ml) };

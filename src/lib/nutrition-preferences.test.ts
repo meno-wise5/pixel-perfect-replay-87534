@@ -18,13 +18,22 @@ describe('nutrition preference validation', () => {
     for (const weight_kg of [29, 251]) expect(nutritionPreferenceSchema.safeParse({ ...validPreferences, weight_kg }).success).toBe(false);
   });
   it('requires consent for any saved health information', () => {
-    expect(nutritionPreferenceSchema.safeParse({ ...validPreferences, health_conditions: ['Heart disease'] }).success).toBe(false);
+    expect(nutritionPreferenceSchema.safeParse({ ...validPreferences, health_conditions: ['Diabetes'] }).success).toBe(false);
     expect(nutritionPreferenceSchema.safeParse({ ...validPreferences, health_other: 'A requirement' }).success).toBe(false);
-    expect(nutritionPreferenceSchema.safeParse({ ...validPreferences, health_conditions: ['Heart disease'], health_information_consent: true }).success).toBe(true);
+    expect(nutritionPreferenceSchema.safeParse({ ...validPreferences, health_conditions: ['Diabetes'], health_information_consent: true }).success).toBe(true);
   });
   it('stores multiple favourite and disliked foods as arrays', () => {
     expect(nutritionPreferenceSchema.parse({ ...validPreferences, favourite_foods: [' Idli ', 'Dosa'], disliked_foods: ['Okra', 'Bitter gourd'] })).toMatchObject({ favourite_foods: ['Idli', 'Dosa'], disliked_foods: ['Okra', 'Bitter gourd'] });
     expect(nutritionPreferenceSchema.safeParse({ ...validPreferences, favourite_foods: 'Idli,Dosa' }).success).toBe(false);
+  });
+  it('defaults to five meals without requiring removed lifestyle or goal answers', () => {
+    expect(EMPTY_PREFERENCES.meals_per_day).toBe(5);
+    expect(nutritionPreferenceSchema.parse({ ...EMPTY_PREFERENCES, state: 'Kerala', cuisine_regions: ['South Indian'] })).toMatchObject({ meals_per_day: 5, nutrition_goals: [] });
+    expect(validatePreferenceStep(EMPTY_PREFERENCES, 3)).toBeNull();
+  });
+  it('allows only Diabetes, Thyroid and hypertension as health choices', () => {
+    for (const condition of ['Diabetes', 'Thyroid', 'hypertension']) expect(nutritionPreferenceSchema.safeParse({ ...validPreferences, health_conditions: [condition], health_information_consent: true }).success).toBe(true);
+    for (const condition of ['Heart disease', 'Other condition', 'None', 'High cholesterol']) expect(nutritionPreferenceSchema.safeParse({ ...validPreferences, health_conditions: [condition], health_information_consent: true }).success).toBe(false);
   });
   it('accepts only 3, 4 or 5 meals', () => {
     for (const meals_per_day of [3, 4, 5]) expect(nutritionPreferenceSchema.safeParse({ ...validPreferences, meals_per_day }).success).toBe(true);
@@ -38,7 +47,7 @@ describe('nutrition preference validation', () => {
     expect(nutritionPreferenceSchema.safeParse({ ...validPreferences, user_id: 'someone-else' }).success).toBe(false);
     expect(nutritionPreferenceSchema.safeParse({ ...validPreferences, region: 'South' }).success).toBe(false);
   });
-  it('keeps five-step validation independent of later unanswered steps', () => {
+  it('keeps four-step validation independent of later unanswered steps', () => {
     expect(validatePreferenceStep({ ...EMPTY_PREFERENCES, state: 'Kerala' }, 0)).toBeNull();
     expect(validatePreferenceStep(EMPTY_PREFERENCES, 1)).not.toBeNull();
   });
