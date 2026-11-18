@@ -2,17 +2,18 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Send } from "lucide-react";
 import { Disclaimer, PageHeader } from "@/components/AppShell";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useServerFn } from "@tanstack/react-start";
+import { askAssistant } from "@/lib/assistant.functions";
 
 export const Route = createFileRoute("/_authenticated/assistant")({
   head: () => ({
     meta: [
-      { title: "AI Assistant (Demo) · MenoWise AI" },
-      { name: "description", content: "Ask preset questions about perimenopause and menopause in demo mode." },
-      { property: "og:title", content: "AI Assistant (Demo) · MenoWise AI" },
-      { property: "og:description", content: "Ask preset questions about perimenopause and menopause in demo mode." },
+      { title: "AI Assistant · MenoWise AI" },
+      { name: "description", content: "Ask questions about perimenopause and menopause, answered from a curated library." },
+      { property: "og:title", content: "AI Assistant · MenoWise AI" },
+      { property: "og:description", content: "Ask questions about perimenopause and menopause, answered from a curated library." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -20,25 +21,21 @@ export const Route = createFileRoute("/_authenticated/assistant")({
   component: Assistant,
 });
 
-const ANSWERS: Record<string, string> = {
-  "What are hot flashes?":
-    "Hot flashes are sudden feelings of warmth, usually in the face, neck and chest. They may come with flushing, sweating or a racing heartbeat and often pass within a few minutes. People experience them differently — some often, some rarely, some not at all. If they're affecting your daily life, a healthcare professional can talk through options with you.",
-  "Can menopause affect sleep?":
-    "Many people report changes in sleep around perimenopause and menopause — for example, waking because of night sweats, or finding it harder to fall or stay asleep. Not everyone is affected. Tracking when sleep is disrupted can be useful to share with a healthcare professional.",
-  "What is the difference between perimenopause and menopause?":
-    "Perimenopause is the transition period leading up to menopause, when hormone levels change and periods may become irregular. Menopause is generally described as the point 12 months after your last period. If you're not sure which applies to you, a healthcare professional can help.",
-  "How can I prepare for a healthcare consultation?":
-    "It can help to bring: a list of symptoms you've noticed and when, how they affect your day, any changes to your cycle, current medicines or supplements, and the questions you'd like to ask. You can use Symptom History in MenoWise AI to review what you've recorded.",
-};
-const PRESETS = Object.keys(ANSWERS);
-const UNSUPPORTED =
-  "Sorry — in this demo I can only answer the preset questions above. I can't diagnose, recommend treatments or dosages, or advise on medication changes. Please speak to a healthcare professional for personal advice.";
+const PRESETS = [
+  "What are hot flashes?",
+  "Can menopause affect sleep?",
+  "What is the difference between perimenopause and menopause?",
+  "How can I prepare for a healthcare consultation?",
+];
+const NO_ANSWER = "I don't have an answer for that in the curated library yet. A healthcare professional can help with personal questions.";
+const FAILED = "Sorry, I couldn't reach the answer library just now. Please try again in a moment.";
 
 type Msg = { role: "user" | "assistant"; text: string };
 
 function Assistant() {
+  const askFn = useServerFn(askAssistant);
   const [msgs, setMsgs] = useState<Msg[]>([
-    { role: "assistant", text: "Hi, I'm MenoWise AI in demo mode. Choose a question below to get general information." },
+    { role: "assistant", text: "Hi, I'm MenoWise AI. Ask a question or choose one below to get general information." },
   ]);
   const [draft, setDraft] = useState("");
   const [thinking, setThinking] = useState(false);
@@ -53,17 +50,20 @@ function Assistant() {
     setDraft("");
     setMsgs((m) => [...m, { role: "user", text }]);
     setThinking(true);
-    setTimeout(() => {
-      setMsgs((m) => [...m, { role: "assistant", text: ANSWERS[text] ?? UNSUPPORTED }]);
-      setThinking(false);
-    }, 700);
+    askFn({ data: { question: text } })
+      .then((r) => (r.ok ? r.answer || NO_ANSWER : FAILED))
+      .catch(() => FAILED)
+      .then((reply) => {
+        setMsgs((m) => [...m, { role: "assistant", text: reply }]);
+        setThinking(false);
+      });
   };
 
   return (
     <>
-      <PageHeader tone="companion" title="AI Assistant" subtitle="General health information in plain language." action={<Badge variant="secondary" className="text-sm">Demo response mode</Badge>} />
+      <PageHeader tone="companion" title="AI Assistant" subtitle="General health information in plain language." />
       <p className="mb-4 rounded-2xl bg-secondary px-4 py-3 text-sm">
-        AI not configured — responses are pre-written demo answers, not generated by a live AI model.
+        Answers come from MenoWise AI's curated answer library. General information only, not medical advice.
       </p>
       <div className="flex h-[55vh] min-h-80 flex-col rounded-3xl bg-card shadow-soft">
         <div className="flex-1 space-y-3 overflow-y-auto p-5" aria-live="polite">
@@ -84,7 +84,7 @@ function Assistant() {
             ))}
           </div>
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); ask(draft); }}>
-            <Input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Or type a question (demo supports preset questions only)" />
+            <Input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Type your question" />
             <Button type="submit" size="icon" disabled={thinking || !draft.trim()} aria-label="Send"><Send className="h-4 w-4" /></Button>
           </form>
         </div>
