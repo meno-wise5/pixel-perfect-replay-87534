@@ -5,7 +5,7 @@ import { neutralizeSummary } from "./neutral";
 
 // Curated test-question answer library workflow (n8n test URL: needs "Listen for test event").
 export const ASSISTANT_WEBHOOK_URL =
-  "https://visionnex.app.n8n.cloud/webhook-test/a9c1f99a-3356-4435-a33c-b1d325d1314a";
+  "https://visionnex.app.n8n.cloud/webhook-test/menowise%20answer%20library";
 
 const KEYS = ["answer", "output", "response", "text", "reply", "summary", "message"];
 
