@@ -8,7 +8,7 @@ export function MealPlanTable({ view, reviewStatus }: { view: MealPlanView; revi
         <tbody>{view.rows.map((row, i) => <tr key={i} className="align-top">{MEAL_COLUMNS.map(([k]) => {
           const cell = row[k];
           return k === "day"
-            ? <th key={k} scope="row" className="border-b border-border px-2 py-2 font-medium">{cell ? `Day ${cell}` : ""}</th>
+            ? <th key={k} scope="row" className="border-b border-border px-2 py-2 font-medium">{cell ? (/^day\b/i.test(cell) ? cell : `Day ${cell}`) : ""}</th>
             : <td key={k} className={needsReview(cell) ? "border-b border-border bg-muted px-2 py-2 italic text-muted-foreground" : "border-b border-border px-2 py-2"}>{cell}</td>;
         })}</tr>)}</tbody>
       </table></div>}
