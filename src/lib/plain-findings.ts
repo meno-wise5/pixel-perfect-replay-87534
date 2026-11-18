@@ -12,6 +12,7 @@ export function cleanPlainText(text: string): string {
     .replace(/[*_#`]/g, "")
     .replace(/\s*\n+\s*/g, " ")
     .replace(/\s{2,}/g, " ")
+    .replace(/\s+([.,;:!?])/g, "$1")
     .trim();
 }
 
