@@ -26,7 +26,7 @@ describe("doctor summary requests", () => {
     vi.stubGlobal("fetch", post);
     const result = await run();
     const [url, init] = post.mock.calls[0] ?? [];
-    expect(url).toBe("https://visionnex.app.n8n.cloud/webhook-test/menowise-doctor-visit-summary");
+    expect(url).toBe("https://visionnex.app.n8n.cloud/webhook/menowise-doctor-visit-summary");
     const h = new Headers(init?.headers);
     expect(h.get("authorization")).toBe("Bearer header.payload.signature");
     expect(h.get("content-type")).toBe("application/json");
