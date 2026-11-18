@@ -5,7 +5,7 @@ import { neutralizeSummary } from "./neutral";
 
 // Curated test-question answer library workflow (n8n test URL: needs "Listen for test event").
 export const ASSISTANT_WEBHOOK_URL =
-  "https://zaaki.app.n8n.cloud/webhook-test/c75a7cd2-058a-4b66-8b15-07f9b9862f4e";
+  "https://visionnex.app.n8n.cloud/webhook-test/a9c1f99a-3356-4435-a33c-b1d325d1314a";
 
 const KEYS = ["answer", "output", "response", "text", "reply", "summary", "message"];
 
