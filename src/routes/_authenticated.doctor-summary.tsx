@@ -23,7 +23,7 @@ export const Route = createFileRoute("/_authenticated/doctor-summary")({
   component: DoctorSummaryPage,
 });
 
-function DoctorSummaryPage() {
+export function DoctorSummaryPage() {
   const navigate = useNavigate();
   const ask = useServerFn(requestDoctorSummary);
   const today = new Date();
