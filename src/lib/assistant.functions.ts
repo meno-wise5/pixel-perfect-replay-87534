@@ -18,7 +18,7 @@ export function pickAnswer(raw: unknown): string {
       if (typeof x === "string" && x.trim()) return x.trim();
       if (x && typeof x === "object") { const n = pickAnswer(x); if (n) return n; }
     }
-    const json = (v as Record<string, unknown>).json;
+    const json = (v as Record<string, unknown>)["json"];
     if (json) return pickAnswer(json);
   }
   return "";
