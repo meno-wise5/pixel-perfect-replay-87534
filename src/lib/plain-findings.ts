@@ -37,7 +37,8 @@ export function trimToWordLimit(text: string, max = FINDINGS_MAX_WORDS): string 
 
 const REWRITE_INSTRUCTIONS =
   "Rewrite the research summary as ONE paragraph of exactly 50 to 60 words in simple, warm, everyday language for someone who logged a menopause symptom. " +
-  "Use only facts stated in the summary; add no new claims, statistics, advice, instructions, diagnoses, predictions or treatment recommendations, and do not rank or call any treatment the best or most effective. " +
+  "Briefly say what the symptom is, then ALWAYS include the management approaches the summary mentions (for example lifestyle changes, therapies or treatments), described neutrally as things research has looked at or that people may discuss with a healthcare professional. " +
+  "Use only facts stated in the summary; add no new claims, statistics, personal instructions, diagnoses, predictions or treatment recommendations, and do not rank or call any treatment the best or most effective. " +
   "Remove technical terms, research IDs, citations, author names, years in brackets and bullet points. Keep it relevant to the logged symptom and notes. No disclaimer, no headings, plain text only.";
 
 function extractText(res: { output?: unknown }): string {
