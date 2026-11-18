@@ -50,3 +50,9 @@
 - [ ] Connect dedicated nutrition webhook and exact workbook mappings (blocked on webhook contract and approved workbook).
 - [ ] Map state to region/region_id from exact Region_Map sheet (blocked: Food_Database.xlsx not received in uploads)
 - [ ] Live signed-in nutrition preference save/reload/edit/delete/isolation test (blocked: external Supabase gives no test session)
+
+# Doctor-Visit Summary
+
+- [x] Dashboard card, page with start/end dates (default last 30 days), loading state, summary with date range and generated time, Copy and Download as PDF.
+- [x] Call the menowise-doctor-visit-summary webhook with the user's token; handle ok/limited/401/400/403/5xx/timeout.
+- [ ] Saved past summaries, optional discussion note, consent step (from the first brief) — waiting on whether n8n stores summaries and accepts a note.

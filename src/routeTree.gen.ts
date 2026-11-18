@@ -16,6 +16,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated.assistant'
 import { Route as AuthenticatedCheckInRouteImport } from './routes/_authenticated.check-in'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated.dashboard'
+import { Route as AuthenticatedDoctorSummaryRouteImport } from './routes/_authenticated.doctor-summary'
 import { Route as AuthenticatedHistoryRouteImport } from './routes/_authenticated.history'
 import { Route as AuthenticatedJourneyRouteImport } from './routes/_authenticated.journey'
 import { Route as AuthenticatedLearnRouteImport } from './routes/_authenticated.learn'
@@ -58,6 +59,12 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedDoctorSummaryRoute =
+  AuthenticatedDoctorSummaryRouteImport.update({
+    id: '/doctor-summary',
+    path: '/doctor-summary',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedHistoryRoute = AuthenticatedHistoryRouteImport.update({
   id: '/history',
   path: '/history',
@@ -101,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/assistant': typeof AuthenticatedAssistantRoute
   '/check-in': typeof AuthenticatedCheckInRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/doctor-summary': typeof AuthenticatedDoctorSummaryRoute
   '/history': typeof AuthenticatedHistoryRoute
   '/journey': typeof AuthenticatedJourneyRoute
   '/learn': typeof AuthenticatedLearnRoute
@@ -116,6 +124,7 @@ export interface FileRoutesByTo {
   '/assistant': typeof AuthenticatedAssistantRoute
   '/check-in': typeof AuthenticatedCheckInRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/doctor-summary': typeof AuthenticatedDoctorSummaryRoute
   '/history': typeof AuthenticatedHistoryRoute
   '/journey': typeof AuthenticatedJourneyRoute
   '/learn': typeof AuthenticatedLearnRoute
@@ -133,6 +142,7 @@ export interface FileRoutesById {
   '/_authenticated/assistant': typeof AuthenticatedAssistantRoute
   '/_authenticated/check-in': typeof AuthenticatedCheckInRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/doctor-summary': typeof AuthenticatedDoctorSummaryRoute
   '/_authenticated/history': typeof AuthenticatedHistoryRoute
   '/_authenticated/journey': typeof AuthenticatedJourneyRoute
   '/_authenticated/learn': typeof AuthenticatedLearnRoute
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/check-in'
     | '/dashboard'
+    | '/doctor-summary'
     | '/history'
     | '/journey'
     | '/learn'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/check-in'
     | '/dashboard'
+    | '/doctor-summary'
     | '/history'
     | '/journey'
     | '/learn'
@@ -181,6 +193,7 @@ export interface FileRouteTypes {
     | '/_authenticated/assistant'
     | '/_authenticated/check-in'
     | '/_authenticated/dashboard'
+    | '/_authenticated/doctor-summary'
     | '/_authenticated/history'
     | '/_authenticated/journey'
     | '/_authenticated/learn'
@@ -248,6 +261,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/doctor-summary': {
+      id: '/_authenticated/doctor-summary'
+      path: '/doctor-summary'
+      fullPath: '/doctor-summary'
+      preLoaderRoute: typeof AuthenticatedDoctorSummaryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/history': {
       id: '/_authenticated/history'
       path: '/history'
@@ -304,6 +324,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAssistantRoute: typeof AuthenticatedAssistantRoute
   AuthenticatedCheckInRoute: typeof AuthenticatedCheckInRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedDoctorSummaryRoute: typeof AuthenticatedDoctorSummaryRoute
   AuthenticatedHistoryRoute: typeof AuthenticatedHistoryRoute
   AuthenticatedJourneyRoute: typeof AuthenticatedJourneyRoute
   AuthenticatedLearnRoute: typeof AuthenticatedLearnRoute
@@ -317,6 +338,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAssistantRoute: AuthenticatedAssistantRoute,
   AuthenticatedCheckInRoute: AuthenticatedCheckInRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedDoctorSummaryRoute: AuthenticatedDoctorSummaryRoute,
   AuthenticatedHistoryRoute: AuthenticatedHistoryRoute,
   AuthenticatedJourneyRoute: AuthenticatedJourneyRoute,
   AuthenticatedLearnRoute: AuthenticatedLearnRoute,
