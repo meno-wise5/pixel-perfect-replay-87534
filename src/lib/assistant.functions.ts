@@ -3,9 +3,9 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { neutralizeSummary } from "./neutral";
 
-// Curated test-question answer library workflow (n8n test URL: needs "Listen for test event").
+// Curated answer-library workflow (published n8n production webhook).
 export const ASSISTANT_WEBHOOK_URL =
-  "https://visionnex.app.n8n.cloud/webhook-test/menowise-answer-library";
+  "https://visionnex.app.n8n.cloud/webhook/menowise-answer-library";
 
 const KEYS = ["answer", "output", "response", "text", "reply", "summary", "message"];
 
