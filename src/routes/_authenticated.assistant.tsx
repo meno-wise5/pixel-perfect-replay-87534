@@ -37,9 +37,10 @@ function Assistant() {
   ]);
   const [draft, setDraft] = useState("");
   const [thinking, setThinking] = useState(false);
-  const end = useRef<HTMLDivElement>(null);
+  // Keep the newest reply's tail visible above the question box on short screens.
+  const end = useRef<HTMLFormElement>(null);
   useEffect(() => {
-    end.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [msgs, thinking]);
 
   const ask = (q: string) => {
@@ -73,7 +74,6 @@ function Assistant() {
             </div>
           ))}
           {thinking && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Preparing a response…</p>}
-          <div ref={end} />
         </div>
         <div className="border-t border-border p-4">
           <div className="mb-3 grid gap-2">
@@ -81,7 +81,7 @@ function Assistant() {
               <button key={q} disabled={thinking} onClick={() => ask(q)} className="rounded-2xl border border-border px-4 py-2.5 text-left text-sm hover:bg-secondary disabled:opacity-50">{q}</button>
             ))}
           </div>
-          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); ask(draft); }}>
+          <form ref={end} className="flex gap-2" onSubmit={(e) => { e.preventDefault(); ask(draft); }}>
             <Input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Type your question" />
             <Button type="submit" size="icon" disabled={thinking || !draft.trim()} aria-label="Send"><Send className="h-4 w-4" /></Button>
           </form>
