@@ -20,8 +20,8 @@ export function wordCount(text: string): number {
   return text.split(/\s+/).filter(Boolean).length;
 }
 
-export const FINDINGS_MIN_WORDS = 50;
-export const FINDINGS_MAX_WORDS = 60;
+export const FINDINGS_MIN_WORDS = 60;
+export const FINDINGS_MAX_WORDS = 70;
 
 // Trim an over-long paragraph to the word limit at a sentence boundary.
 export function trimToWordLimit(text: string, max = FINDINGS_MAX_WORDS): string {
@@ -37,7 +37,7 @@ export function trimToWordLimit(text: string, max = FINDINGS_MAX_WORDS): string 
 }
 
 const REWRITE_INSTRUCTIONS =
-  "Rewrite the research summary as ONE paragraph of exactly 50 to 60 words in simple, warm, everyday language for someone who logged a menopause symptom. " +
+  "Rewrite the research summary as ONE paragraph of exactly 60 to 70 words in simple, warm, everyday language for someone who logged a menopause symptom. " +
   "Briefly say what the symptom is, then ALWAYS include the management approaches the summary mentions (for example lifestyle changes, therapies or treatments), described neutrally as things research has looked at or that people may discuss with a healthcare professional. " +
   "Use only facts stated in the summary; add no new claims, statistics, personal instructions, diagnoses, predictions or treatment recommendations, and do not rank or call any treatment the best or most effective. " +
   "Remove technical terms, research IDs, citations, author names, years in brackets and bullet points. Keep it relevant to the logged symptom and notes. No disclaimer, no headings, plain text only.";
@@ -55,12 +55,12 @@ export async function toPlainFindings(summary: string, symptom: string, notes?: 
   const input = `Logged symptom: ${symptom}\nUser notes: ${notes?.trim() || "none"}\n\nResearch summary:\n${summary}`;
   try {
     let out = cleanPlainText(neutralizeSummary(extractText(await generateResponse({ model: "openai/gpt-6-astra", instructions: REWRITE_INSTRUCTIONS, input }))));
-    // One corrective pass when the length misses the 50-60 word window.
+    // One corrective pass when the length misses the 60-70 word window.
     if (out && (wordCount(out) < FINDINGS_MIN_WORDS || wordCount(out) > FINDINGS_MAX_WORDS)) {
       const retry = await generateResponse({
         model: "openai/gpt-6-astra",
         instructions:
-          `The paragraph below is ${wordCount(out)} words. Rewrite it as ONE paragraph of exactly 50 to 60 words, keeping the same facts and simple warm tone. ` +
+          `The paragraph below is ${wordCount(out)} words. Rewrite it as ONE paragraph of exactly 60 to 70 words, keeping the same facts and simple warm tone. ` +
           "No citations, IDs, author names, bullet points, headings or disclaimer. Plain text only.",
         input: out,
       });
