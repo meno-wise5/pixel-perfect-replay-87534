@@ -7,7 +7,7 @@ import { NUTRITION_DISCLAIMER } from "@/lib/nutrition";
 import { preferenceAnswers, type PreferenceInput } from "@/lib/nutrition-preferences";
 import { errorAction, readMealPlan, type ErrorAction, type PlanResponse, type PlanSuccess } from "@/lib/meal-plan";
 import { MealPlanTable } from "./MealPlanTable";
-import { downloadPlanPdf } from "@/lib/plan-pdf";
+import { downloadPlanPdf, downloadPlanViewPdf } from "@/lib/plan-pdf";
 import { nextRequestId } from "@/lib/plan-request";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -58,7 +58,7 @@ export function NutritionWorkspace({ saved, plans, onSave, onDelete, onGenerate,
         {failure.action === "retry" && <Button variant="link" className="h-auto p-0 text-sm" onClick={() => void generate(true)}>Try again</Button>}
         {failure.action === "signin" && onSignIn && <Button variant="link" className="h-auto p-0 text-sm" onClick={onSignIn}>Sign in again</Button>}
       </div>}
-      {planStatus === "ready" && latest && <div className="rounded-2xl border border-border bg-secondary/40 p-4"><p role="status" className="mb-3 text-sm text-teal">{latest.duplicate ? "This plan was already saved. Here it is again." : "Your new plan is ready."}</p><MealPlanTable view={latest} reviewStatus={latest.review_status} /></div>}
+      {planStatus === "ready" && latest && <div className="space-y-3 rounded-2xl border border-border bg-secondary/40 p-4"><div className="flex flex-wrap items-center justify-between gap-3"><p role="status" className="text-sm text-teal">{latest.duplicate ? "This plan was already saved. Here it is again." : "Your new plan is ready."}</p><button type="button" onClick={() => void downloadPlanViewPdf(latest, { review_status: latest.review_status })} className="rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground">Download PDF</button></div><MealPlanTable view={latest} reviewStatus={latest.review_status} /></div>}
       <h3 className="pt-2 text-lg font-semibold">Saved plans</h3>
       {plans.length === 0 ? <p className="text-sm text-muted-foreground">No saved nutrition plans yet.</p> : <ul className="divide-y divide-border">{plans.map(plan =>
         <li key={plan.id} className="py-4"><details className="group"><summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3"><span className="font-medium">{new Date(plan.created_at).toLocaleString()}</span><span className="text-sm text-muted-foreground">{plan.review_status}{plan.preference_id === null ? " · Previous preferences removed" : ""}</span></summary><div className="mt-3 space-y-3 rounded-2xl border border-border bg-secondary/40 p-4"><div className="flex justify-end"><button type="button" onClick={() => void downloadPlanPdf(plan)} className="rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground">Download PDF</button></div><MealPlanTable view={readMealPlan(plan.plan_content)} reviewStatus={plan.review_status} /></div></details></li>)}</ul>}

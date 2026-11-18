@@ -1,16 +1,17 @@
-import { MEAL_COLUMNS, readMealPlan } from "@/lib/meal-plan";
+import { MEAL_COLUMNS, type MealPlanView } from "@/lib/meal-plan";
 
 type PlanForPdf = { created_at: string; review_status: string; plan_content: unknown };
 
-export async function downloadPlanPdf(plan: PlanForPdf) {
+// Builds a landscape PDF whose table matches the on-screen 7-day plan table exactly:
+// same columns, same rows, same cells. Nothing is added or invented.
+export async function downloadPlanViewPdf(view: MealPlanView, meta: { created_at?: string; review_status: string }) {
   const [{ jsPDF }, { default: autoTable }] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
   const doc = new jsPDF({ orientation: "landscape" });
-  const date = new Date(plan.created_at);
-  const view = readMealPlan(plan.plan_content);
+  const date = meta.created_at ? new Date(meta.created_at) : new Date();
   doc.setFontSize(16);
   doc.text("MenoWise AI — 7-day meal plan", 14, 16);
   doc.setFontSize(10);
-  doc.text(`${date.toLocaleString()} · Review status: ${plan.review_status}`, 14, 23);
+  doc.text(`${date.toLocaleString()} · Review status: ${meta.review_status}`, 14, 23);
   autoTable(doc, {
     startY: 28,
     head: [MEAL_COLUMNS.map(([, label]) => label)],
@@ -26,4 +27,9 @@ export async function downloadPlanPdf(plan: PlanForPdf) {
     doc.text(lines, 14, y); y += lines.length * 4 + 3;
   }
   doc.save(`meno-meal-plan-${date.toISOString().slice(0, 10)}.pdf`);
+}
+
+export async function downloadPlanPdf(plan: PlanForPdf) {
+  const { readMealPlan } = await import("@/lib/meal-plan");
+  await downloadPlanViewPdf(readMealPlan(plan.plan_content), { created_at: plan.created_at, review_status: plan.review_status });
 }
