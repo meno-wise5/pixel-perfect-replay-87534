@@ -11,9 +11,9 @@ import { nextRequestId } from "./plan-request";
 
 const REQUEST_ID = "6f1c2a9e-1b2c-4d3e-8f9a-0b1c2d3e4f5a";
 const call = async (fn: unknown, args: unknown) => (fn as (args: unknown) => Promise<unknown>)(args);
-const user = { auth: { getUser: async () => ({ data: { user: { email: "divya@example.com" } }, error: null }) } };
-const withPreference = (data: unknown) => ({ ...user, from: vi.fn(() => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data, error: null }) }) }) })) });
+const withPreference = (data: unknown) => ({ from: vi.fn(() => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data, error: null }) }) }) })) });
 const run = (supabase: unknown) => call(requestNutritionPlan, { data: { request_id: REQUEST_ID }, context: { userId: "owner", supabase } });
+const reply = (status: number, body: unknown) => vi.fn(async (_u: string, _i: RequestInit) => ({ ok: status < 300, status, text: async () => JSON.stringify(body) }));
 
 afterEach(() => { vi.unstubAllGlobals(); auth.header = "Bearer header.payload.signature"; });
 
@@ -21,43 +21,34 @@ describe("nutrition plan requests", () => {
   it("stops before n8n when the access token is missing", async () => {
     auth.header = null;
     const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
-    expect(await run(withPreference({ id: "pref-1", updated_at: "x" }))).toEqual({ ok: false, reason: "auth" });
+    expect(await run(withPreference({ id: "p" }))).toMatchObject({ ok: false, error_code: "missing_token" });
     expect(fetchMock).not.toHaveBeenCalled();
   });
-  it("stops before n8n when the session has expired", async () => {
+  it("sends users to the questionnaire before any n8n call when no preferences are saved", async () => {
     const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
-    const expired = { ...withPreference({ id: "pref-1", updated_at: "x" }), auth: { getUser: async () => ({ data: { user: null }, error: new Error("jwt expired") }) } };
-    expect(await run(expired)).toEqual({ ok: false, reason: "auth" });
+    expect(await run(withPreference(null))).toMatchObject({ ok: false, error_code: "preferences_not_found" });
     expect(fetchMock).not.toHaveBeenCalled();
   });
-  it("refuses before any n8n call when no preferences are saved", async () => {
-    const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
-    await expect(run(withPreference(null))).rejects.toThrow("Save your food preferences first");
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-  it("forwards the user's bearer token and the request_id to the nutrition production webhook", async () => {
-    const post = vi.fn(async (_url: string, _init: RequestInit) => ({ ok: true, status: 200 }));
+  it("posts only user_id and request_id with the user's own bearer token", async () => {
+    const post = reply(200, { request_id: REQUEST_ID, plan_id: "plan-9", duplicate: false, review_status: "Pending", meal_plan: [{ day: 1, breakfast: "Idli", mid_morning_snack: "Guava", lunch: "Dal rice", evening_snack: "Needs dietitian review", dinner: "Roti" }], review_note: "Reviewed soon", disclaimer: "Not medical advice" });
     vi.stubGlobal("fetch", post);
-    expect(await run(withPreference({ id: "pref-1", updated_at: "2026-11-17T10:00:00.000Z" }))).toEqual({ ok: true });
+    const result = await run(withPreference({ id: "p" }));
     const [url, init] = post.mock.calls[0] ?? [];
     expect(url).toBe("https://visionnex.app.n8n.cloud/webhook/menowise-nutrition-planner");
-    expect(new Headers(init?.headers).get("authorization")).toBe("Bearer header.payload.signature");
-    expect(JSON.parse(String(init?.body))).toEqual({
-      request_type: "nutrition_plan", event: "nutrition.plan.requested", request_id: REQUEST_ID,
-      record: { user_id: "owner", email: "divya@example.com", preference_id: "pref-1", preferences_updated_at: "2026-11-17T10:00:00.000Z" },
-    });
+    const h = new Headers(init?.headers);
+    expect(h.get("authorization")).toBe("Bearer header.payload.signature");
+    expect(h.get("content-type")).toBe("application/json");
+    expect(JSON.parse(String(init?.body))).toEqual({ user_id: "owner", request_id: REQUEST_ID });
+    expect(result).toMatchObject({ ok: true, plan_id: "plan-9", duplicate: false, review_status: "Pending", review_note: "Reviewed soon", disclaimer: "Not medical advice" });
+    expect((result as { rows: unknown[] }).rows[0]).toEqual({ day: "1", breakfast: "Idli", mid_morning_snack: "Guava", lunch: "Dal rice", evening_snack: "Needs dietitian review", dinner: "Roti" });
   });
-  it("treats a duplicate (409) as already in progress and a 401 as a sign-in problem", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, status: 409 })));
-    expect(await run(withPreference({ id: "p", updated_at: "x" }))).toEqual({ ok: true, duplicate: true });
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, status: 401 })));
-    expect(await run(withPreference({ id: "p", updated_at: "x" }))).toEqual({ ok: false, reason: "auth", status: 401 });
+  it("passes n8n error codes and messages through", async () => {
+    vi.stubGlobal("fetch", reply(403, { status: "error", error_code: "token_rejected", message: "Token rejected", upstream_status: 403 }));
+    expect(await run(withPreference({ id: "p" }))).toEqual({ ok: false, error_code: "token_rejected", message: "Token rejected" });
   });
-  it("reports workflow errors and timeouts without claiming success", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, status: 500, text: async () => "down" })));
-    expect(await run(withPreference({ id: "p", updated_at: "x" }))).toEqual({ ok: false, reason: "workflow", status: 500 });
+  it("reports a timeout without claiming success", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new DOMException("timed out", "TimeoutError"); }));
-    expect(await run(withPreference({ id: "p", updated_at: "x" }))).toEqual({ ok: false, reason: "timeout" });
+    expect(await run(withPreference({ id: "p" }))).toMatchObject({ ok: false, error_code: "timeout" });
   });
 });
 
