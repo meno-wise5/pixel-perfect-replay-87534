@@ -8,12 +8,12 @@ describe("cleanPlainText", () => {
   });
 
   it("removes numeric bracket citations", () => {
-    expect(cleanPlainText("Cooling helps [1] and layers help [2, 3].")).toBe("Cooling helps and layers help .");
+    expect(cleanPlainText("Cooling helps [1] and layers help [2, 3].")).toBe("Cooling helps and layers help.");
   });
 
   it("removes author-year citations", () => {
     expect(cleanPlainText("Cooling helps (Smith et al., 2020) and layers help (Jones, 2019a).")).toBe(
-      "Cooling helps and layers help .",
+      "Cooling helps and layers help.",
     );
   });
 });
