@@ -24,8 +24,6 @@ export const Route = createFileRoute("/_authenticated/assistant")({
 const PRESETS = [
   "What are hot flashes?",
   "Can menopause affect sleep?",
-  "What is the difference between perimenopause and menopause?",
-  "How can I prepare for a healthcare consultation?",
 ];
 const NO_ANSWER = "I don't have an answer for that in the curated library yet. A healthcare professional can help with personal questions.";
 const FAILED = "Sorry, I couldn't reach the answer library just now. Please try again in a moment.";
@@ -65,11 +63,11 @@ function Assistant() {
       <p className="mb-4 rounded-2xl bg-secondary px-4 py-3 text-sm">
         Answers come from MenoWise AI's curated answer library. General information only, not medical advice.
       </p>
-      <div className="flex h-[55vh] min-h-80 flex-col rounded-3xl bg-card shadow-soft">
-        <div className="flex-1 space-y-3 overflow-y-auto p-5" aria-live="polite">
+      <div className="flex flex-col rounded-3xl bg-card shadow-soft">
+        <div className="space-y-3 p-5" aria-live="polite">
           {msgs.map((m, i) => (
             <div key={i} className={m.role === "user" ? "flex justify-end" : "flex"}>
-              <p className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${m.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
+              <p className={`whitespace-pre-line rounded-2xl px-4 py-3 text-sm leading-relaxed ${m.role === "user" ? "max-w-[85%] bg-primary text-primary-foreground" : "w-full bg-muted"}`}>
                 {m.text}
               </p>
             </div>
@@ -78,9 +76,9 @@ function Assistant() {
           <div ref={end} />
         </div>
         <div className="border-t border-border p-4">
-          <div className="mb-3 flex flex-wrap gap-2">
+          <div className="mb-3 grid gap-2">
             {PRESETS.map((q) => (
-              <button key={q} disabled={thinking} onClick={() => ask(q)} className="rounded-full border border-border px-3 py-1.5 text-left text-sm hover:bg-secondary disabled:opacity-50">{q}</button>
+              <button key={q} disabled={thinking} onClick={() => ask(q)} className="rounded-2xl border border-border px-4 py-2.5 text-left text-sm hover:bg-secondary disabled:opacity-50">{q}</button>
             ))}
           </div>
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); ask(draft); }}>

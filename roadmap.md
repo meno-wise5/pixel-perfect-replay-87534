@@ -56,3 +56,8 @@
 - [x] Dashboard card, page with start/end dates (default last 30 days), loading state, summary with date range and generated time, Copy and Download as PDF.
 - [x] Call the menowise-doctor-visit-summary webhook with the user's token; handle ok/limited/401/400/403/5xx/timeout.
 - [ ] Saved past summaries, optional discussion note, consent step (from the first brief) — waiting on whether n8n stores summaries and accepts a note.
+
+# AI assistant answer library
+
+- [x] Show two suggested questions instead of four and let answers display in full instead of inside a fixed-height box.
+- [x] Strip research IDs, "Sources:" ID lines and markdown markers from answers before display; 158 tests and isolated desktop/phone checks pass. Live signed-in delivery remains unverified because external Supabase provides no test session.

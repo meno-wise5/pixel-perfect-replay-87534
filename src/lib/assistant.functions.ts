@@ -9,6 +9,35 @@ export const ASSISTANT_WEBHOOK_URL =
 
 const KEYS = ["answer", "output", "response", "text", "reply", "summary", "message"];
 
+// Curated library entries sometimes end with their own bookkeeping markers,
+// e.g. "[MEN-SW-004; MEN-SW-024]", "Source IDs: MEN-SW-012" or "Sources: MEN-SW-013".
+// Those are not useful to a reader, so they are removed before display.
+// The ID pattern needs a digit run at the end so ordinary terms like "CBT-I"
+// are never touched.
+const ID_TOKEN = /\b[A-Z]{2,}(?:-[A-Z0-9]+)*-\d{1,4}\b/;
+const LABELLED_LINE =
+  /^([ \t]*)(?:Sources?|References?|Records?|Entries?|IDs?|Refs?)[ \t]*(?:IDs?)?[ \t]*[:#][ \t]*([^\n]*)$/gim;
+
+export function stripIds(text: string): string {
+  return text
+    // A "Sources:"/"Source IDs:" line is dropped only when it carried IDs (or nothing).
+    .replace(LABELLED_LINE, (m, _indent, rest: string) => (rest.trim() === "" || ID_TOKEN.test(rest) ? "" : m))
+    .replace(/\[[^\]]*\b[A-Z]{2,}(?:-[A-Z0-9]+)*-\d{1,4}\b[^\]]*\]/g, "")
+    .replace(new RegExp(ID_TOKEN.source, "g"), "")
+    .replace(/\b(?:ID|Ref|Record|Entry|No\.)\s*[:#]\s*\d+\b/gi, "")
+    // Markdown markers from the library are not rendered here, so drop them.
+    .replace(/\*\*|__|[*_`#]/g, "")
+    .replace(/\[\s*\]|\(\s*\)/g, "")
+    .replace(/([.!?])\s*[;,]\s*/g, "$1 ")
+    .replace(/(?:\s*[;,]){2,}/g, ";")
+    .replace(/[ \t]*[;,][ \t]*$/gm, "")
+    .replace(/\s+([,.;:])/g, "$1")
+    .replace(/([.!?])[.!?]+/g, "$1")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 export function pickAnswer(raw: unknown): string {
   const v = Array.isArray(raw) ? raw[0] : raw;
   if (typeof v === "string") return v.trim();
@@ -40,6 +69,6 @@ export const askAssistant = createServerFn({ method: "POST" })
     }
     let raw: unknown = text;
     try { raw = JSON.parse(text); } catch { /* plain text reply */ }
-    const answer = neutralizeSummary(pickAnswer(raw));
+    const answer = neutralizeSummary(stripIds(pickAnswer(raw)));
     return { ok: true as const, answer };
   });
