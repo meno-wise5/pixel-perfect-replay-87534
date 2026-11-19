@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ChevronDown, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { Disclaimer, PageHeader } from "@/components/AppShell";
 import { TrendsPanel } from "@/components/TrendsPanel";
@@ -164,13 +164,31 @@ const HEALTH_RECORDS: Feature[] = [
   },
 ];
 
-const TABS = [
-  { id: "health", label: "My Health", features: MY_HEALTH },
-  { id: "wellness", label: "My Wellness", features: MY_WELLNESS },
-  { id: "records", label: "Health Records", features: HEALTH_RECORDS },
+const SECTIONS = [
+  {
+    id: "health",
+    label: "My Health",
+    description: "Your journey, symptom log, daily check-ins and period calendar.",
+    image: imgJourney,
+    features: MY_HEALTH,
+  },
+  {
+    id: "wellness",
+    label: "My Wellness",
+    description: "Personalised nutrition and gentle wellness quests.",
+    image: imgNutrition,
+    features: MY_WELLNESS,
+  },
+  {
+    id: "records",
+    label: "Health Records",
+    description: "Reports and summaries to keep and share with your doctor.",
+    image: imgDoctorVisit,
+    features: HEALTH_RECORDS,
+  },
 ] as const;
 
-type TabId = (typeof TABS)[number]["id"];
+type SectionId = (typeof SECTIONS)[number]["id"];
 
 function FeatureCard({ feature }: { feature: Feature }) {
   const [open, setOpen] = useState(false);
@@ -226,8 +244,8 @@ function FeatureCard({ feature }: { feature: Feature }) {
 
 function Dashboard() {
   const { session, entries, dataLoading } = useApp();
-  const [tab, setTab] = useState<TabId>("health");
-  const active = TABS.find((item) => item.id === tab) ?? TABS[0];
+  const [sectionId, setSectionId] = useState<SectionId | null>(null);
+  const active = SECTIONS.find((item) => item.id === sectionId);
 
   return <>
     <p className="mb-3 inline-flex rounded-full bg-peach px-3 py-1 text-sm font-semibold text-berry">Hello, {session?.displayName} 🌿</p>
@@ -235,32 +253,55 @@ function Dashboard() {
     <Disclaimer className="mb-6" />
     {dataLoading && <p className="mb-6 text-sm text-muted-foreground">Loading your saved records…</p>}
 
-    <div role="tablist" aria-label="Dashboard sections" className="mb-8 grid grid-cols-3 gap-1 rounded-2xl border border-border bg-muted p-1 sm:inline-flex sm:w-auto">
-      {TABS.map((item) => (
+    {!active ? (
+      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        {SECTIONS.map((section) => (
+          <button
+            key={section.id}
+            type="button"
+            onClick={() => setSectionId(section.id)}
+            className="lift-card group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card text-left shadow-soft transition-shadow duration-300 hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring"
+          >
+            <div className="overflow-hidden">
+              <img
+                src={section.image}
+                alt=""
+                loading="lazy"
+                width={1344}
+                height={768}
+                className="aspect-[16/9] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+            </div>
+            <div className="flex flex-1 flex-col gap-2 p-5">
+              <h3 className="text-lg font-semibold">{section.label}</h3>
+              <p className="text-sm text-muted-foreground">{section.description}</p>
+              <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-semibold text-primary">
+                Open <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+              </span>
+            </div>
+          </button>
+        ))}
+      </div>
+    ) : (
+      <>
         <button
-          key={item.id}
-          role="tab"
-          aria-selected={tab === item.id}
-          onClick={() => setTab(item.id)}
-          className={cn(
-            "rounded-xl px-3 py-2.5 text-sm font-semibold text-muted-foreground transition-all sm:px-6",
-            tab === item.id && "bg-card text-foreground shadow-soft",
-          )}
+          type="button"
+          onClick={() => setSectionId(null)}
+          className="mb-6 inline-flex items-center gap-1.5 rounded-full bg-muted px-4 py-2 text-sm font-semibold transition-colors hover:bg-secondary"
         >
-          {item.label}
+          <ArrowLeft className="h-4 w-4" /> Back to dashboard
         </button>
-      ))}
-    </div>
-
-    <div role="tabpanel" aria-label={active.label} className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-      {active.features.map((feature) => <FeatureCard key={feature.title} feature={feature} />)}
-    </div>
-
-    {tab === "health" && (
-      <section className="lift-card mt-6 rounded-3xl border border-border bg-card p-6 shadow-soft">
-        <h2 className="mb-4 text-xl font-semibold">Symptom Trends</h2>
-        <TrendsPanel entries={entries} />
-      </section>
+        <h2 className="mb-4 text-xl font-semibold">{active.label}</h2>
+        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          {active.features.map((feature) => <FeatureCard key={feature.title} feature={feature} />)}
+        </div>
+        {active.id === "health" && (
+          <section className="lift-card mt-6 rounded-3xl border border-border bg-card p-6 shadow-soft">
+            <h2 className="mb-4 text-xl font-semibold">Symptom Trends</h2>
+            <TrendsPanel entries={entries} />
+          </section>
+        )}
+      </>
     )}
   </>;
 }
