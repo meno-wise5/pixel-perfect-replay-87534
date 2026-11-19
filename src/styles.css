@@ -70,6 +70,11 @@
   --color-peach: var(--peach);
   --color-ink: var(--ink);
   --font-display: var(--font-display);
+  --color-w-lavender: var(--welcome-lavender);
+  --color-w-rose: var(--welcome-rose);
+  --color-w-teal: var(--welcome-teal);
+  --color-w-cream: var(--welcome-cream);
+  --color-w-plum: var(--welcome-plum);
   --font-sans: var(--font-sans);
   --shadow-soft: var(--shadow-soft);
 }
@@ -88,6 +93,11 @@
   --teal: oklch(0.62 0.1 185);
   --cream: oklch(0.98 0.005 70);
   --plum: var(--berry);
+  --welcome-lavender: #EAE4F7;
+  --welcome-rose: #DDA4B2;
+  --welcome-teal: #5E9C96;
+  --welcome-cream: #FFF9F2;
+  --welcome-plum: #493B55;
   --background: var(--cream);
   --foreground: var(--ink);
   --card: oklch(1 0 0);
@@ -181,3 +191,12 @@
   body { font-family: var(--font-sans); }
   h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
 }
+
+@utility bg-welcome {
+  background-image: linear-gradient(180deg, var(--welcome-cream) 0%, var(--welcome-lavender) 55%, var(--welcome-cream) 100%);
+}
+@utility animate-rise {
+  animation: rise 0.9s ease-out both;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
