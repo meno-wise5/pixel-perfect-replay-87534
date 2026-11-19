@@ -37,7 +37,7 @@ function AuthPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  if (authReady && session) return <Navigate to="/dashboard" />;
+  if (authReady && session) return <Navigate to="/welcome" />;
 
   const switchMode = (next: Mode) => {
     setMode(next);
@@ -56,13 +56,13 @@ function AuthPage() {
     try {
       if (mode === "sign-in") {
         await signIn(email.trim(), password);
-        await navigate({ to: "/dashboard" });
+        await navigate({ to: "/welcome" });
       } else if (mode === "sign-up") {
         const result = await signUp({ email: email.trim(), password, displayName: displayName.trim(), lifeStage });
         if (result.needsConfirmation) {
           setNotice("Check your email to confirm your account, then return here to sign in.");
         } else {
-          await navigate({ to: "/dashboard" });
+          await navigate({ to: "/welcome" });
         }
       } else {
         await requestPasswordReset(email.trim());

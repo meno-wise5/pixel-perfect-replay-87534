@@ -44,7 +44,7 @@ function ResetPassword() {
     try {
       await updatePassword(password);
       toast.success("Your password has been updated");
-      await navigate({ to: "/dashboard", replace: true });
+      await navigate({ to: "/welcome", replace: true });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Your password could not be updated.");
     } finally {
