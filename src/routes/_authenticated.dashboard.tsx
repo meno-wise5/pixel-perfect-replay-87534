@@ -1,12 +1,21 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, CalendarDays, CalendarHeart, ClipboardCheck, MessageCircleHeart, Milestone, Plus, Stethoscope } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, ChevronDown, Sparkles } from "lucide-react";
+import { useState } from "react";
 import { Disclaimer, PageHeader } from "@/components/AppShell";
 import { TrendsPanel } from "@/components/TrendsPanel";
-import { DeliveryStatus } from "@/components/DeliveryStatus";
-import { SymptomIcon } from "@/components/SymptomIcon";
 import { Button } from "@/components/ui/button";
-import { sortedEntries, useApp } from "@/lib/store";
-import { describeEntry, SYMPTOMS, toLocalDateKey } from "@/lib/symptoms";
+import { useApp } from "@/lib/store";
+import { cn } from "@/lib/utils";
+import imgJourney from "@/assets/cards/meno-journey.jpg";
+import imgSymptomLog from "@/assets/cards/symptom-log.jpg";
+import imgCheckin from "@/assets/cards/daily-checkin.jpg";
+import imgPeriod from "@/assets/cards/period-calendar.jpg";
+import imgNutrition from "@/assets/cards/nutrition.jpg";
+import imgSymptomQuests from "@/assets/cards/symptom-quests.jpg";
+import imgWellnessQuests from "@/assets/cards/wellness-quests.jpg";
+import imgReports from "@/assets/cards/health-reports.jpg";
+import imgDoctorVisit from "@/assets/cards/doctor-visit.jpg";
+import imgWellnessSummary from "@/assets/cards/wellness-summary.jpg";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [
@@ -20,40 +29,238 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
 });
 
-export function Card({ title, children, className = "" }: { title: string; children: React.ReactNode; className?: string }) {
-  return <section className={`lift-card rounded-3xl border border-border bg-card p-6 shadow-soft ${className}`}><h2 className="mb-4 text-xl font-semibold">{title}</h2>{children}</section>;
+type Feature = {
+  title: string;
+  description: string;
+  image: string;
+  toolkit: string[];
+  action?: { to: string; label: string };
+};
+
+const MY_HEALTH: Feature[] = [
+  {
+    title: "My Meno Journey",
+    description: "Understand and follow your personal menopause journey.",
+    image: imgJourney,
+    toolkit: [
+      "Understand the stages of your menopause journey.",
+      "Track important milestones and changes.",
+      "Maintain a personal health timeline.",
+      "View your journey over time.",
+    ],
+    action: { to: "/journey", label: "Explore" },
+  },
+  {
+    title: "Symptom Log",
+    description: "Record symptoms and monitor their patterns.",
+    image: imgSymptomLog,
+    toolkit: [
+      "Record symptoms and their severity.",
+      "Track frequency and duration.",
+      "Review previous symptom entries.",
+      "Identify patterns over time.",
+    ],
+    action: { to: "/track", label: "Open" },
+  },
+  {
+    title: "Daily Check-in",
+    description: "Reflect on your daily wellbeing.",
+    image: imgCheckin,
+    toolkit: [
+      "Record mood and energy levels.",
+      "Track sleep quality and general wellbeing.",
+      "Reflect on daily changes.",
+      "Review your check-in history.",
+    ],
+    action: { to: "/check-in", label: "Open" },
+  },
+  {
+    title: "Period Calendar",
+    description: "Monitor your menstrual cycle and changes.",
+    image: imgPeriod,
+    toolkit: [
+      "Record period dates.",
+      "Track cycle patterns.",
+      "View previous cycle history.",
+      "Record changes in menstrual patterns.",
+    ],
+    action: { to: "/period", label: "Open" },
+  },
+];
+
+const MY_WELLNESS: Feature[] = [
+  {
+    title: "My Nutrition",
+    description: "Personalised nutrition support based on your saved preferences.",
+    image: imgNutrition,
+    toolkit: [
+      "View your personalised 7-day meal plan.",
+      "Explore balanced food choices.",
+      "Review your saved nutrition preferences.",
+      "Generate an updated plan when needed.",
+    ],
+    action: { to: "/nutrition", label: "Open" },
+  },
+  {
+    title: "Symptom Management Quests",
+    description: "Simple, practical lifestyle activities for everyday symptoms.",
+    image: imgSymptomQuests,
+    toolkit: [
+      "Explore activities for sleep and relaxation.",
+      "Try gentle movement and breathing exercises.",
+      "Follow practical self-care suggestions.",
+      "Track completed activities.",
+    ],
+  },
+  {
+    title: "My Wellness Quests",
+    description: "Healthy lifestyle habits through achievable daily activities.",
+    image: imgWellnessQuests,
+    toolkit: [
+      "Explore daily wellness challenges.",
+      "Build healthy lifestyle routines.",
+      "Track completed quests.",
+      "Review your wellness progress.",
+    ],
+    action: { to: "/quests", label: "View" },
+  },
+];
+
+const HEALTH_RECORDS: Feature[] = [
+  {
+    title: "My Health Reports",
+    description: "Securely upload and access your personal health reports.",
+    image: imgReports,
+    toolkit: [
+      "Upload health reports in supported formats.",
+      "View previously uploaded reports.",
+      "Access and manage saved reports.",
+      "Select reports for a Wellness Summary.",
+    ],
+  },
+  {
+    title: "Doctor-Visit Summary",
+    description: "A concise, professional summary to share with your healthcare professional.",
+    image: imgDoctorVisit,
+    toolkit: [
+      "Summarise symptom history.",
+      "Include daily check-in information.",
+      "Include period-tracking information.",
+      "Include relevant wellness activities and journey milestones.",
+      "Generate a concise one- or two-paragraph summary.",
+    ],
+    action: { to: "/doctor-summary", label: "Open" },
+  },
+  {
+    title: "Wellness Summary",
+    description: "A personalised overview of your wellness information in plain language.",
+    image: imgWellnessSummary,
+    toolkit: [
+      "Review your overall wellness information.",
+      "Understand relevant findings from uploaded reports in plain language.",
+      "Explore practical lifestyle modifications.",
+      "Identify points to discuss with a healthcare professional.",
+    ],
+  },
+];
+
+const TABS = [
+  { id: "health", label: "My Health", features: MY_HEALTH },
+  { id: "wellness", label: "My Wellness", features: MY_WELLNESS },
+  { id: "records", label: "Health Records", features: HEALTH_RECORDS },
+] as const;
+
+type TabId = (typeof TABS)[number]["id"];
+
+function FeatureCard({ feature }: { feature: Feature }) {
+  const [open, setOpen] = useState(false);
+  const panelId = `toolkit-${feature.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+  return (
+    <section className="lift-card group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-soft transition-shadow duration-300 hover:shadow-lg">
+      <div className="overflow-hidden">
+        <img
+          src={feature.image}
+          alt=""
+          loading="lazy"
+          width={1344}
+          height={768}
+          className="aspect-[16/9] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+        />
+      </div>
+      <div className="flex flex-1 flex-col gap-3 p-5">
+        <h3 className="text-lg font-semibold">{feature.title}</h3>
+        <p className="text-sm text-muted-foreground">{feature.description}</p>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen((value) => !value)}
+          className="flex items-center justify-between rounded-xl bg-muted px-3 py-2 text-sm font-semibold transition-colors hover:bg-secondary"
+        >
+          Your Toolkit
+          <ChevronDown className={cn("h-4 w-4 transition-transform duration-300", open && "rotate-180")} />
+        </button>
+        <div
+          id={panelId}
+          className={cn("grid transition-all duration-300 ease-in-out", open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}
+        >
+          <ul className="min-h-0 space-y-1.5 overflow-hidden rounded-xl bg-muted/60 px-4 text-sm text-muted-foreground transition-[padding] duration-300 aria-hidden:py-0 py-3 list-disc list-inside" aria-hidden={!open}>
+            {feature.toolkit.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+        </div>
+        <div className="mt-auto pt-1">
+          {feature.action ? (
+            <Button asChild variant="outline" className="w-full">
+              <Link to={feature.action.to}>{feature.action.label} <ArrowRight className="h-4 w-4" /></Link>
+            </Button>
+          ) : (
+            <Button variant="outline" className="w-full" disabled>
+              <Sparkles className="h-4 w-4" /> Coming soon
+            </Button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
 }
 
 function Dashboard() {
-  const { session, entries, checkins, quests, dataLoading } = useApp();
-  const navigate = useNavigate();
-  const recent = sortedEntries(entries).slice(0, 4);
-  const today = toLocalDateKey(new Date());
-  const todaysCheckin = checkins.find((item) => item.date === today);
-  const questsToday = quests.filter((item) => toLocalDateKey(new Date(item.completedAt)) === today).length;
+  const { session, entries, dataLoading } = useApp();
+  const [tab, setTab] = useState<TabId>("health");
+  const active = TABS.find((item) => item.id === tab) ?? TABS[0];
 
   return <>
     <p className="mb-3 inline-flex rounded-full bg-peach px-3 py-1 text-sm font-semibold text-berry">Hello, {session?.displayName} 🌿</p>
-    <PageHeader title="Welcome to MenoWise AI" subtitle="Your personal space to track symptoms and explore reliable information." action={<Button size="lg" onClick={() => navigate({ to: "/track" })}><Plus className="h-4 w-4" /> Add Symptom</Button>} />
+    <PageHeader title="Welcome to MenoWise AI" subtitle="Your Menopause Journey, Made Clearer, Lighter & More Personal." />
     <Disclaimer className="mb-6" />
     {dataLoading && <p className="mb-6 text-sm text-muted-foreground">Loading your saved records…</p>}
-    <div className="grid gap-6 lg:grid-cols-2">
-      <Card title="Quick Symptom Check-in"><p className="mb-4 text-sm text-muted-foreground">What would you like to note today? Everyone's experience is different — log only what applies to you.</p><div className="flex flex-wrap gap-2">{SYMPTOMS.map((symptom) => <Button key={symptom} asChild variant="outline" className="symptom-choice h-auto whitespace-normal rounded-full px-3 py-2 text-left"><Link to="/track" search={{ symptom }}><SymptomIcon symptom={symptom} className="symptom-choice-icon h-8 w-8" />{symptom}</Link></Button>)}</div></Card>
-      <Card title="My Recent Symptoms">
-        {recent.length === 0 ? <p className="text-sm text-muted-foreground">No records available yet. Add your first symptom to get started.</p> : <ul className="divide-y divide-border">{recent.map((entry) => <li key={entry.id} className="flex items-start justify-between gap-3 py-3 text-sm"><div className="min-w-0 space-y-1"><p className="font-medium">{entry.symptom}</p><p className="text-muted-foreground">{describeEntry(entry)}</p><DeliveryStatus entry={entry} /></div><span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold">{entry.severity}/10</span></li>)}</ul>}
-        <Link to="/history" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary">View history <ArrowRight className="h-4 w-4" /></Link>
-      </Card>
-      <Card title="Symptom Trends" className="lg:col-span-2"><TrendsPanel entries={entries} /></Card>
-      <Card title="Daily Check-in">
-        <div className="flex items-start gap-3"><CalendarHeart className="mt-1 h-5 w-5 text-primary" /><p className="text-sm text-muted-foreground">{todaysCheckin ? `Today: ${todaysCheckin.mood} · Sleep ${todaysCheckin.sleepQuality}/5 · Energy ${todaysCheckin.energyLevel}/5` : "You haven't checked in today. Note your mood, sleep, and energy when you're ready."}</p></div>
-        <Button variant="outline" className="mt-4" onClick={() => navigate({ to: "/check-in" })}>{todaysCheckin ? "Update today's check-in" : "Check in today"}</Button>
-      </Card>
-      <Card title="Period Tracker"><div className="flex items-start gap-3"><CalendarDays className="mt-1 h-5 w-5 text-coral" /><p className="text-sm text-muted-foreground">Your flow, symptoms, daily notes, and cycle history.</p></div><Button variant="outline" className="mt-4" onClick={() => navigate({ to: "/period" })}>Open period calendar</Button></Card>
-      <Card title="Doctor-Visit Summary"><div className="flex items-start gap-3"><Stethoscope className="mt-1 h-5 w-5 text-primary" /><p className="text-sm text-muted-foreground">Bring your menopause journey together in a simple summary for your next doctor's appointment.</p></div><Button variant="outline" className="mt-4" onClick={() => navigate({ to: "/doctor-summary" })}>Prepare a summary</Button></Card>
-      <Card title="Food & Wellness"><p className="text-sm text-muted-foreground">Food preferences, a temporary meal diary and your personal water record.</p><Button variant="outline" className="mt-4" onClick={() => navigate({ to: "/nutrition" })}>Open food & wellness</Button></Card>
-      <Card title="Wellness Quests"><div className="flex items-start gap-3"><ClipboardCheck className="mt-1 h-5 w-5 text-primary" /><p className="text-sm text-muted-foreground">{questsToday} of 3 optional wellness activities recorded today. No points or pressure.</p></div><Button variant="outline" className="mt-4" onClick={() => navigate({ to: "/quests" })}>View wellness quests</Button></Card>
-      <Card title="My Meno Journey"><div className="flex items-start gap-3"><Milestone className="mt-1 h-5 w-5 text-primary" /><p className="text-sm text-muted-foreground">{entries.length} saved symptoms, {checkins.length} check-ins, and {quests.length} completed wellness activities — all from your account.</p></div><Button variant="outline" className="mt-4" onClick={() => navigate({ to: "/journey" })}>Open my journey</Button></Card>
-      <Card title="Ask MenoWise AI"><p className="mb-4 text-sm text-muted-foreground">Try a few preset questions. Answers are general information, never a diagnosis.</p><Button variant="outline" onClick={() => navigate({ to: "/assistant" })}><MessageCircleHeart className="h-4 w-4" /> Open assistant</Button></Card>
+
+    <div role="tablist" aria-label="Dashboard sections" className="mb-8 grid grid-cols-3 gap-1 rounded-2xl border border-border bg-muted p-1 sm:inline-flex sm:w-auto">
+      {TABS.map((item) => (
+        <button
+          key={item.id}
+          role="tab"
+          aria-selected={tab === item.id}
+          onClick={() => setTab(item.id)}
+          className={cn(
+            "rounded-xl px-3 py-2.5 text-sm font-semibold text-muted-foreground transition-all sm:px-6",
+            tab === item.id && "bg-card text-foreground shadow-soft",
+          )}
+        >
+          {item.label}
+        </button>
+      ))}
     </div>
+
+    <div role="tabpanel" aria-label={active.label} className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+      {active.features.map((feature) => <FeatureCard key={feature.title} feature={feature} />)}
+    </div>
+
+    {tab === "health" && (
+      <section className="lift-card mt-6 rounded-3xl border border-border bg-card p-6 shadow-soft">
+        <h2 className="mb-4 text-xl font-semibold">Symptom Trends</h2>
+        <TrendsPanel entries={entries} />
+      </section>
+    )}
   </>;
 }
