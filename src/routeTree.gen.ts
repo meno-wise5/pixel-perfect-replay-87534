@@ -19,7 +19,6 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedDoctorSummaryRouteImport } from './routes/_authenticated.doctor-summary'
 import { Route as AuthenticatedHistoryRouteImport } from './routes/_authenticated.history'
 import { Route as AuthenticatedJourneyRouteImport } from './routes/_authenticated.journey'
-import { Route as AuthenticatedLearnRouteImport } from './routes/_authenticated.learn'
 import { Route as AuthenticatedNutritionRouteImport } from './routes/_authenticated.nutrition'
 import { Route as AuthenticatedPeriodRouteImport } from './routes/_authenticated.period'
 import { Route as AuthenticatedQuestsRouteImport } from './routes/_authenticated.quests'
@@ -75,11 +74,6 @@ const AuthenticatedJourneyRoute = AuthenticatedJourneyRouteImport.update({
   path: '/journey',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedLearnRoute = AuthenticatedLearnRouteImport.update({
-  id: '/learn',
-  path: '/learn',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedNutritionRoute = AuthenticatedNutritionRouteImport.update({
   id: '/nutrition',
   path: '/nutrition',
@@ -111,7 +105,6 @@ export interface FileRoutesByFullPath {
   '/doctor-summary': typeof AuthenticatedDoctorSummaryRoute
   '/history': typeof AuthenticatedHistoryRoute
   '/journey': typeof AuthenticatedJourneyRoute
-  '/learn': typeof AuthenticatedLearnRoute
   '/nutrition': typeof AuthenticatedNutritionRoute
   '/period': typeof AuthenticatedPeriodRoute
   '/quests': typeof AuthenticatedQuestsRoute
@@ -127,7 +120,6 @@ export interface FileRoutesByTo {
   '/doctor-summary': typeof AuthenticatedDoctorSummaryRoute
   '/history': typeof AuthenticatedHistoryRoute
   '/journey': typeof AuthenticatedJourneyRoute
-  '/learn': typeof AuthenticatedLearnRoute
   '/nutrition': typeof AuthenticatedNutritionRoute
   '/period': typeof AuthenticatedPeriodRoute
   '/quests': typeof AuthenticatedQuestsRoute
@@ -145,7 +137,6 @@ export interface FileRoutesById {
   '/_authenticated/doctor-summary': typeof AuthenticatedDoctorSummaryRoute
   '/_authenticated/history': typeof AuthenticatedHistoryRoute
   '/_authenticated/journey': typeof AuthenticatedJourneyRoute
-  '/_authenticated/learn': typeof AuthenticatedLearnRoute
   '/_authenticated/nutrition': typeof AuthenticatedNutritionRoute
   '/_authenticated/period': typeof AuthenticatedPeriodRoute
   '/_authenticated/quests': typeof AuthenticatedQuestsRoute
@@ -163,7 +154,6 @@ export interface FileRouteTypes {
     | '/doctor-summary'
     | '/history'
     | '/journey'
-    | '/learn'
     | '/nutrition'
     | '/period'
     | '/quests'
@@ -179,7 +169,6 @@ export interface FileRouteTypes {
     | '/doctor-summary'
     | '/history'
     | '/journey'
-    | '/learn'
     | '/nutrition'
     | '/period'
     | '/quests'
@@ -196,7 +185,6 @@ export interface FileRouteTypes {
     | '/_authenticated/doctor-summary'
     | '/_authenticated/history'
     | '/_authenticated/journey'
-    | '/_authenticated/learn'
     | '/_authenticated/nutrition'
     | '/_authenticated/period'
     | '/_authenticated/quests'
@@ -282,13 +270,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedJourneyRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/learn': {
-      id: '/_authenticated/learn'
-      path: '/learn'
-      fullPath: '/learn'
-      preLoaderRoute: typeof AuthenticatedLearnRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/nutrition': {
       id: '/_authenticated/nutrition'
       path: '/nutrition'
@@ -327,7 +308,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDoctorSummaryRoute: typeof AuthenticatedDoctorSummaryRoute
   AuthenticatedHistoryRoute: typeof AuthenticatedHistoryRoute
   AuthenticatedJourneyRoute: typeof AuthenticatedJourneyRoute
-  AuthenticatedLearnRoute: typeof AuthenticatedLearnRoute
   AuthenticatedNutritionRoute: typeof AuthenticatedNutritionRoute
   AuthenticatedPeriodRoute: typeof AuthenticatedPeriodRoute
   AuthenticatedQuestsRoute: typeof AuthenticatedQuestsRoute
@@ -341,7 +321,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDoctorSummaryRoute: AuthenticatedDoctorSummaryRoute,
   AuthenticatedHistoryRoute: AuthenticatedHistoryRoute,
   AuthenticatedJourneyRoute: AuthenticatedJourneyRoute,
-  AuthenticatedLearnRoute: AuthenticatedLearnRoute,
   AuthenticatedNutritionRoute: AuthenticatedNutritionRoute,
   AuthenticatedPeriodRoute: AuthenticatedPeriodRoute,
   AuthenticatedQuestsRoute: AuthenticatedQuestsRoute,

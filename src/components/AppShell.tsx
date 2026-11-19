@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BookOpen, CalendarDays, CalendarHeart, ClipboardCheck, History, LayoutDashboard, LogOut, MessageCircleHeart, Milestone, PlusCircle, Flower2, Utensils, Stethoscope } from "lucide-react";
+import { CalendarDays, CalendarHeart, ClipboardCheck, History, LayoutDashboard, LogOut, MessageCircleHeart, Milestone, PlusCircle, Flower2, Utensils, Stethoscope } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { useApp } from "@/lib/store";
@@ -12,14 +12,13 @@ const NAV = [
   { to: "/check-in", label: "Daily Check-in", short: "Check-in", icon: CalendarHeart },
   { to: "/quests", label: "Wellness Quests", short: "Quests", icon: ClipboardCheck },
   { to: "/history", label: "Symptom History", short: "History", icon: History },
-  { to: "/learn", label: "Learn", short: "Learn", icon: BookOpen },
   { to: "/assistant", label: "AI Assistant", short: "Assistant", icon: MessageCircleHeart },
   { to: "/period", label: "Period Tracker", short: "Period", icon: CalendarDays },
   { to: "/nutrition", label: "Food & Wellness", short: "Food", icon: Utensils },
   { to: "/doctor-summary", label: "Doctor-Visit Summary", short: "Doctor", icon: Stethoscope },
 ] as const;
 
-const MOBILE_NAV = [NAV[0], NAV[1], NAV[2], NAV[3], NAV[8]];
+const MOBILE_NAV = [NAV[0], NAV[1], NAV[2], NAV[3], NAV[7]];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { session, signOut, dataError, reloadData } = useApp();
@@ -91,10 +90,10 @@ export function Disclaimer({ className }: { className?: string }) {
   </p>;
 }
 
-export type PageTone = "dashboard" | "journey" | "track" | "checkin" | "quests" | "learn" | "companion";
+export type PageTone = "dashboard" | "journey" | "track" | "checkin" | "quests" | "companion";
 const TONES: Record<PageTone, string> = {
   dashboard: "bg-tone-dashboard", journey: "bg-tone-journey", track: "bg-tone-track", checkin: "bg-tone-checkin",
-  quests: "bg-tone-quests", learn: "bg-tone-learn", companion: "bg-tone-companion",
+  quests: "bg-tone-quests", companion: "bg-tone-companion",
 };
 
 export function PageHeader({ title, subtitle, action, tone = "dashboard" }: { title: string; subtitle?: string; action?: ReactNode; tone?: PageTone }) {

@@ -128,7 +128,6 @@
   --gradient-track: linear-gradient(135deg, color-mix(in oklab, var(--coral) 18%, white), var(--peach));
   --gradient-checkin: linear-gradient(135deg, color-mix(in oklab, var(--sunshine) 35%, white), var(--peach) 50%, color-mix(in oklab, var(--lavender) 22%, white));
   --gradient-quests: linear-gradient(135deg, color-mix(in oklab, var(--teal) 20%, white), color-mix(in oklab, var(--sunshine) 25%, white) 60%, color-mix(in oklab, var(--coral) 15%, white));
-  --gradient-learn: linear-gradient(135deg, color-mix(in oklab, var(--lavender) 22%, white), color-mix(in oklab, var(--teal) 18%, white));
   --gradient-companion: linear-gradient(135deg, color-mix(in oklab, var(--berry) 18%, white), color-mix(in oklab, var(--coral) 18%, white) 55%, var(--peach));
   --gradient-brand: linear-gradient(135deg, var(--coral), var(--berry));
 }
@@ -150,7 +149,6 @@
 @utility bg-tone-track { background-image: var(--gradient-track); }
 @utility bg-tone-checkin { background-image: var(--gradient-checkin); }
 @utility bg-tone-quests { background-image: var(--gradient-quests); }
-@utility bg-tone-learn { background-image: var(--gradient-learn); }
 @utility bg-tone-companion { background-image: var(--gradient-companion); }
 @utility bg-brand-gradient { background-image: var(--gradient-brand); }
 @utility shadow-lift { box-shadow: var(--shadow-lift); }

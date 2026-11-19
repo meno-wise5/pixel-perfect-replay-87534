@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, CalendarDays, CalendarHeart, ClipboardCheck, MessageCircleHeart, Milestone, Plus, Stethoscope } from "lucide-react";
+import { ArrowRight, CalendarDays, CalendarHeart, ClipboardCheck, MessageCircleHeart, Milestone, Plus, Stethoscope } from "lucide-react";
 import { Disclaimer, PageHeader } from "@/components/AppShell";
 import { TrendsPanel } from "@/components/TrendsPanel";
 import { DeliveryStatus } from "@/components/DeliveryStatus";
@@ -53,7 +53,6 @@ function Dashboard() {
       <Card title="Food & Wellness"><p className="text-sm text-muted-foreground">Food preferences, a temporary meal diary and your personal water record.</p><Button variant="outline" className="mt-4" onClick={() => navigate({ to: "/nutrition" })}>Open food & wellness</Button></Card>
       <Card title="Wellness Quests"><div className="flex items-start gap-3"><ClipboardCheck className="mt-1 h-5 w-5 text-primary" /><p className="text-sm text-muted-foreground">{questsToday} of 3 optional wellness activities recorded today. No points or pressure.</p></div><Button variant="outline" className="mt-4" onClick={() => navigate({ to: "/quests" })}>View wellness quests</Button></Card>
       <Card title="My Meno Journey"><div className="flex items-start gap-3"><Milestone className="mt-1 h-5 w-5 text-primary" /><p className="text-sm text-muted-foreground">{entries.length} saved symptoms, {checkins.length} check-ins, and {quests.length} completed wellness activities — all from your account.</p></div><Button variant="outline" className="mt-4" onClick={() => navigate({ to: "/journey" })}>Open my journey</Button></Card>
-      <Card title="Learn About Menopause"><p className="mb-4 text-sm text-muted-foreground">Plain-language guides to perimenopause, menopause and common symptoms.</p><Button variant="outline" onClick={() => navigate({ to: "/learn" })}><BookOpen className="h-4 w-4" /> Explore guides</Button></Card>
       <Card title="Ask MenoWise AI"><p className="mb-4 text-sm text-muted-foreground">Try a few preset questions. Answers are general information, never a diagnosis.</p><Button variant="outline" onClick={() => navigate({ to: "/assistant" })}><MessageCircleHeart className="h-4 w-4" /> Open assistant</Button></Card>
     </div>
   </>;
