@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as TmpDashCheckRouteImport } from './routes/tmp-dash-check'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated.assistant'
 import { Route as AuthenticatedCheckInRouteImport } from './routes/_authenticated.check-in'
@@ -42,6 +43,11 @@ const AuthRoute = AuthRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TmpDashCheckRoute = TmpDashCheckRouteImport.update({
+  id: '/tmp-dash-check',
+  path: '/tmp-dash-check',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WelcomeRoute = WelcomeRouteImport.update({
@@ -105,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/tmp-dash-check': typeof TmpDashCheckRoute
   '/welcome': typeof WelcomeRoute
   '/assistant': typeof AuthenticatedAssistantRoute
   '/check-in': typeof AuthenticatedCheckInRoute
@@ -121,6 +128,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/tmp-dash-check': typeof TmpDashCheckRoute
   '/welcome': typeof WelcomeRoute
   '/assistant': typeof AuthenticatedAssistantRoute
   '/check-in': typeof AuthenticatedCheckInRoute
@@ -139,6 +147,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/tmp-dash-check': typeof TmpDashCheckRoute
   '/welcome': typeof WelcomeRoute
   '/_authenticated/assistant': typeof AuthenticatedAssistantRoute
   '/_authenticated/check-in': typeof AuthenticatedCheckInRoute
@@ -157,6 +166,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/tmp-dash-check'
     | '/welcome'
     | '/assistant'
     | '/check-in'
@@ -173,6 +183,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/tmp-dash-check'
     | '/welcome'
     | '/assistant'
     | '/check-in'
@@ -190,6 +201,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
+    | '/tmp-dash-check'
     | '/welcome'
     | '/_authenticated/assistant'
     | '/_authenticated/check-in'
@@ -208,6 +220,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  TmpDashCheckRoute: typeof TmpDashCheckRoute
   WelcomeRoute: typeof WelcomeRoute
 }
 
@@ -239,6 +252,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tmp-dash-check': {
+      id: '/tmp-dash-check'
+      path: '/tmp-dash-check'
+      fullPath: '/tmp-dash-check'
+      preLoaderRoute: typeof TmpDashCheckRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/welcome': {
@@ -355,6 +375,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  TmpDashCheckRoute: TmpDashCheckRoute,
   WelcomeRoute: WelcomeRoute,
 }
 export const routeTree = rootRouteImport
