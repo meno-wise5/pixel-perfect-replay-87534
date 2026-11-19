@@ -24,12 +24,12 @@ export function WelcomeView({ cta }: { cta: ReactNode }) {
         <figure className="animate-rise mt-8 overflow-hidden rounded-3xl bg-w-cream shadow-[0_20px_50px_-25px_var(--welcome-plum)]">
           <img src={women} width={1280} height={960} alt="Three Indian women of different ages standing together among soft flowers and leaves" className="h-auto w-full" />
         </figure>
-        <section aria-label="Life stages" className="mt-6 grid divide-y divide-w-rose/40 rounded-2xl border border-w-rose/30 bg-w-cream shadow-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <section aria-label="Life stages" className="mt-6 grid grid-cols-3 divide-x divide-w-rose/40 rounded-2xl border border-w-rose/30 bg-w-cream shadow-sm">
           {STAGES.map((s) => (
-            <div key={s.name} className="px-4 py-5 text-center">
-              <h2 className="font-display text-lg font-semibold">{s.name}</h2>
+            <div key={s.name} className="min-w-0 px-1.5 py-4 text-center sm:px-4 sm:py-5">
+              <h2 className="font-display text-sm font-semibold sm:text-lg">{s.name}</h2>
               <span aria-hidden className="mx-auto mt-2 block h-px w-10 bg-w-rose" />
-              <p className="mt-2 text-sm opacity-80">{s.line}</p>
+              <p className="mt-2 text-xs opacity-80 sm:text-sm">{s.line}</p>
             </div>
           ))}
         </section>
