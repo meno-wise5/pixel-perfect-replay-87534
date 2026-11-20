@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as TmpSymRouteImport } from './routes/tmp-sym'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated.assistant'
 import { Route as AuthenticatedCheckInRouteImport } from './routes/_authenticated.check-in'
@@ -23,6 +24,7 @@ import { Route as AuthenticatedJourneyRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedNutritionRouteImport } from './routes/_authenticated.nutrition'
 import { Route as AuthenticatedPeriodRouteImport } from './routes/_authenticated.period'
 import { Route as AuthenticatedQuestsRouteImport } from './routes/_authenticated.quests'
+import { Route as AuthenticatedSymptomsRouteImport } from './routes/_authenticated.symptoms'
 import { Route as AuthenticatedTrackRouteImport } from './routes/_authenticated.track'
 
 const IndexRoute = IndexRouteImport.update({
@@ -42,6 +44,11 @@ const AuthRoute = AuthRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TmpSymRoute = TmpSymRouteImport.update({
+  id: '/tmp-sym',
+  path: '/tmp-sym',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WelcomeRoute = WelcomeRouteImport.update({
@@ -95,6 +102,11 @@ const AuthenticatedQuestsRoute = AuthenticatedQuestsRouteImport.update({
   path: '/quests',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSymptomsRoute = AuthenticatedSymptomsRouteImport.update({
+  id: '/symptoms',
+  path: '/symptoms',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTrackRoute = AuthenticatedTrackRouteImport.update({
   id: '/track',
   path: '/track',
@@ -105,6 +117,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/tmp-sym': typeof TmpSymRoute
   '/welcome': typeof WelcomeRoute
   '/assistant': typeof AuthenticatedAssistantRoute
   '/check-in': typeof AuthenticatedCheckInRoute
@@ -115,12 +128,14 @@ export interface FileRoutesByFullPath {
   '/nutrition': typeof AuthenticatedNutritionRoute
   '/period': typeof AuthenticatedPeriodRoute
   '/quests': typeof AuthenticatedQuestsRoute
+  '/symptoms': typeof AuthenticatedSymptomsRoute
   '/track': typeof AuthenticatedTrackRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/tmp-sym': typeof TmpSymRoute
   '/welcome': typeof WelcomeRoute
   '/assistant': typeof AuthenticatedAssistantRoute
   '/check-in': typeof AuthenticatedCheckInRoute
@@ -131,6 +146,7 @@ export interface FileRoutesByTo {
   '/nutrition': typeof AuthenticatedNutritionRoute
   '/period': typeof AuthenticatedPeriodRoute
   '/quests': typeof AuthenticatedQuestsRoute
+  '/symptoms': typeof AuthenticatedSymptomsRoute
   '/track': typeof AuthenticatedTrackRoute
 }
 export interface FileRoutesById {
@@ -139,6 +155,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/tmp-sym': typeof TmpSymRoute
   '/welcome': typeof WelcomeRoute
   '/_authenticated/assistant': typeof AuthenticatedAssistantRoute
   '/_authenticated/check-in': typeof AuthenticatedCheckInRoute
@@ -149,6 +166,7 @@ export interface FileRoutesById {
   '/_authenticated/nutrition': typeof AuthenticatedNutritionRoute
   '/_authenticated/period': typeof AuthenticatedPeriodRoute
   '/_authenticated/quests': typeof AuthenticatedQuestsRoute
+  '/_authenticated/symptoms': typeof AuthenticatedSymptomsRoute
   '/_authenticated/track': typeof AuthenticatedTrackRoute
 }
 export interface FileRouteTypes {
@@ -157,6 +175,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/tmp-sym'
     | '/welcome'
     | '/assistant'
     | '/check-in'
@@ -167,12 +186,14 @@ export interface FileRouteTypes {
     | '/nutrition'
     | '/period'
     | '/quests'
+    | '/symptoms'
     | '/track'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/tmp-sym'
     | '/welcome'
     | '/assistant'
     | '/check-in'
@@ -183,6 +204,7 @@ export interface FileRouteTypes {
     | '/nutrition'
     | '/period'
     | '/quests'
+    | '/symptoms'
     | '/track'
   id:
     | '__root__'
@@ -190,6 +212,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
+    | '/tmp-sym'
     | '/welcome'
     | '/_authenticated/assistant'
     | '/_authenticated/check-in'
@@ -200,6 +223,7 @@ export interface FileRouteTypes {
     | '/_authenticated/nutrition'
     | '/_authenticated/period'
     | '/_authenticated/quests'
+    | '/_authenticated/symptoms'
     | '/_authenticated/track'
   fileRoutesById: FileRoutesById
 }
@@ -208,6 +232,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  TmpSymRoute: typeof TmpSymRoute
   WelcomeRoute: typeof WelcomeRoute
 }
 
@@ -239,6 +264,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tmp-sym': {
+      id: '/tmp-sym'
+      path: '/tmp-sym'
+      fullPath: '/tmp-sym'
+      preLoaderRoute: typeof TmpSymRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/welcome': {
@@ -311,6 +343,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedQuestsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/symptoms': {
+      id: '/_authenticated/symptoms'
+      path: '/symptoms'
+      fullPath: '/symptoms'
+      preLoaderRoute: typeof AuthenticatedSymptomsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/track': {
       id: '/_authenticated/track'
       path: '/track'
@@ -331,6 +370,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedNutritionRoute: typeof AuthenticatedNutritionRoute
   AuthenticatedPeriodRoute: typeof AuthenticatedPeriodRoute
   AuthenticatedQuestsRoute: typeof AuthenticatedQuestsRoute
+  AuthenticatedSymptomsRoute: typeof AuthenticatedSymptomsRoute
   AuthenticatedTrackRoute: typeof AuthenticatedTrackRoute
 }
 
@@ -344,6 +384,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedNutritionRoute: AuthenticatedNutritionRoute,
   AuthenticatedPeriodRoute: AuthenticatedPeriodRoute,
   AuthenticatedQuestsRoute: AuthenticatedQuestsRoute,
+  AuthenticatedSymptomsRoute: AuthenticatedSymptomsRoute,
   AuthenticatedTrackRoute: AuthenticatedTrackRoute,
 }
 
@@ -355,6 +396,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  TmpSymRoute: TmpSymRoute,
   WelcomeRoute: WelcomeRoute,
 }
 export const routeTree = rootRouteImport

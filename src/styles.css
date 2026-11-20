@@ -200,3 +200,14 @@
   @media (prefers-reduced-motion: reduce) { animation: none; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+@utility animate-float {
+  animation: meno-float 3.2s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+@utility animate-drift {
+  animation: meno-drift 9s ease-in-out infinite alternate;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+@keyframes meno-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes meno-drift { from { transform: scale(1.02); } to { transform: scale(1.08) translate(-1%, -1%); } }

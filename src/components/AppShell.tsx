@@ -3,6 +3,7 @@ import { CalendarDays, CalendarHeart, ClipboardCheck, History, LayoutDashboard, 
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { useApp } from "@/lib/store";
+import { AskMeno } from "@/components/AskMeno";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -12,7 +13,7 @@ const NAV = [
   { to: "/check-in", label: "Daily Check-in", short: "Check-in", icon: CalendarHeart },
   { to: "/quests", label: "Wellness Quests", short: "Quests", icon: ClipboardCheck },
   { to: "/history", label: "Symptom History", short: "History", icon: History },
-  { to: "/assistant", label: "AI Assistant", short: "Assistant", icon: MessageCircleHeart },
+  { to: "/symptoms", label: "Explore Symptoms", short: "Symptoms", icon: MessageCircleHeart },
   { to: "/period", label: "Period Tracker", short: "Period", icon: CalendarDays },
   { to: "/nutrition", label: "Food & Wellness", short: "Food", icon: Utensils },
   { to: "/doctor-summary", label: "Doctor-Visit Summary", short: "Doctor", icon: Stethoscope },
@@ -71,6 +72,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
         ))}
       </nav>
+      <AskMeno />
     </div>
   );
 }

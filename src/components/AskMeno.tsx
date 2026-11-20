@@ -1,0 +1,86 @@
+import { useEffect, useRef, useState } from "react";
+import { Loader2, Minus, RotateCcw, Send, X } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { askAssistant } from "@/lib/assistant.functions";
+import { isUrgent } from "@/lib/urgent";
+import meno from "@/assets/ask-meno.png";
+
+const WELCOME = "Hello! I'm Meno, your wellness companion. Whether you have questions about menopause, symptoms, nutrition, sleep or everyday wellbeing, I'm here to help you understand things better.";
+const PROMPTS = [
+  "Why am I experiencing hot flashes?",
+  "How can I improve my sleep?",
+  "What foods can support my wellbeing?",
+  "Why are my menstrual cycles changing?",
+  "What can I do to manage everyday stress?",
+  "How can I prepare for my next doctor's visit?",
+];
+const NO_ANSWER = "I don't have an answer for that yet. A healthcare professional can help with personal questions.";
+const FAILED = "Meno is resting for a moment and couldn't answer. Please try again shortly.";
+const URGENT = "This may need urgent care. If you have chest pain, heavy bleeding, fainting, trouble breathing or thoughts of harming yourself, please contact emergency services or a doctor right away.";
+
+type Msg = { role: "user" | "assistant"; text: string; urgent?: boolean };
+
+export function AskMeno() {
+  const askFn = useServerFn(askAssistant);
+  const [open, setOpen] = useState(false);
+  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [draft, setDraft] = useState("");
+  const [thinking, setThinking] = useState(false);
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs, thinking, open]);
+
+  const ask = (q: string) => {
+    const text = q.trim();
+    if (!text || thinking) return;
+    setDraft("");
+    const urgent = isUrgent(text);
+    setMsgs((m) => [...m, { role: "user", text }, ...(urgent ? [{ role: "assistant" as const, text: URGENT, urgent: true }] : [])]);
+    setThinking(true);
+    askFn({ data: { question: text } })
+      .then((r) => (r.ok ? r.answer || NO_ANSWER : FAILED))
+      .catch(() => FAILED)
+      .then((reply) => { setMsgs((m) => [...m, { role: "assistant", text: reply }]); setThinking(false); });
+  };
+
+  return (
+    <div className="fixed bottom-20 left-3 z-30 md:bottom-5 md:left-[17rem]">
+      {open && (
+        <section aria-label="Ask Meno chat" className="animate-rise mb-3 flex max-h-[min(70vh,560px)] w-[min(calc(100vw-1.5rem),380px)] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
+          <header className="flex items-center gap-3 bg-tone-companion px-4 py-3">
+            <img src={meno} alt="" width={40} height={40} className="h-10 w-10" />
+            <div className="min-w-0 flex-1"><p className="font-display font-semibold">Ask Meno</p><p className="truncate text-xs text-muted-foreground">Here to support your wellness journey.</p></div>
+            <Button variant="ghost" size="icon" aria-label="New conversation" title="New conversation" onClick={() => setMsgs([])}><RotateCcw className="h-4 w-4" /></Button>
+            <Button variant="ghost" size="icon" aria-label="Minimise" onClick={() => setOpen(false)}><Minus className="h-4 w-4" /></Button>
+            <Button variant="ghost" size="icon" aria-label="Close" onClick={() => { setOpen(false); setMsgs([]); }}><X className="h-4 w-4" /></Button>
+          </header>
+          <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
+            <p className="rounded-2xl bg-muted px-3 py-2 text-sm leading-relaxed">{WELCOME}</p>
+            {msgs.length === 0 && <div className="flex flex-wrap gap-2">{PROMPTS.map((p) => (
+              <button key={p} type="button" onClick={() => ask(p)} className="rounded-full border border-border bg-secondary px-3 py-1.5 text-left text-xs transition hover:border-primary">{p}</button>
+            ))}</div>}
+            {msgs.map((m, i) => (
+              <div key={i} className={m.role === "user" ? "flex justify-end" : "flex"}>
+                <p className={`whitespace-pre-line rounded-2xl px-3 py-2 text-sm leading-relaxed ${m.role === "user" ? "max-w-[85%] bg-primary text-primary-foreground" : m.urgent ? "w-full bg-destructive/10 text-destructive" : "w-full bg-muted"}`}>{m.text}</p>
+              </div>
+            ))}
+            {thinking && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Meno is typing…</p>}
+            <div ref={end} />
+          </div>
+          <form className="flex gap-2 border-t border-border p-3" onSubmit={(e) => { e.preventDefault(); ask(draft); }}>
+            <Input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask Meno a question" aria-label="Your question" maxLength={1000} />
+            <Button type="submit" size="icon" disabled={thinking || !draft.trim()} aria-label="Send"><Send className="h-4 w-4" /></Button>
+          </form>
+          <p className="px-4 pb-3 text-[11px] text-muted-foreground">General information only, not medical advice.</p>
+        </section>
+      )}
+      {!open && (
+        <button type="button" onClick={() => setOpen(true)} aria-label="Open Ask Meno" className="animate-float flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-4 shadow-soft transition hover:shadow-lg">
+          <img src={meno} alt="" width={44} height={44} className="h-11 w-11" />
+          <span className="text-sm font-semibold">Ask Meno</span>
+        </button>
+      )}
+    </div>
+  );
+}
