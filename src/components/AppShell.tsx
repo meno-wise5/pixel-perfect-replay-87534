@@ -39,6 +39,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
+        <div className="mt-2"><AskMeno variant="sidebar" /></div>
         <div className="mt-auto rounded-2xl bg-tone-companion p-4 text-sm">
           <p className="font-semibold">Hi, {session?.displayName}</p>
           <p className="truncate text-xs text-muted-foreground">{session?.email}</p>
@@ -72,7 +73,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
         ))}
       </nav>
-      <AskMeno />
+      <div className="md:hidden"><AskMeno /></div>
     </div>
   );
 }
