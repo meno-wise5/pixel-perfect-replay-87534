@@ -8,6 +8,7 @@ afterEach(cleanup);
 
 const report = { id: "r1", user_id: "owner", file_name: "blood-work.pdf", file_path: "owner/r1/blood-work.pdf", file_type: "application/pdf", file_size: 1234, report_category: null, report_date: null, processing_status: "uploaded", created_at: "2026-11-18T10:00:00.000Z", updated_at: "2026-11-18T10:00:00.000Z" } as unknown as Tables<"health_reports">;
 const doctor = { id: "d1", user_id: "owner", start_date: "2026-10-01", end_date: "2026-10-31", summary: "s", module_status: {}, generated_at: "2026-11-18T10:00:00.000Z", created_at: "2026-11-18T10:00:00.000Z", updated_at: "2026-11-18T10:00:00.000Z" } as unknown as Tables<"doctor_visit_summaries">;
+const summary = { id: "w1", user_id: "owner", doctor_summary_id: "d1", report_ids: ["r1"], request_id: "req-1", wellness_content: { summary: "Your saved summary text." }, user_comments: null, ai_consent: true, created_at: "2026-11-18T10:00:00.000Z", updated_at: "2026-11-18T10:00:00.000Z" } as unknown as Tables<"wellness_summaries">;
 
 function renderPage(records: { reports: unknown[]; doctors: unknown[]; summaries: unknown[] }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -15,16 +16,43 @@ function renderPage(records: { reports: unknown[]; doctors: unknown[]; summaries
   return render(<QueryClientProvider client={client}><WellnessSummary /></QueryClientProvider>);
 }
 
+const empty = { reports: [], doctors: [], summaries: [] };
+
 describe("wellness summary page", () => {
-  it("does not offer to generate a Doctor-Visit Summary when none is saved", () => {
-    renderPage({ reports: [report], doctors: [], summaries: [] });
-    expect(screen.getByText("No saved Doctor-Visit Summary yet.")).toBeInTheDocument();
-    expect(screen.queryByText(/Generate a Doctor-Visit Summary/)).toBeNull();
-    expect(document.querySelector('a[href="/doctor-summary"]')).toBeNull();
+  it("shows only the Generate Wellness Summary button in the prepare section", () => {
+    renderPage(empty);
+    expect(screen.getByRole("heading", { name: "Prepare your summary" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Generate Wellness Summary" })).toBeInTheDocument();
+    expect(screen.queryByText("No saved Doctor-Visit Summary yet.")).toBeNull();
+    expect(screen.queryByText(/No health reports uploaded/)).toBeNull();
+    expect(screen.queryByText("Comments (optional)")).toBeNull();
+    expect(screen.queryByText(/I agree to share these selected reports/)).toBeNull();
+    expect(screen.queryByText(/Wellness Summary generation is not connected yet/)).toBeNull();
   });
-  it("lists saved Doctor-Visit Summaries for selection without a generation link", () => {
+
+  it("drops the reports upload link, comments field, consent checkbox and record pickers", () => {
     renderPage({ reports: [report], doctors: [doctor], summaries: [] });
-    expect(screen.getByRole("radio", { name: "2026-10-01 to 2026-10-31" })).toBeInTheDocument();
-    expect(document.querySelector('a[href="/doctor-summary"]')).toBeNull();
+    expect(document.querySelector('a[href="/reports"]')).toBeNull();
+    expect(document.querySelector("#wellness-comments")).toBeNull();
+    expect(screen.queryByRole("radio")).toBeNull();
+    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
+    expect(screen.queryByText("blood-work.pdf")).toBeNull();
+  });
+
+  it("keeps the generate button disabled until n8n generation is connected", () => {
+    renderPage(empty);
+    expect(screen.getByRole("button", { name: "Generate Wellness Summary" })).toBeDisabled();
+  });
+
+  it("keeps the Previous Wellness Summaries section and its saved entries", () => {
+    renderPage({ reports: [], doctors: [], summaries: [summary] });
+    expect(screen.getByRole("heading", { name: "Previous Wellness Summaries" })).toBeInTheDocument();
+    expect(screen.getByText(/Your saved summary text\./)).toBeInTheDocument();
+    expect(screen.getByText(/not medical advice/)).toBeInTheDocument();
+  });
+
+  it("says nothing is saved yet when there are no previous summaries", () => {
+    renderPage(empty);
+    expect(screen.getByText("No Wellness Summaries saved yet.")).toBeInTheDocument();
   });
 });

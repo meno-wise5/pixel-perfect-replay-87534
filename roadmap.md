@@ -5,7 +5,7 @@
 - [x] Inspect seven existing tables and no buckets; create private 10 MB health-reports storage, metadata and owner policies without changing existing tables.
 - [x] Connect report upload, list, editable category/date, 60-second private view/download and deletion, including metadata-failure cleanup.
 - [x] Add approved private Doctor-Visit Summary storage and save future successful responses; create Wellness Summary storage with same-owner reference validation and unique owner/request IDs.
-- [x] Add report selection, doctor-summary selection, consent and saved Wellness Summary history.
+- [x] Add saved Wellness Summary history; the Prepare Your Summary section shows only the Generate Wellness Summary button (record pickers, comments and consent removed from the page on request).
 - [ ] Enable Wellness Summary generation — blocked pending dedicated n8n webhook and its response contract; disabled and sends nothing meanwhile.
 - [x] Run all 177 tests; confirm private bucket, installed ownership policies and unique request constraint; browser verifies both new pages redirect signed-out users on phone/desktop. Latest build clean.
 - [ ] Live authenticated upload/metadata/retrieve/delete, cross-account isolation, Wellness Summary insertion/read and duplicate-request prevention checks — blocked by external unmanaged Supabase with no available test session.
