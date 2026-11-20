@@ -427,6 +427,7 @@ export type Database = {
           ai_consent: boolean
           created_at: string
           doctor_summary_id: string
+          evaluation: Json | null
           id: string
           report_ids: Json
           request_id: string
@@ -439,6 +440,7 @@ export type Database = {
           ai_consent?: boolean
           created_at?: string
           doctor_summary_id: string
+          evaluation?: Json | null
           id?: string
           report_ids: Json
           request_id: string
@@ -451,6 +453,7 @@ export type Database = {
           ai_consent?: boolean
           created_at?: string
           doctor_summary_id?: string
+          evaluation?: Json | null
           id?: string
           report_ids?: Json
           request_id?: string
