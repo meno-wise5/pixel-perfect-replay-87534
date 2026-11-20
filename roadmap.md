@@ -1,5 +1,13 @@
 # Supabase connection
 
+# Private Health Records
+
+- [ ] Inspect schema and create only missing private health report storage, metadata and owner policies.
+- [ ] Connect report upload, list, editable category, private view/download and deletion.
+- [ ] Create Wellness Summary storage with owner-validated references — blocked pending permission to save Doctor-Visit Summaries (no existing table).
+- [ ] Connect consent-based Wellness Summary generation/history — blocked pending dedicated n8n webhook and saved doctor summaries.
+- [ ] Run file validation/ownership/cleanup tests and browser checks; live authenticated checks unavailable for external unmanaged Supabase.
+
 # My Meno Journey refinements
 
 - [x] Replace Journey illustrations with six vibrant lifestyle photographs in two columns; preserve detail views, heading, sidebar and saved-data integrations.
