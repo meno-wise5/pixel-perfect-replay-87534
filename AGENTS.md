@@ -14,6 +14,7 @@
 - AppProvider coordinates saved data and symptom delivery, with shared indicators on history and dashboard; keep receipt state separate from symptom inputs so retries cannot create duplicate entries. Edits resend real entries and are disabled during delivery to avoid stale receipts.
 - Daily check-ins, wellness quests, and My Meno Journey use the same saved-data provider and existing calm design; quests have no points, streaks, or gamification.
 - Journey period charts read the existing protected period function with the period calendar's query key and reuse cycleSummary; this preserves session-cleared caching and avoids invented cycle data or duplicate storage.
+- Journey uses six illustrated entry buttons and mounts only the selected detail section with a local overview Back action; this keeps personal records off the gallery without changing shared navigation or saved-data integrations.
 - n8n research summaries are rewritten by `neutralizeSummary` (src/lib/neutral.ts) in the server function before storage, so prescriptive, diagnostic or predictive wording from n8n never reaches the app; the findings card always shows a "not medical advice" line. Preserve the production event shape and Excel evidence workflow.
 - Share symptom icon mapping in SymptomIcon; show SymptomSaved only after addEntry resolves, so visual acknowledgement never implies n8n delivery or an unsaved entry.
 - Use the shared SYMPTOMS list for selection, tracking, and both persistence and n8n validators so new symptoms follow the same save/delivery flow.

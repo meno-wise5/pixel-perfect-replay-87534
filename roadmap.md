@@ -2,6 +2,9 @@
 
 # My Meno Journey refinements
 
+- [x] Replace Journey sections with six original illustrated entry cards and on-click detail views, preserving saved-data access and chart controls.
+- [x] Check all six detail views, overview Back/focus action, equal card sizes, image loading and chart filters at desktop, 390px and 320px phone widths using isolated records; 168 tests pass. Real external-account verification remains unavailable.
+
 - [x] Reorganise only the journey page into six equal sections; preserve sidebar, profiles, saved records and workflows.
 - [x] Verify charts, filters, navigation, empty period state and phone/desktop layout using isolated records; all 168 tests pass. Live external-account data checks remain unavailable.
 
