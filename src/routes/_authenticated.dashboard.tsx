@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, ChevronDown, Sparkles } from "lucide-react";
 import { useState } from "react";
-import { Disclaimer, PageHeader } from "@/components/AppShell";
+import { PageHeader } from "@/components/AppShell";
 import { TrendsPanel } from "@/components/TrendsPanel";
 import { Button } from "@/components/ui/button";
 import { useApp } from "@/lib/store";
@@ -249,8 +249,7 @@ function Dashboard() {
 
   return <>
     <p className="mb-3 inline-flex rounded-full bg-peach px-3 py-1 text-sm font-semibold text-berry">Hello, {session?.displayName} 🌿</p>
-    <PageHeader title="Welcome to MenoWise AI" subtitle="Your Menopause Journey, Made Clearer, Lighter & More Personal." />
-    <Disclaimer className="mb-6" />
+    <PageHeader title="Welcome to MenoWise AI" subtitle="Your companion to help you through your Meno journey." />
     {dataLoading && <p className="mb-6 text-sm text-muted-foreground">Loading your saved records…</p>}
 
     {!active ? (
