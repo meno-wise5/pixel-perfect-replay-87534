@@ -2,8 +2,9 @@ import { useState } from "react";
 import { Bar, BarChart, Cell, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { countBySymptom, filterByDays, neutralSummaries, parseDateKey, type SymptomEntry } from "@/lib/symptoms";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
-export function TrendsPanel({ entries, compact = false }: { entries: SymptomEntry[]; compact?: boolean }) {
+export function TrendsPanel({ entries, compact = false, showSummary = true, stacked = false }: { entries: SymptomEntry[]; compact?: boolean; showSummary?: boolean; stacked?: boolean }) {
   const [days, setDays] = useState<7 | 30>(30);
   const inRange = filterByDays(entries, days).sort((a, b) => a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt));
   const counts = countBySymptom(inRange).map((c) => ({ ...c, label: c.symptom.replace("Joint and muscular pain", "Joint/muscle") }));
@@ -21,14 +22,15 @@ export function TrendsPanel({ entries, compact = false }: { entries: SymptomEntr
         </p>
         <div className="inline-flex rounded-full bg-muted p-1" role="group" aria-label="Time range">
           {([7, 30] as const).map((d) => (
-            <button
+            <Button
               key={d}
               onClick={() => setDays(d)}
               aria-pressed={days === d}
-              className={cn("rounded-full px-3 py-1 text-sm", days === d ? "bg-card font-semibold text-primary shadow-soft" : "text-muted-foreground")}
+              variant="ghost" size="sm"
+              className={cn("h-auto rounded-full px-3 py-1 text-sm", days === d ? "bg-card font-semibold text-primary shadow-soft" : "text-muted-foreground")}
             >
               Past {d} days
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -37,7 +39,7 @@ export function TrendsPanel({ entries, compact = false }: { entries: SymptomEntr
         <p className="rounded-2xl bg-muted px-4 py-8 text-center text-muted-foreground">Record a few symptoms to see your personal trends.</p>
       ) : (
         <>
-          <div className={cn("grid gap-6", !compact && "lg:grid-cols-2")}>
+          <div className={cn("grid gap-6", !compact && !stacked && "lg:grid-cols-2")}>
             <figure>
               <figcaption className="mb-2 text-sm font-medium">Entries per symptom</figcaption>
               <div className="h-96">
@@ -69,9 +71,9 @@ export function TrendsPanel({ entries, compact = false }: { entries: SymptomEntr
               </figure>
             )}
           </div>
-          <ul className="space-y-1 text-sm text-muted-foreground">
+          {showSummary && <ul className="space-y-1 text-sm text-muted-foreground">
             {neutralSummaries(inRange).map((s) => <li key={s}>• {s}</li>)}
-          </ul>
+          </ul>}
           <p className="text-xs text-muted-foreground">Charts only show what you've recorded. They don't predict symptoms or indicate a diagnosis.</p>
         </>
       )}

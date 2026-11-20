@@ -1,5 +1,10 @@
 # Supabase connection
 
+# My Meno Journey refinements
+
+- [x] Reorganise only the journey page into six equal sections; preserve sidebar, profiles, saved records and workflows.
+- [x] Verify charts, filters, navigation, empty period state and phone/desktop layout using isolated records; all 168 tests pass. Live external-account data checks remain unavailable.
+
 - [x] Inspect the existing database tables and access policies.
 - [x] Confirm severity scale, sign-in method, and scope for missing check-in/quest screens.
 - [x] Create only the missing tables, timestamps, grants, and owner-only policies.
