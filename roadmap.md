@@ -1,5 +1,10 @@
 # Supabase connection
 
+# Separate AI processing agreement button
+
+- [x] Separate checkbox selection from saving agreement; add explicit save and withdrawal buttons without changing consent storage or n8n.
+- [x] All six consent control regression tests pass and preview build is clean; live external-account verification remains unavailable without a test session.
+
 # Wellness consent verification mismatch
 
 - [x] Inspect saved consent, real authenticated preview responses, column types, primary key and owner policies.

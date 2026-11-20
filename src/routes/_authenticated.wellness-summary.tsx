@@ -21,6 +21,7 @@ export function WellnessSummary() {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [consentBusy, setConsentBusy] = useState(false);
+  const [agreementChecked, setAgreementChecked] = useState(false);
   const consented = data.consent?.granted === true && data.consent.consent_version === WELLNESS_CONSENT_VERSION;
   const locked = useRef(false);
   const saveConsent = useServerFn(saveWellnessConsent);
@@ -35,6 +36,7 @@ export function WellnessSummary() {
     try {
       const consent = await saveConsent({ data: { granted } });
       qc.setQueryData(recordsQuery.queryKey, { ...data, consent });
+      setAgreementChecked(false);
       if (!granted) { setResult(null); setRequestId(null); }
     } catch { setConsentError("Your consent change could not be saved. Please try again."); }
     finally { setConsentBusy(false); }
@@ -67,9 +69,13 @@ export function WellnessSummary() {
           <li>I can withdraw my consent at any time.</li>
         </ul>
         <label className="mt-4 flex items-center gap-2 font-medium">
-          <input id="wellness-consent" type="checkbox" checked={consented} disabled={consentBusy || busy} onChange={e => void changeConsent(e.target.checked)} className="h-4 w-4 accent-primary" />
+          <input id="wellness-consent" type="checkbox" checked={consented || agreementChecked} disabled={consentBusy || busy || consented} onChange={e => setAgreementChecked(e.target.checked)} className="h-4 w-4 accent-primary" />
           I have read and agree to the above.
         </label>
+        <Button className="mt-4 max-w-full whitespace-normal" variant={consented ? "outline" : "default"} disabled={consentBusy || busy || (!consented && !agreementChecked)} onClick={() => void changeConsent(!consented)}>
+          {consentBusy && <LoaderCircle className="size-4 shrink-0 animate-spin motion-reduce:animate-none" />}
+          {consented ? "Withdraw AI processing agreement" : "Save AI processing agreement"}
+        </Button>
         {consentBusy && <p role="status" className="mt-2 text-sm text-muted-foreground">Saving your consent…</p>}
         {consentError && <p role="alert" className="mt-2 text-sm text-destructive">{consentError}</p>}
         {data.consent && !consentBusy && <p className="mt-2 text-sm text-muted-foreground">Consent {consented ? "granted" : "withdrawn"} · {new Date(data.consent.consent_timestamp).toLocaleString()}</p>}

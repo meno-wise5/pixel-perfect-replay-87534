@@ -22,15 +22,18 @@ describe("Wellness consent controls", () => {
     let resolve: (value: unknown) => void = () => {};
     save.mockImplementation(() => new Promise(r => { resolve = r; })); renderPage();
     fireEvent.click(screen.getByRole("checkbox")); expect(screen.getByRole("button", { name: "Generate Wellness Summary" })).toBeDisabled();
+    expect(save).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Save AI processing agreement" }));
     resolve(consent); await waitFor(() => expect(screen.getByRole("button", { name: "Generate Wellness Summary" })).toBeEnabled());
     expect(save).toHaveBeenCalledWith({ data: { granted: true } });
   });
   it("blocks generation if saving consent fails", async () => {
     save.mockRejectedValue(new Error("save failed")); renderPage(); fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "Save AI processing agreement" }));
     await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument()); expect(screen.getByRole("button", { name: "Generate Wellness Summary" })).toBeDisabled();
   });
   it("persists withdrawal and disables generation", async () => {
-    save.mockResolvedValue({ ...consent, granted: false }); renderPage(true); fireEvent.click(screen.getByRole("checkbox"));
+    save.mockResolvedValue({ ...consent, granted: false }); renderPage(true); fireEvent.click(screen.getByRole("button", { name: "Withdraw AI processing agreement" }));
     await waitFor(() => expect(screen.getByRole("checkbox")).not.toBeChecked()); expect(save).toHaveBeenCalledWith({ data: { granted: false } }); expect(screen.getByRole("button", { name: "Generate Wellness Summary" })).toBeDisabled();
   });
   it("prevents concurrent submissions", async () => {
