@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_authenticated/wellness-summary")({
   head: () => ({ meta: [{ title: "Wellness Summary · MenoWise AI" }, { name: "description", content: "Review saved wellness summaries and select private records for your next summary." }, { property: "og:title", content: "Wellness Summary · MenoWise AI" }, { property: "og:description", content: "Bring your private reports and doctor summary together." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context }) => context.queryClient.ensureQueryData(recordsQuery), component: WellnessSummary,
 });
-function WellnessSummary() {
+export function WellnessSummary() {
   const { data } = useSuspenseQuery(recordsQuery);
   const [doctor, setDoctor] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
