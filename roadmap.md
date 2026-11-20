@@ -1,5 +1,11 @@
 # Supabase connection
 
+# Wellness consent verification mismatch
+
+- [x] Inspect saved consent, real authenticated preview responses, column types, primary key and owner policies.
+- [ ] Inspect n8n consent lookup and correct the mismatch without bypassing verification — requires access to the workflow.
+- [ ] Regression-test grant, withdrawal, version mismatch and fresh server verification; real signed-in end-to-end test requires an available external Supabase session.
+
 # Final Wellness Summary refinements
 
 - [x] Inspect actual summary constraints; add private versioned consent persistence without changing existing ownership policies.
