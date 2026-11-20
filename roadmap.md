@@ -1,5 +1,13 @@
 # Supabase connection
 
+# Final Wellness Summary refinements
+
+- [x] Inspect actual summary constraints; add private versioned consent persistence without changing existing ownership policies.
+- [x] Refine description, consent grant/withdraw controls, saved-summary previews and View Summary; generation checks saved consent and confirms an evaluated stored row before success.
+- [ ] Make doctor_summary_id nullable and optional as approved; preserve column, FK, authentication, RLS and same-owner validation for any supplied doctor reference and every report.
+- [ ] Verify n8n independently checks wellness_ai_consents, reads five saved tables and private reports, extracts/evaluates and saves without doctor inputs — blocked: no accessible n8n connection.
+- [ ] Live signed-in end-to-end testing — external unmanaged Supabase has no available test session.
+
 # Unified Daily Check-ins
 
 - [x] Combine date, journey stage, unchanged ten-photo multi-selection, severity, notes and symptom saving with mood/sleep/energy questions on one page.

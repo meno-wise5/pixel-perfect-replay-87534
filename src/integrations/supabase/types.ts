@@ -422,6 +422,33 @@ export type Database = {
         }
         Relationships: []
       }
+      wellness_ai_consents: {
+        Row: {
+          consent_timestamp: string
+          consent_version: string
+          created_at: string
+          granted: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          consent_timestamp?: string
+          consent_version: string
+          created_at?: string
+          granted?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          consent_timestamp?: string
+          consent_version?: string
+          created_at?: string
+          granted?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       wellness_summaries: {
         Row: {
           ai_consent: boolean
