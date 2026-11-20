@@ -2,11 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest, setResponseStatus } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Json } from "@/integrations/supabase/types";
 import { WELLNESS_CONSENT_VERSION, WELLNESS_INPUT_TABLES, wellnessError, wellnessSections } from "./wellness-content";
 
 export const WELLNESS_WEBHOOK_URL = "https://visionnex.app.n8n.cloud/webhook-test/menowise-wellness-summary";
 
-export type WellnessResult = { ok: true; id: string; content: unknown; created_at: string } | { ok: false; code: string; message: string };
+export type WellnessResult = { ok: true; id: string; content: Json; created_at: string } | { ok: false; code: string; message: string };
 
 export const listWellnessRecords = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const [consent, summaries] = await Promise.all([
@@ -43,7 +44,7 @@ export const requestWellnessSummary = createServerFn({ method: "POST" })
       const findSaved = () => context.supabase.from("wellness_summaries").select("id,wellness_content,created_at,evaluation").eq("user_id", context.userId).eq("request_id", data.request_id).maybeSingle();
       const existing = await findSaved();
       if (existing.error) return failure("save_failed");
-      if (existing.data && existing.data.evaluation !== null && wellnessSections(existing.data.wellness_content).length) {
+      if (existing.data && existing.data.evaluation != null && wellnessSections(existing.data.wellness_content).length) {
         return { ok: true, id: existing.data.id, content: existing.data.wellness_content, created_at: existing.data.created_at };
       }
       const reports = await context.supabase.from("health_reports").select("id").eq("user_id", context.userId).limit(1);
@@ -60,14 +61,14 @@ export const requestWellnessSummary = createServerFn({ method: "POST" })
         // Do not log health information from provider response bodies.
         console.error(`Wellness summary failed [${res.status}]`);
         let code = "webhook_error";
-        try { const error = JSON.parse(text) as { code?: string; error?: string }; code = error.code ?? error.error ?? code; } catch { /* non-JSON error */ }
+        try { const error = JSON.parse(text) as { code?: string; error_code?: string; error?: string }; code = error.code ?? error.error_code ?? error.error ?? code; } catch { /* non-JSON error */ }
         if (code === "consent_required") setResponseStatus(403);
         return failure(code);
       }
       if (res.status === 202) return failure("processing");
       // A webhook answer alone is not proof that the summary was saved and evaluated.
       const saved = await findSaved();
-      if (saved.error || !saved.data || saved.data.evaluation === null || !wellnessSections(saved.data.wellness_content).length) return failure("save_failed");
+      if (saved.error || !saved.data || saved.data.evaluation == null || !wellnessSections(saved.data.wellness_content).length) return failure("save_failed");
       return { ok: true, id: saved.data.id, content: saved.data.wellness_content, created_at: saved.data.created_at };
     } catch (e) {
       console.error("Wellness summary request did not complete:", e instanceof Error ? e.name : "unknown");

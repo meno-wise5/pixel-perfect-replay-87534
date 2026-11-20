@@ -453,7 +453,7 @@ export type Database = {
         Row: {
           ai_consent: boolean
           created_at: string
-          doctor_summary_id: string
+          doctor_summary_id: string | null
           evaluation: Json | null
           id: string
           report_ids: Json
@@ -466,7 +466,7 @@ export type Database = {
         Insert: {
           ai_consent?: boolean
           created_at?: string
-          doctor_summary_id: string
+          doctor_summary_id?: string | null
           evaluation?: Json | null
           id?: string
           report_ids: Json
@@ -479,7 +479,7 @@ export type Database = {
         Update: {
           ai_consent?: boolean
           created_at?: string
-          doctor_summary_id?: string
+          doctor_summary_id?: string | null
           evaluation?: Json | null
           id?: string
           report_ids?: Json

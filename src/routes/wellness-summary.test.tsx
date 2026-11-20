@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const { save, request } = vi.hoisted(() => ({ save: vi.fn(), request: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@/components/AppShell", () => ({ PageHeader: ({ title, subtitle }: { title: string; subtitle: string }) => <header><h1>{title}</h1><p>{subtitle}</p></header> }));
 vi.mock("@/lib/wellness-summary.functions", () => ({ saveWellnessConsent: save, requestWellnessSummary: request, listWellnessRecords: vi.fn() }));
 import { WellnessSummary } from "./_authenticated.wellness-summary";
 import { WELLNESS_CONSENT_VERSION } from "@/lib/wellness-content";
@@ -36,5 +37,16 @@ describe("Wellness consent controls", () => {
     request.mockImplementation(() => new Promise(() => {})); renderPage(true);
     const button = screen.getByRole("button", { name: "Generate Wellness Summary" }); fireEvent.click(button); fireEvent.click(button);
     expect(request).toHaveBeenCalledTimes(1);
+  });
+  it("reuses the request ID after an unconfirmed save", async () => {
+    request.mockResolvedValue({ ok: false, code: "save_failed", message: "Not saved yet." }); renderPage(true);
+    fireEvent.click(screen.getByRole("button", { name: "Generate Wellness Summary" }));
+    await screen.findByRole("button", { name: "Try again" });
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+    const first = request.mock.calls[0]?.[0] as { data: { request_id: string } } | undefined;
+    const second = request.mock.calls[1]?.[0] as { data: { request_id: string } } | undefined;
+    expect(first?.data.request_id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(second?.data.request_id).toBe(first?.data.request_id);
   });
 });

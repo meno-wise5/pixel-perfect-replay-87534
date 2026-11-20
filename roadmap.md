@@ -4,7 +4,8 @@
 
 - [x] Inspect actual summary constraints; add private versioned consent persistence without changing existing ownership policies.
 - [x] Refine description, consent grant/withdraw controls, saved-summary previews and View Summary; generation checks saved consent and confirms an evaluated stored row before success.
-- [ ] Make doctor_summary_id nullable and optional as approved; preserve column, FK, authentication, RLS and same-owner validation for any supplied doctor reference and every report.
+- [x] Make doctor_summary_id nullable and optional as approved; preserve column, FK, authentication, RLS and same-owner validation for any supplied doctor reference and every report; require current stored consent for new summary inserts.
+- [x] Run regression tests and isolated phone/desktop consent and View Summary checks; verify real signed-out redirection, nullable column and unchanged owner RLS. No real signed-in generation claimed.
 - [ ] Verify n8n independently checks wellness_ai_consents, reads five saved tables and private reports, extracts/evaluates and saves without doctor inputs — blocked: no accessible n8n connection.
 - [ ] Live signed-in end-to-end testing — external unmanaged Supabase has no available test session.
 
@@ -19,7 +20,7 @@
 - [x] Connect report upload, list, editable category/date, 60-second private view/download and deletion, including metadata-failure cleanup.
 - [x] Add approved private Doctor-Visit Summary storage and save future successful responses; create Wellness Summary storage with same-owner reference validation and unique owner/request IDs.
 - [x] Add saved Wellness Summary history; the Prepare Your Summary section shows only the Generate Wellness Summary button (record pickers, comments and consent removed from the page on request).
-- [ ] Enable Wellness Summary generation — blocked pending dedicated n8n webhook and its response contract; disabled and sends nothing meanwhile.
+- [x] Connect the existing test Wellness Summary webhook; generation now requires saved consent and verifies an evaluated stored summary before success. Workflow-side extraction and saving remain unverified above.
 - [x] Run all 177 tests; confirm private bucket, installed ownership policies and unique request constraint; browser verifies both new pages redirect signed-out users on phone/desktop. Latest build clean.
 - [ ] Live authenticated upload/metadata/retrieve/delete, cross-account isolation, Wellness Summary insertion/read and duplicate-request prevention checks — blocked by external unmanaged Supabase with no available test session.
 
