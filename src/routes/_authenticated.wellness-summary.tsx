@@ -6,7 +6,8 @@ import { listWellnessRecords, requestWellnessSummary, saveWellnessConsent, type 
 import { PageHeader } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { WELLNESS_CONSENT_VERSION, wellnessSections } from "@/lib/wellness-content";
-import { LoaderCircle } from "lucide-react";
+import { Download, LoaderCircle } from "lucide-react";
+import { downloadWellnessPdf } from "@/lib/wellness-pdf";
 
 const recordsQuery = queryOptions({ queryKey: ["wellness-records"], queryFn: () => listWellnessRecords() });
 
@@ -83,7 +84,7 @@ export function WellnessSummary() {
       <Button onClick={generate} disabled={busy || consentBusy || !consented}>{busy && <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />}{busy ? "Preparing your summary…" : result && !result.ok ? "Try again" : "Generate Wellness Summary"}</Button>
       {busy && <p role="status" className="text-sm text-muted-foreground">Your records and reports are being reviewed. This may take a few minutes.</p>}
       {result && (result.ok
-        ? <><p role="status" className="text-sm text-primary">Wellness Summary generated and saved privately.</p><SummaryContent content={result.content} /></>
+        ? <><p role="status" className="text-sm text-primary">Wellness Summary generated and saved privately.</p><SummaryContent content={result.content} /><Button variant="outline" onClick={() => void downloadWellnessPdf(result.content)}><Download className="size-4" /> Download PDF</Button></>
         : <p role="alert" className="text-sm text-destructive">{result.message}</p>)}
     </section>
     <h2 className="mb-4 mt-8 text-xl font-semibold">Previous Wellness Summaries</h2>
@@ -91,6 +92,7 @@ export function WellnessSummary() {
     {data.summaries.map(item => <article key={item.id} className="mb-4 rounded-lg border border-border bg-card p-5"><h3 className="font-semibold">{new Date(item.created_at).toLocaleDateString()}</h3>
       {openId === item.id ? <SummaryContent content={item.wellness_content} framed={false} /> : <p className="mt-3 leading-relaxed">{wellnessSections(item.wellness_content).map(section => section.text).join(" ").slice(0, 220)}{wellnessSections(item.wellness_content).map(section => section.text).join(" ").length > 220 ? "…" : ""}</p>}
       <Button variant="outline" className="mt-4" onClick={() => setOpenId(openId === item.id ? null : item.id)} aria-expanded={openId === item.id}>{openId === item.id ? "Close Summary" : "View Summary"}</Button>
+      <Button variant="outline" className="ml-2 mt-4" onClick={() => void downloadWellnessPdf(item.wellness_content, item.created_at)}><Download className="size-4" /> Download PDF</Button>
     </article>)}
   </>;
 }
