@@ -79,7 +79,7 @@ export function AskMeno({ variant = "floating" }: { variant?: "floating" | "side
   const panelEl = open && (
         <section ref={panel} aria-label="Ask Meno chat" className={cn(
           "animate-rise flex max-h-[min(60vh,520px)] w-[min(calc(100vw-1.5rem),380px)] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-soft",
-          variant === "sidebar" ? "fixed bottom-44 left-4 z-40" : "mb-3",
+          variant === "sidebar" ? "fixed bottom-6 left-3 z-[60] md:bottom-44 md:left-4" : "mb-3",
         )}>
           <header className="flex items-center gap-3 bg-tone-companion px-4 py-3">
             <MenoFace className="h-10 w-10" />
@@ -109,10 +109,10 @@ export function AskMeno({ variant = "floating" }: { variant?: "floating" | "side
         </section>
       );
   const buttonEl = variant === "sidebar" ? (
-        <button type="button" onClick={() => setOpen((o) => !o)} aria-label="Open Ask Meno" aria-expanded={open} className="flex w-full items-center gap-3 rounded-xl border border-border bg-card px-3 py-2.5 text-sm font-semibold shadow-soft transition hover:shadow-md">
+        <Button variant="outline" type="button" onClick={() => setOpen((o) => !o)} aria-label="Open Ask Meno" aria-expanded={open} className="h-auto w-full justify-start gap-3 rounded-xl bg-card px-3 py-2.5 text-sm font-semibold shadow-sm transition hover:bg-card hover:shadow-md [&_svg]:size-full">
           <MenoFace className="h-9 w-9" />
           <span>Ask Meno</span>
-        </button>
+        </Button>
       ) : !open ? (
         <button type="button" onClick={() => setOpen(true)} aria-label="Open Ask Meno" className="animate-float flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-4 shadow-md transition hover:shadow-lg">
           <MenoFace className="h-11 w-11" />

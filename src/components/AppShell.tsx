@@ -1,56 +1,45 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { CalendarDays, CalendarHeart, ClipboardCheck, History, LayoutDashboard, LogOut, MessageCircleHeart, Milestone, PlusCircle, Flower2, Utensils, Stethoscope } from "lucide-react";
-import type { ReactNode } from "react";
+import { LogOut, Flower2, Menu } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { SidebarNavigation } from "@/components/SidebarNavigation";
 import { useApp } from "@/lib/store";
 import { AskMeno } from "@/components/AskMeno";
 import { cn } from "@/lib/utils";
 
-const NAV = [
-  { to: "/dashboard", label: "Dashboard", short: "Home", icon: LayoutDashboard },
-  { to: "/journey", label: "My Meno Journey", short: "Journey", icon: Milestone },
-  { to: "/track", label: "Track Symptoms", short: "Track", icon: PlusCircle },
-  { to: "/check-in", label: "Daily Check-in", short: "Check-in", icon: CalendarHeart },
-  { to: "/quests", label: "Wellness Quests", short: "Quests", icon: ClipboardCheck },
-  { to: "/history", label: "Symptom History", short: "History", icon: History },
-  { to: "/symptoms", label: "Explore Symptoms", short: "Symptoms", icon: MessageCircleHeart },
-  { to: "/period", label: "Period Tracker", short: "Period", icon: CalendarDays },
-  { to: "/nutrition", label: "Food & Wellness", short: "Food", icon: Utensils },
-  { to: "/doctor-summary", label: "Doctor-Visit Summary", short: "Doctor", icon: Stethoscope },
-] as const;
-
-const MOBILE_NAV = [NAV[0], NAV[1], NAV[2], NAV[3], NAV[7]];
-
 export function AppShell({ children }: { children: ReactNode }) {
   const { session, signOut, dataError, reloadData } = useApp();
   const path = useRouterState({ select: (state) => state.location.pathname });
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const profile = <div className="mt-auto border-t border-sidebar-border pt-4 text-sm">
+    <p className="truncate font-semibold">Hi, {session?.displayName}</p>
+    <p className="truncate text-xs text-muted-foreground">{session?.email}</p>
+    <p className="mt-1 text-xs text-muted-foreground">Private account · saved data</p>
+    <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => void signOut()}><LogOut className="h-4 w-4" /> Sign out</Button>
+  </div>;
 
   return (
     <div className="min-h-screen bg-background">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar p-5 md:flex">
-        <Brand />
-        <nav className="mt-8 flex flex-col gap-1" aria-label="Main navigation">
-          {NAV.map((item) => (
-            <Link key={item.to} to={item.to} className={cn(
-              "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-sidebar-foreground/80 transition-colors hover:translate-x-0.5 hover:bg-sidebar-accent",
-              path === item.to && "bg-sidebar-accent font-semibold text-sidebar-accent-foreground shadow-soft",
-            )}>
-              <item.icon className="h-4 w-4" strokeWidth={1.75} />{item.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="mt-2"><AskMeno variant="sidebar" /></div>
-        <div className="mt-auto rounded-2xl bg-tone-companion p-4 text-sm">
-          <p className="font-semibold">Hi, {session?.displayName}</p>
-          <p className="truncate text-xs text-muted-foreground">{session?.email}</p>
-          <p className="mt-1 text-xs text-muted-foreground">Private account · saved data</p>
-          <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => void signOut()}><LogOut className="h-4 w-4" /> Sign out</Button>
-        </div>
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar p-5 md:flex">
+        <Link to="/dashboard" aria-label="MenoWise AI dashboard"><Brand /></Link>
+        <div className="mt-8"><SidebarNavigation path={path} /></div>
+        <div className="mb-6 mt-4"><AskMeno variant="sidebar" /></div>
+        {profile}
       </aside>
 
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-card/90 px-4 py-3 backdrop-blur md:hidden">
-        <Brand />
-        <div className="flex gap-1"><Button asChild variant="ghost" size="icon"><Link to="/nutrition" aria-label="Food and wellness" title="Food and wellness"><Utensils className="h-4 w-4" /></Link></Button><Button variant="ghost" size="sm" onClick={() => void signOut()} aria-label="Sign out"><LogOut className="h-4 w-4" /> Sign out</Button></div>
+        <Link to="/dashboard" aria-label="MenoWise AI dashboard"><Brand /></Link>
+        <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
+          <SheetTrigger asChild><Button variant="ghost" size="icon" aria-label="Open navigation"><Menu className="h-5 w-5" /></Button></SheetTrigger>
+          <SheetContent side="left" aria-describedby={undefined} className="flex w-[min(20rem,90vw)] flex-col overflow-y-auto bg-sidebar p-5">
+            <SheetTitle className="sr-only">MenoWise AI navigation</SheetTitle>
+            <Link to="/dashboard" onClick={() => setDrawerOpen(false)} aria-label="MenoWise AI dashboard"><Brand /></Link>
+            <div className="mt-6"><SidebarNavigation path={path} onNavigate={() => setDrawerOpen(false)} /></div>
+            <div className="mb-6 mt-4"><AskMeno variant="sidebar" /></div>
+            {profile}
+          </SheetContent>
+        </Sheet>
       </header>
 
       <main className="px-4 pb-[calc(9rem+var(--ask-panel-h,0px))] pt-6 md:ml-64 md:px-10 md:pb-[calc(6rem+var(--ask-panel-h,0px))] md:pt-10">
@@ -63,17 +52,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Mobile navigation">
-        {MOBILE_NAV.map((item) => (
-          <Link key={item.to} to={item.to} className={cn(
-            "flex flex-col items-center gap-1 py-2.5 text-[11px] text-muted-foreground",
-            path === item.to && "text-primary",
-          )}>
-            <item.icon className="h-5 w-5" strokeWidth={1.75} />{item.short}
-          </Link>
-        ))}
-      </nav>
-      <div className="md:hidden"><AskMeno /></div>
     </div>
   );
 }

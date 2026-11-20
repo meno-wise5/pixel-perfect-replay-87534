@@ -1,4 +1,6 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { History, Images } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { PageHeader } from "@/components/AppShell";
 import { SymptomForm } from "@/components/SymptomForm";
@@ -26,6 +28,10 @@ export function Track() {
   const [savedEntry, setSavedEntry] = useState<SymptomEntry | null>(null);
   return <>
     <PageHeader tone="track" title="Track Symptoms" subtitle="Note what you're noticing. Only you decide what's relevant." />
+    <div className="mb-4 flex flex-wrap gap-2">
+      <Button asChild variant="outline" size="sm"><Link to="/history"><History className="h-4 w-4" />Symptom History</Link></Button>
+      <Button asChild variant="outline" size="sm"><Link to="/symptoms"><Images className="h-4 w-4" />Explore Symptoms</Link></Button>
+    </div>
     <div className="rounded-3xl bg-card p-6 shadow-soft md:p-8">
       {savedEntry ? <SymptomSaved entry={savedEntry} onAddAnother={() => setSavedEntry(null)} /> : <SymptomForm key={symptom} initial={{ symptom }} onSubmit={async (entry) => {
         const saved = await addEntry(entry);
