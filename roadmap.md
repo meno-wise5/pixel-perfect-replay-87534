@@ -69,6 +69,8 @@
 
 # Sidebar refinement
 
+- [x] Make Back history-only, add a separate dashboard link and sidebar Home; four tests pass and phone/desktop visual checks confirm check-in → track via Back, dashboard navigation and Home → welcome with simulated sign-in. Live external-account checks remain unavailable.
+
 - [x] Make the character's inner face white while retaining the outer plum colour, teal leaf and moving eyes; visually checked sidebar and chat on phone/desktop.
 
 - [x] Refine the white/plum companion surround, remove chat suggestions, fix dropdown toggling and add previous-page navigation throughout the app; verified across all public and signed-in pages on phone/desktop with isolated auth mocks. Live account/AI checks remain unavailable.

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, ChevronUp, Flower2, HeartPulse, Files } from "lucide-react";
+import { ChevronDown, ChevronUp, Flower2, HeartPulse, Files, House } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -27,6 +27,11 @@ export function SidebarNavigation({ path, onNavigate }: { path: string; onNaviga
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   useEffect(() => { setExpanded({}); }, [path]);
   return <nav className="flex flex-col gap-2" aria-label="Main navigation">
+    <Button asChild variant="ghost" className="h-12 w-full justify-start gap-3 rounded-xl px-3 text-sidebar-foreground hover:bg-sidebar-accent">
+      <Link to="/welcome" onClick={onNavigate} aria-current={path === "/welcome" ? "page" : undefined}>
+        <House className="h-5 w-5 shrink-0" strokeWidth={1.75} /> Home
+      </Link>
+    </Button>
     {GROUPS.map((group) => {
       const active = group.paths.some((destination) => destination === path);
       const open = expanded[group.id] ?? active;
