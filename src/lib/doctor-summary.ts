@@ -2,7 +2,7 @@
 export type ModuleStatus = { status: string; records: number };
 export type SummaryOk = {
   ok: true; status: "ok" | "limited"; start_date: string; end_date: string;
-  summary: string; module_status: Record<string, ModuleStatus>; generated_at: string;
+  summary: string; module_status: Record<string, ModuleStatus>; generated_at: string; saved?: boolean;
 };
 export type SummaryFail = { ok: false; httpStatus: number; error_code: string; message: string };
 export type SummaryResponse = SummaryOk | SummaryFail;

@@ -137,6 +137,7 @@ const HEALTH_RECORDS: Feature[] = [
       "Access and manage saved reports.",
       "Select reports for a Wellness Summary.",
     ],
+    action: { to: "/reports", label: "Open" },
   },
   {
     title: "Doctor-Visit Summary",
@@ -161,6 +162,7 @@ const HEALTH_RECORDS: Feature[] = [
       "Explore practical lifestyle modifications.",
       "Identify points to discuss with a healthcare professional.",
     ],
+    action: { to: "/wellness-summary", label: "Open" },
   },
 ];
 

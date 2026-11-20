@@ -23,8 +23,10 @@ import { Route as AuthenticatedJourneyRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedNutritionRouteImport } from './routes/_authenticated.nutrition'
 import { Route as AuthenticatedPeriodRouteImport } from './routes/_authenticated.period'
 import { Route as AuthenticatedQuestsRouteImport } from './routes/_authenticated.quests'
+import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated.reports'
 import { Route as AuthenticatedSymptomsRouteImport } from './routes/_authenticated.symptoms'
 import { Route as AuthenticatedTrackRouteImport } from './routes/_authenticated.track'
+import { Route as AuthenticatedWellnessSummaryRouteImport } from './routes/_authenticated.wellness-summary'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -96,6 +98,11 @@ const AuthenticatedQuestsRoute = AuthenticatedQuestsRouteImport.update({
   path: '/quests',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedSymptomsRoute = AuthenticatedSymptomsRouteImport.update({
   id: '/symptoms',
   path: '/symptoms',
@@ -106,6 +113,12 @@ const AuthenticatedTrackRoute = AuthenticatedTrackRouteImport.update({
   path: '/track',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedWellnessSummaryRoute =
+  AuthenticatedWellnessSummaryRouteImport.update({
+    id: '/wellness-summary',
+    path: '/wellness-summary',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -121,8 +134,10 @@ export interface FileRoutesByFullPath {
   '/nutrition': typeof AuthenticatedNutritionRoute
   '/period': typeof AuthenticatedPeriodRoute
   '/quests': typeof AuthenticatedQuestsRoute
+  '/reports': typeof AuthenticatedReportsRoute
   '/symptoms': typeof AuthenticatedSymptomsRoute
   '/track': typeof AuthenticatedTrackRoute
+  '/wellness-summary': typeof AuthenticatedWellnessSummaryRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -138,8 +153,10 @@ export interface FileRoutesByTo {
   '/nutrition': typeof AuthenticatedNutritionRoute
   '/period': typeof AuthenticatedPeriodRoute
   '/quests': typeof AuthenticatedQuestsRoute
+  '/reports': typeof AuthenticatedReportsRoute
   '/symptoms': typeof AuthenticatedSymptomsRoute
   '/track': typeof AuthenticatedTrackRoute
+  '/wellness-summary': typeof AuthenticatedWellnessSummaryRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -157,8 +174,10 @@ export interface FileRoutesById {
   '/_authenticated/nutrition': typeof AuthenticatedNutritionRoute
   '/_authenticated/period': typeof AuthenticatedPeriodRoute
   '/_authenticated/quests': typeof AuthenticatedQuestsRoute
+  '/_authenticated/reports': typeof AuthenticatedReportsRoute
   '/_authenticated/symptoms': typeof AuthenticatedSymptomsRoute
   '/_authenticated/track': typeof AuthenticatedTrackRoute
+  '/_authenticated/wellness-summary': typeof AuthenticatedWellnessSummaryRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -176,8 +195,10 @@ export interface FileRouteTypes {
     | '/nutrition'
     | '/period'
     | '/quests'
+    | '/reports'
     | '/symptoms'
     | '/track'
+    | '/wellness-summary'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -193,8 +214,10 @@ export interface FileRouteTypes {
     | '/nutrition'
     | '/period'
     | '/quests'
+    | '/reports'
     | '/symptoms'
     | '/track'
+    | '/wellness-summary'
   id:
     | '__root__'
     | '/'
@@ -211,8 +234,10 @@ export interface FileRouteTypes {
     | '/_authenticated/nutrition'
     | '/_authenticated/period'
     | '/_authenticated/quests'
+    | '/_authenticated/reports'
     | '/_authenticated/symptoms'
     | '/_authenticated/track'
+    | '/_authenticated/wellness-summary'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -323,6 +348,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedQuestsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/reports': {
+      id: '/_authenticated/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof AuthenticatedReportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/symptoms': {
       id: '/_authenticated/symptoms'
       path: '/symptoms'
@@ -335,6 +367,13 @@ declare module '@tanstack/react-router' {
       path: '/track'
       fullPath: '/track'
       preLoaderRoute: typeof AuthenticatedTrackRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/wellness-summary': {
+      id: '/_authenticated/wellness-summary'
+      path: '/wellness-summary'
+      fullPath: '/wellness-summary'
+      preLoaderRoute: typeof AuthenticatedWellnessSummaryRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
   }
@@ -350,8 +389,10 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedNutritionRoute: typeof AuthenticatedNutritionRoute
   AuthenticatedPeriodRoute: typeof AuthenticatedPeriodRoute
   AuthenticatedQuestsRoute: typeof AuthenticatedQuestsRoute
+  AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
   AuthenticatedSymptomsRoute: typeof AuthenticatedSymptomsRoute
   AuthenticatedTrackRoute: typeof AuthenticatedTrackRoute
+  AuthenticatedWellnessSummaryRoute: typeof AuthenticatedWellnessSummaryRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -364,8 +405,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedNutritionRoute: AuthenticatedNutritionRoute,
   AuthenticatedPeriodRoute: AuthenticatedPeriodRoute,
   AuthenticatedQuestsRoute: AuthenticatedQuestsRoute,
+  AuthenticatedReportsRoute: AuthenticatedReportsRoute,
   AuthenticatedSymptomsRoute: AuthenticatedSymptomsRoute,
   AuthenticatedTrackRoute: AuthenticatedTrackRoute,
+  AuthenticatedWellnessSummaryRoute: AuthenticatedWellnessSummaryRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

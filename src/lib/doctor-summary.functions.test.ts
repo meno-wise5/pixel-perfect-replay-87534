@@ -9,7 +9,8 @@ vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth:
 import { requestDoctorSummary } from "./doctor-summary.functions";
 
 const call = (args: unknown) => (requestDoctorSummary as (a: unknown) => Promise<unknown>)(args);
-const run = (userId = "owner") => call({ data: { start_date: "2026-10-01", end_date: "2026-10-31" }, context: { userId } });
+const insert = vi.fn(async (_row: unknown) => ({ error: null }));
+const run = (userId = "owner") => call({ data: { start_date: "2026-10-01", end_date: "2026-10-31" }, context: { userId, supabase: { from: () => ({ insert }) } } });
 const reply = (status: number, body: unknown) => vi.fn(async (_u: string, _i: RequestInit) => ({ ok: status < 300, status, text: async () => JSON.stringify(body) }));
 
 afterEach(() => { vi.unstubAllGlobals(); auth.header = "Bearer header.payload.signature"; });
@@ -32,6 +33,7 @@ describe("doctor summary requests", () => {
     expect(h.get("content-type")).toBe("application/json");
     expect(JSON.parse(String(init?.body))).toEqual({ start_date: "2026-10-01", end_date: "2026-10-31", user_id: "owner" });
     expect(result).toMatchObject({ ok: true, summary: "Text. Not medical advice." });
+    expect(insert).toHaveBeenLastCalledWith(expect.objectContaining({ user_id: "owner", summary: "Text. Not medical advice." }));
   });
   it("passes n8n error codes and messages through", async () => {
     vi.stubGlobal("fetch", reply(403, { status: "error", error_code: "user_mismatch", message: "Account mismatch" }));

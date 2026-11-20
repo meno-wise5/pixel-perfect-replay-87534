@@ -2,11 +2,13 @@
 
 # Private Health Records
 
-- [ ] Inspect schema and create only missing private health report storage, metadata and owner policies.
-- [ ] Connect report upload, list, editable category, private view/download and deletion.
-- [ ] Add approved private Doctor-Visit Summary storage and save future successful responses; create Wellness Summary storage with owner-validated references.
-- [ ] Connect consent-based Wellness Summary generation/history — blocked pending dedicated n8n webhook and saved doctor summaries.
-- [ ] Run file validation/ownership/cleanup tests and browser checks; live authenticated checks unavailable for external unmanaged Supabase.
+- [x] Inspect seven existing tables and no buckets; create private 10 MB health-reports storage, metadata and owner policies without changing existing tables.
+- [x] Connect report upload, list, editable category/date, 60-second private view/download and deletion, including metadata-failure cleanup.
+- [x] Add approved private Doctor-Visit Summary storage and save future successful responses; create Wellness Summary storage with same-owner reference validation and unique owner/request IDs.
+- [x] Add report selection, doctor-summary selection, consent and saved Wellness Summary history.
+- [ ] Enable Wellness Summary generation — blocked pending dedicated n8n webhook and its response contract; disabled and sends nothing meanwhile.
+- [x] Run all 177 tests; confirm private bucket, installed ownership policies and unique request constraint; browser verifies both new pages redirect signed-out users on phone/desktop. Latest build clean.
+- [ ] Live authenticated upload/metadata/retrieve/delete, cross-account isolation, Wellness Summary insertion/read and duplicate-request prevention checks — blocked by external unmanaged Supabase with no available test session.
 
 # My Meno Journey refinements
 

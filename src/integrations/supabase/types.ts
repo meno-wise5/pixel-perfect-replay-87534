@@ -50,6 +50,50 @@ export type Database = {
         }
         Relationships: []
       }
+      doctor_visit_summaries: {
+        Row: {
+          created_at: string
+          end_date: string
+          generated_at: string
+          id: string
+          module_status: Json
+          start_date: string
+          summary: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          end_date: string
+          generated_at?: string
+          id?: string
+          module_status?: Json
+          start_date: string
+          summary: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          end_date?: string
+          generated_at?: string
+          id?: string
+          module_status?: Json
+          start_date?: string
+          summary?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doctor_visit_summaries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       health_reports: {
         Row: {
           created_at: string
@@ -377,6 +421,60 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      wellness_summaries: {
+        Row: {
+          ai_consent: boolean
+          created_at: string
+          doctor_summary_id: string
+          id: string
+          report_ids: Json
+          request_id: string
+          updated_at: string
+          user_comments: string
+          user_id: string
+          wellness_content: Json
+        }
+        Insert: {
+          ai_consent?: boolean
+          created_at?: string
+          doctor_summary_id: string
+          id?: string
+          report_ids: Json
+          request_id: string
+          updated_at?: string
+          user_comments?: string
+          user_id: string
+          wellness_content: Json
+        }
+        Update: {
+          ai_consent?: boolean
+          created_at?: string
+          doctor_summary_id?: string
+          id?: string
+          report_ids?: Json
+          request_id?: string
+          updated_at?: string
+          user_comments?: string
+          user_id?: string
+          wellness_content?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellness_summaries_doctor_summary_id_fkey"
+            columns: ["doctor_summary_id"]
+            isOneToOne: false
+            referencedRelation: "doctor_visit_summaries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wellness_summaries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

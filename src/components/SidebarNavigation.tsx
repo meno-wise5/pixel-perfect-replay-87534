@@ -16,10 +16,10 @@ const GROUPS = [
     { label: "Symptom Management Quests" },
     { label: "My Wellness Quests", to: "/quests" },
   ] },
-  { id: "records", label: "Health Records", icon: Files, paths: ["/doctor-summary"], items: [
-    { label: "My Health Reports" },
+  { id: "records", label: "Health Records", icon: Files, paths: ["/doctor-summary", "/reports", "/wellness-summary"], items: [
+    { label: "My Health Reports", to: "/reports" },
     { label: "Doctor-Visit Summary", to: "/doctor-summary" },
-    { label: "Wellness Summary" },
+    { label: "Wellness Summary", to: "/wellness-summary" },
   ] },
 ] as const;
 

@@ -31,5 +31,10 @@ export const requestDoctorSummary = createServerFn({ method: "POST" })
     let body: unknown = null;
     try { body = JSON.parse(text); } catch { /* not JSON */ }
     if (!res.ok) console.error(`Doctor summary failed [${res.status}]: ${text}`);
-    return parseSummaryReply(res.status, body);
+    const result = parseSummaryReply(res.status, body);
+    if (result.ok) {
+      const saved = await context.supabase.from("doctor_visit_summaries").insert({ user_id: context.userId, start_date: result.start_date || data.start_date, end_date: result.end_date || data.end_date, summary: result.summary, module_status: result.module_status, generated_at: result.generated_at });
+      return { ...result, saved: !saved.error };
+    }
+    return result;
   });

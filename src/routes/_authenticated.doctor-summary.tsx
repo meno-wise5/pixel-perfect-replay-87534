@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Copy, Download, Loader2, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
@@ -26,6 +27,7 @@ export const Route = createFileRoute("/_authenticated/doctor-summary")({
 export function DoctorSummaryPage() {
   const navigate = useNavigate();
   const ask = useServerFn(requestDoctorSummary);
+  const queryClient = useQueryClient();
   const today = new Date();
   const [end, setEnd] = useState(toLocalDateKey(today));
   const [start, setStart] = useState(toLocalDateKey(new Date(today.getTime() - 29 * 86400000)));
@@ -49,7 +51,7 @@ export function DoctorSummaryPage() {
         if (!error) r = await call();
         if (!r.ok && failAction(r) === "refresh") { toast.error("Your sign-in has expired. Please sign in again."); await signOut(); return; }
       }
-      if (r.ok) { setResult(r); return; }
+      if (r.ok) { setResult(r); await queryClient.invalidateQueries({ queryKey: ["health-records"] }); if (r.saved === false) toast.error("Your summary is ready, but could not be saved. Download a copy before leaving this page."); return; }
       if (failAction(r) === "signout") { toast.error("Something went wrong with your account session"); await signOut(); return; }
       setFailure(r);
     } catch {
@@ -106,6 +108,7 @@ export function DoctorSummaryPage() {
 
     {result && <section className="lift-card rounded-3xl border border-border bg-card p-6 shadow-soft">
       <h2 className="text-xl font-semibold">Your summary</h2>
+      {result.saved === true && <p className="mt-1 text-sm text-muted-foreground">Saved privately for your Wellness Summary.</p>}
       <p className="mt-1 text-sm text-muted-foreground">{result.start_date || start} to {result.end_date || end} · Generated on {new Date(result.generated_at).toLocaleString()}</p>
       {based && <p className="mt-1 text-xs text-muted-foreground">{based}</p>}
       <div className="mt-4 space-y-3 whitespace-pre-line leading-relaxed">{result.summary.split(/\n\s*\n/).map((p, i) => <p key={i}>{p}</p>)}</div>
