@@ -69,6 +69,8 @@
 
 # Sidebar refinement
 
+- [x] Make the character's inner face white while retaining the outer plum colour, teal leaf and moving eyes; visually checked sidebar and chat on phone/desktop.
+
 - [x] Refine the white/plum companion surround, remove chat suggestions, fix dropdown toggling and add previous-page navigation throughout the app; verified across all public and signed-in pages on phone/desktop with isolated auth mocks. Live account/AI checks remain unavailable.
 
 - [x] Group existing destinations into three expandable categories without changing the dashboard or services.

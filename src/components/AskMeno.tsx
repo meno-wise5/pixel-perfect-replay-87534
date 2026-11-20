@@ -20,10 +20,10 @@ function MenoFace({ className }: { className?: string }) {
     <span className={cn("relative flex shrink-0 items-center justify-center rounded-full bg-brand-gradient shadow-soft", className)}>
       <svg viewBox="0 0 48 48" className="h-full w-full" aria-hidden="true" focusable="false">
         <path d="M25 11c0-4.2 3.2-6.4 6.6-6.4-.2 4.2-2.6 6.4-6.6 6.4z" fill="#269C91" />
-        <circle cx="24" cy="26" r="15.5" fill="rgba(251,248,245,0.16)" />
+        <circle cx="24" cy="26" r="15.5" className="fill-card" />
         <g className="meno-eyes">
-          <ellipse cx="18.5" cy="24" rx="3.4" ry="4.2" fill="#FBF8F5" />
-          <ellipse cx="29.5" cy="24" rx="3.4" ry="4.2" fill="#FBF8F5" />
+          <ellipse cx="18.5" cy="24" rx="3.4" ry="4.2" fill="#FBF8F5" className="stroke-plum" />
+          <ellipse cx="29.5" cy="24" rx="3.4" ry="4.2" fill="#FBF8F5" className="stroke-plum" />
           <g className="meno-pupils">
             <circle cx="18.5" cy="24.6" r="1.7" fill="#39333B" />
             <circle cx="29.5" cy="24.6" r="1.7" fill="#39333B" />
@@ -31,7 +31,7 @@ function MenoFace({ className }: { className?: string }) {
         </g>
         <circle cx="13.6" cy="29.4" r="2.3" fill="rgba(251,248,245,0.35)" />
         <circle cx="34.4" cy="29.4" r="2.3" fill="rgba(251,248,245,0.35)" />
-        <path d="M19.4 31.6c2.2 2.6 7 2.6 9.2 0" stroke="#FBF8F5" strokeWidth="2" strokeLinecap="round" fill="none" />
+        <path d="M19.4 31.6c2.2 2.6 7 2.6 9.2 0" className="stroke-plum" strokeWidth="2" strokeLinecap="round" fill="none" />
       </svg>
     </span>
   );
