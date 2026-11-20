@@ -39,9 +39,9 @@ describe("wellness summary page", () => {
     expect(screen.queryByText("blood-work.pdf")).toBeNull();
   });
 
-  it("keeps the generate button disabled until n8n generation is connected", () => {
+  it("enables the generate button now n8n is connected", () => {
     renderPage(empty);
-    expect(screen.getByRole("button", { name: "Generate Wellness Summary" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Generate Wellness Summary" })).toBeEnabled();
   });
 
   it("keeps the Previous Wellness Summaries section and its saved entries", () => {
