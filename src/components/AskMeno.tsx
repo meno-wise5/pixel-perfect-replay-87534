@@ -108,7 +108,7 @@ export function AskMeno() {
         </section>
       )}
       {!open && (
-        <button type="button" onClick={() => setOpen(true)} aria-label="Open Ask Meno" className="animate-float flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-4 shadow-soft transition hover:shadow-lg">
+        <button type="button" onClick={() => setOpen(true)} aria-label="Open Ask Meno" className="animate-float flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-4 shadow-md transition hover:shadow-lg">
           <MenoFace className="h-11 w-11" />
           <span className="text-sm font-semibold">Ask Meno</span>
         </button>
