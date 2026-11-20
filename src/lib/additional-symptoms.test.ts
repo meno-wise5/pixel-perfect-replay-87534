@@ -23,8 +23,8 @@ const additions = ["Fatigue", "Sleep disturbances", "Brain fog and concentration
 afterEach(() => vi.unstubAllGlobals());
 
 describe("additional symptoms use the existing save and delivery handlers", () => {
-  it.each(additions)("validates, saves, counts and sends %s", async (symptom) => {
-    const input: EntryInput = { date: "2026-11-14", symptom, severity: 7, context: "Not sure", durationMinutes: 20, notes: "Test entry" };
+  it.each([...additions, "Hot flashes"] as const)("validates, saves, counts and sends %s", async (symptom) => {
+    const input: EntryInput = { date: "2026-11-14", symptom, severity: 7, context: symptom === "Hot flashes" ? "Exploring postmenopause" : "Not sure", durationMinutes: 20, notes: "Test entry" };
     expect(validateEntry(input)).toEqual({});
     const insert = vi.fn((row) => ({ select: () => ({ single: async () => ({
       data: { ...row, id: "saved-id", created_at: "2026-11-14T09:36:00Z", updated_at: "2026-11-14T09:36:00Z" }, error: null,

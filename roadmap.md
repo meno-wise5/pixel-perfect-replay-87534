@@ -1,5 +1,10 @@
 # Supabase connection
 
+# Unified Daily Check-ins
+
+- [x] Combine date, journey stage, unchanged ten-photo multi-selection, severity, notes and symptom saving with mood/sleep/energy questions on one page.
+- [x] Consolidate sidebar and legacy page access; preserve saved data, history and existing delivery workflows; test partial-save retries and desktop/mobile layout with isolated records. Live external-account saves remain unverified because no test session is available.
+
 # Private Health Records
 
 - [x] Inspect seven existing tables and no buckets; create private 10 MB health-reports storage, metadata and owner policies without changing existing tables.

@@ -14,7 +14,7 @@ export const SYMPTOMS = [
 ] as const;
 export type Symptom = (typeof SYMPTOMS)[number];
 
-export const CONTEXT_TAGS = ["Exploring perimenopause", "Exploring menopause", "Not sure"] as const;
+export const CONTEXT_TAGS = ["Exploring perimenopause", "Exploring menopause", "Exploring postmenopause", "Not sure"] as const;
 export type ContextTag = (typeof CONTEXT_TAGS)[number];
 
 export interface SymptomEntry {

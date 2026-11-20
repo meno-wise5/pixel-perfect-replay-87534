@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import imgJourney from "@/assets/cards/meno-journey.jpg";
-import imgSymptomLog from "@/assets/cards/symptom-log.jpg";
 import imgCheckin from "@/assets/cards/daily-checkin.jpg";
 import imgPeriod from "@/assets/cards/period-calendar.jpg";
 import imgNutrition from "@/assets/cards/nutrition.jpg";
@@ -51,28 +50,16 @@ const MY_HEALTH: Feature[] = [
     action: { to: "/journey", label: "Explore" },
   },
   {
-    title: "Symptom Log",
-    description: "Record symptoms and monitor their patterns.",
-    image: imgSymptomLog,
-    toolkit: [
-      "Record symptoms and their severity.",
-      "Track frequency and duration.",
-      "Review previous symptom entries.",
-      "Identify patterns over time.",
-    ],
-    action: { to: "/track", label: "Open" },
-  },
-  {
-    title: "Daily Check-in",
-    description: "Reflect on your daily wellbeing.",
+    title: "Daily Check-ins",
+    description: "Record symptoms and reflect on your daily wellbeing.",
     image: imgCheckin,
     toolkit: [
-      "Record mood and energy levels.",
+      "Record symptoms, severity, mood and energy levels.",
       "Track sleep quality and general wellbeing.",
       "Reflect on daily changes.",
       "Review your check-in history.",
     ],
-    action: { to: "/check-in", label: "Open" },
+    action: { to: "/track", label: "Open" },
   },
   {
     title: "Period Calendar",

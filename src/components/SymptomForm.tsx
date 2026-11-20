@@ -4,13 +4,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
-import { SymptomIcon } from "@/components/SymptomIcon";
-import { SYMPTOM_GALLERY } from "@/lib/symptom-gallery";
-import { Check } from "lucide-react";
+import { SymptomChoices } from "@/components/SymptomChoices";
 import { cn } from "@/lib/utils";
 import {
   CONTEXT_TAGS,
-  SYMPTOMS,
   toLocalDateKey,
   validateEntry,
   type EntryErrors,
@@ -80,20 +77,7 @@ export function SymptomForm({ initial, submitLabel = "Save", onSubmit, onCancel 
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Symptom *</legend>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {SYMPTOMS.map((s) => (
-            <Button key={s} type="button" variant="outline" aria-pressed={symptom === s} disabled={submitting} onClick={() => setSymptom(s)} className={cn("symptom-choice relative h-auto min-h-32 flex-col gap-0 overflow-hidden whitespace-normal rounded-2xl p-0 text-center", symptom === s ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary" : "border-border bg-card")}>
-              <span className="block w-full overflow-hidden">
-                <img src={SYMPTOM_GALLERY[s].image} alt="" aria-hidden="true" loading="lazy" width={816} height={816} className="symptom-choice-photo h-28 w-full object-cover sm:h-32" />
-              </span>
-              <span className="flex w-full items-center justify-center gap-2 px-2 py-3">
-                <SymptomIcon symptom={s} className="symptom-choice-icon h-6 w-6" />
-                <span className="min-h-10 text-sm leading-5">{s}</span>
-              </span>
-              {symptom === s && <Check aria-hidden="true" className="absolute right-2 top-2 h-5 w-5 rounded-full bg-card p-0.5 text-primary shadow-soft" />}
-            </Button>
-          ))}
-        </div>
+        <SymptomChoices selected={symptom ? [symptom] : []} onToggle={setSymptom} disabled={submitting} />
         <FieldError msg={errors.symptom} />
       </fieldset>
 

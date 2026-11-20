@@ -102,7 +102,7 @@ function MyMenoJourney() {
         {saved.length ? <ul className="divide-y divide-border">{saved.slice(0, 4).map((item) => <li key={item.id} className="py-3 text-sm"><p className="font-medium">{item.symptom}</p><p className="mt-1 text-muted-foreground">{formatDate(item.date)} · Severity {item.severity}/10{item.durationMinutes !== undefined ? ` · ${durationPhrase(item.durationMinutes)}` : ""}</p><p className="mt-1 text-xs text-muted-foreground">{item.context}</p>{item.notes && <p className="mt-2 whitespace-pre-wrap break-words text-muted-foreground">{item.notes}</p>}</li>)}</ul> : <Empty>Your previously recorded symptoms will appear here.</Empty>}
       </JourneySection></>}
       {selected === "Your Daily Check-ins" &&
-      <JourneySection title="Recent Daily Check-ins" icon={<CalendarHeart className="h-5 w-5" />} tone="text-lavender bg-lavender/10" footer={<JourneyLink to="/check-in">Open daily check-in</JourneyLink>}>
+      <JourneySection title="Recent Daily Check-ins" icon={<CalendarHeart className="h-5 w-5" />} tone="text-lavender bg-lavender/10" footer={<JourneyLink to="/track">Open daily check-ins</JourneyLink>}>
         {recentCheckins.length ? <ul className="divide-y divide-border">{recentCheckins.map((item) => <li key={item.id} className="py-3 text-sm"><p className="font-medium">{formatDate(item.date)}</p><p className="mt-1 text-muted-foreground">{item.mood} · Sleep {item.sleepQuality}/5 · Energy {item.energyLevel}/5</p>{item.notes && <p className="mt-2 whitespace-pre-wrap break-words text-muted-foreground">{item.notes}</p>}</li>)}</ul> : <Empty>No daily check-ins saved yet.</Empty>}
       </JourneySection>}
       {selected === "Recent Symptom Management Activities" &&
@@ -135,6 +135,6 @@ function JourneySection({ title, icon, tone, footer, children }: { title: string
 function Empty({ children }: { children: ReactNode }) {
   return <p className="py-8 text-sm text-muted-foreground">{children}</p>;
 }
-function JourneyLink({ to, children }: { to: "/history" | "/check-in" | "/quests" | "/period"; children: ReactNode }) {
+function JourneyLink({ to, children }: { to: "/history" | "/track" | "/quests" | "/period"; children: ReactNode }) {
   return <Button asChild variant="link" className="h-auto justify-start whitespace-normal p-0 text-sm"><Link to={to}>{children}<ArrowRight className="h-4 w-4 shrink-0" /></Link></Button>;
 }

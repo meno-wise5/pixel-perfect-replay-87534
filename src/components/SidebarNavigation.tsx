@@ -7,8 +7,7 @@ import { cn } from "@/lib/utils";
 const GROUPS = [
   { id: "health", label: "My Health", icon: HeartPulse, paths: ["/journey", "/track", "/check-in", "/period", "/history", "/symptoms"], items: [
     { label: "My Meno Journey", to: "/journey" },
-    { label: "Track Symptoms", to: "/track" },
-    { label: "Daily Check-in", to: "/check-in" },
+    { label: "Daily Check-ins", to: "/track" },
     { label: "Period Calendar", to: "/period" },
   ] },
   { id: "wellness", label: "My Wellness", icon: Flower2, paths: ["/nutrition", "/quests"], items: [
