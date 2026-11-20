@@ -4,7 +4,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { neutralizeSummary } from "./neutral";
 
-export const WELLNESS_WEBHOOK_URL = "https://visionnex.app.n8n.cloud/webhook-test/menowise-wellness-summary";
+export const WELLNESS_WEBHOOK_URL = "https://visionnex.app.n8n.cloud/webhook/menowise-wellness-summary";
 
 export type WellnessResult = { ok: true; summary: string } | { ok: false; message: string };
 
