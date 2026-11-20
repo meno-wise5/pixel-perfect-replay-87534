@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { askAssistant } from "@/lib/assistant.functions";
 import { isUrgent } from "@/lib/urgent";
-import meno from "@/assets/ask-meno.png";
+import { cn } from "@/lib/utils";
 
 const WELCOME = "Hello! I'm Meno, your wellness companion. Whether you have questions about menopause, symptoms, nutrition, sleep or everyday wellbeing, I'm here to help you understand things better.";
 const PROMPTS = [
@@ -22,6 +22,29 @@ const URGENT = "This may need urgent care. If you have chest pain, heavy bleedin
 
 type Msg = { role: "user" | "assistant"; text: string; urgent?: boolean };
 
+/** Meno's face: a bold coral-to-plum badge whose eyes look around and blink. */
+function MenoFace({ className }: { className?: string }) {
+  return (
+    <span className={cn("relative flex shrink-0 items-center justify-center rounded-full bg-brand-gradient shadow-soft", className)}>
+      <svg viewBox="0 0 48 48" className="h-full w-full" aria-hidden="true" focusable="false">
+        <path d="M25 11c0-4.2 3.2-6.4 6.6-6.4-.2 4.2-2.6 6.4-6.6 6.4z" fill="#269C91" />
+        <circle cx="24" cy="26" r="15.5" fill="rgba(251,248,245,0.16)" />
+        <g className="meno-eyes">
+          <ellipse cx="18.5" cy="24" rx="3.4" ry="4.2" fill="#FBF8F5" />
+          <ellipse cx="29.5" cy="24" rx="3.4" ry="4.2" fill="#FBF8F5" />
+          <g className="meno-pupils">
+            <circle cx="18.5" cy="24.6" r="1.7" fill="#39333B" />
+            <circle cx="29.5" cy="24.6" r="1.7" fill="#39333B" />
+          </g>
+        </g>
+        <circle cx="13.6" cy="29.4" r="2.3" fill="rgba(251,248,245,0.35)" />
+        <circle cx="34.4" cy="29.4" r="2.3" fill="rgba(251,248,245,0.35)" />
+        <path d="M19.4 31.6c2.2 2.6 7 2.6 9.2 0" stroke="#FBF8F5" strokeWidth="2" strokeLinecap="round" fill="none" />
+      </svg>
+    </span>
+  );
+}
+
 export function AskMeno() {
   const askFn = useServerFn(askAssistant);
   const [open, setOpen] = useState(false);
@@ -29,7 +52,16 @@ export function AskMeno() {
   const [draft, setDraft] = useState("");
   const [thinking, setThinking] = useState(false);
   const end = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLElement>(null);
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs, thinking, open]);
+  // While the chat is open, give the page extra bottom space so nothing important
+  // (a Save button, the last card) is left hidden underneath the panel.
+  useEffect(() => {
+    const rect = open && panel.current ? panel.current.getBoundingClientRect() : null;
+    const h = rect ? window.innerHeight - rect.top + 24 : 0;
+    document.documentElement.style.setProperty("--ask-panel-h", `${Math.round(h)}px`);
+    return () => { document.documentElement.style.setProperty("--ask-panel-h", "0px"); };
+  }, [open, msgs, thinking]);
 
   const ask = (q: string) => {
     const text = q.trim();
@@ -45,11 +77,11 @@ export function AskMeno() {
   };
 
   return (
-    <div className="fixed bottom-20 left-3 z-30 md:bottom-5 md:left-[17rem]">
+    <div className="fixed bottom-[calc(3.9rem+env(safe-area-inset-bottom))] left-3 z-30 md:bottom-5 md:left-[17rem]">
       {open && (
-        <section aria-label="Ask Meno chat" className="animate-rise mb-3 flex max-h-[min(70vh,560px)] w-[min(calc(100vw-1.5rem),380px)] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
+        <section ref={panel} aria-label="Ask Meno chat" className="animate-rise mb-3 flex max-h-[min(60vh,520px)] w-[min(calc(100vw-1.5rem),380px)] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
           <header className="flex items-center gap-3 bg-tone-companion px-4 py-3">
-            <img src={meno} alt="" width={40} height={40} className="h-10 w-10" />
+            <MenoFace className="h-10 w-10" />
             <div className="min-w-0 flex-1"><p className="font-display font-semibold">Ask Meno</p><p className="text-xs leading-snug text-muted-foreground">Here to support your wellness journey.</p></div>
             <Button variant="ghost" size="icon" aria-label="New conversation" title="New conversation" onClick={() => setMsgs([])}><RotateCcw className="h-4 w-4" /></Button>
             <Button variant="ghost" size="icon" aria-label="Minimise" onClick={() => setOpen(false)}><Minus className="h-4 w-4" /></Button>
@@ -77,7 +109,7 @@ export function AskMeno() {
       )}
       {!open && (
         <button type="button" onClick={() => setOpen(true)} aria-label="Open Ask Meno" className="animate-float flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-4 shadow-soft transition hover:shadow-lg">
-          <img src={meno} alt="" width={44} height={44} className="h-11 w-11" />
+          <MenoFace className="h-11 w-11" />
           <span className="text-sm font-semibold">Ask Meno</span>
         </button>
       )}

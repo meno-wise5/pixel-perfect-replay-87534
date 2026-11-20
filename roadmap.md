@@ -61,3 +61,8 @@
 
 - [x] Show two suggested questions instead of four and let answers display in full instead of inside a fixed-height box.
 - [x] Strip research IDs, "Sources:" ID lines and markdown markers from answers before display; 158 tests and isolated desktop/phone checks pass. Live signed-in delivery remains unverified because external Supabase provides no test session.
+
+# Ask Meno placement
+
+- [x] Move Ask Meno off the cards: a bold, prominent coloured bar fixed at the bottom on phone and desktop, with content padding so no card is ever covered; verified at both widths.
+- [x] Shrink it back to the previous small floating pill (not full width), with the icon in a bold visible colour and moving eyes; keep it clear of cards at both widths.
