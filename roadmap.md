@@ -69,6 +69,8 @@
 
 # Sidebar refinement
 
+- [x] Hide Back and Back to dashboard on dashboard and home/welcome pages; seven navigation tests pass and phone/desktop browser checks verify both are absent there while previous-page Back and dashboard links still work on other pages with simulated sign-in.
+
 - [x] Make Back history-only, add a separate dashboard link and sidebar Home; four tests pass and phone/desktop visual checks confirm check-in → track via Back, dashboard navigation and Home → welcome with simulated sign-in. Live external-account checks remain unavailable.
 
 - [x] Make the character's inner face white while retaining the outer plum colour, teal leaf and moving eyes; visually checked sidebar and chat on phone/desktop.

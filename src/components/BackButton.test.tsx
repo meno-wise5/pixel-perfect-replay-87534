@@ -3,12 +3,19 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { BackButton } from "./BackButton";
 import type { ReactNode } from "react";
 
-const state = vi.hoisted(() => ({ canGoBack: true, session: null as null | { id: string }, back: vi.fn(), navigate: vi.fn() }));
-vi.mock("@tanstack/react-router", () => ({ Link: ({ to, children, ...props }: { to: string; children: ReactNode }) => <a href={to} {...props}>{children}</a>, useCanGoBack: () => state.canGoBack, useRouter: () => ({ history: { back: state.back }, navigate: state.navigate }) }));
+const state = vi.hoisted(() => ({ path: "/track", canGoBack: true, session: null as null | { id: string }, back: vi.fn(), navigate: vi.fn() }));
+vi.mock("@tanstack/react-router", () => ({ Link: ({ to, children, ...props }: { to: string; children: ReactNode }) => <a href={to} {...props}>{children}</a>, useRouterState: () => state.path, useCanGoBack: () => state.canGoBack, useRouter: () => ({ history: { back: state.back }, navigate: state.navigate }) }));
 vi.mock("@/lib/store", () => ({ useApp: () => ({ session: state.session }) }));
-afterEach(() => { cleanup(); vi.clearAllMocks(); state.canGoBack = true; state.session = null; });
+afterEach(() => { cleanup(); vi.clearAllMocks(); state.path = "/track"; state.canGoBack = true; state.session = null; });
 
 describe("previous-page navigation", () => {
+  it.each(["/", "/welcome", "/dashboard"])("omits navigation actions on %s", (path) => {
+    state.path = path;
+    state.session = { id: "test" };
+    render(<BackButton />);
+    expect(screen.queryByRole("button", { name: "Back to previous page" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Back to dashboard" })).toBeNull();
+  });
   it("returns to the previous history entry rather than a fixed page", () => {
     render(<BackButton />);
     fireEvent.click(screen.getByRole("button", { name: "Back to previous page" }));

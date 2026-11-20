@@ -21,4 +21,4 @@
 
 - Food Wellness uses four questionnaire sections and a five-meal default; preserve hidden legacy food, activity, preparation-time, budget and goal values on edits and supply valid legacy defaults for new records so the unchanged storage schema and n8n contract remain compatible.
 - Share grouped sidebar navigation between desktop and the mobile drawer; keep unavailable dashboard features non-navigable, and preserve history/gallery access through symptom-page links to avoid duplicate routes.
-- Use the shared BackButton for previous-history-entry navigation only, disabled without prior history; offer signed-in users a separate dashboard Link so Back never silently redirects. The shared sidebar Home Link opens the signed-in welcome page.
+- Use the shared BackButton for previous-history-entry navigation only, disabled without prior history; offer signed-in users a separate dashboard Link so Back never silently redirects. Hide both actions on root, welcome and dashboard pages. The shared sidebar Home Link opens the signed-in welcome page.
