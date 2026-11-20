@@ -50,7 +50,7 @@ export function AskMeno() {
         <section aria-label="Ask Meno chat" className="animate-rise mb-3 flex max-h-[min(70vh,560px)] w-[min(calc(100vw-1.5rem),380px)] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
           <header className="flex items-center gap-3 bg-tone-companion px-4 py-3">
             <img src={meno} alt="" width={40} height={40} className="h-10 w-10" />
-            <div className="min-w-0 flex-1"><p className="font-display font-semibold">Ask Meno</p><p className="truncate text-xs text-muted-foreground">Here to support your wellness journey.</p></div>
+            <div className="min-w-0 flex-1"><p className="font-display font-semibold">Ask Meno</p><p className="text-xs leading-snug text-muted-foreground">Here to support your wellness journey.</p></div>
             <Button variant="ghost" size="icon" aria-label="New conversation" title="New conversation" onClick={() => setMsgs([])}><RotateCcw className="h-4 w-4" /></Button>
             <Button variant="ghost" size="icon" aria-label="Minimise" onClick={() => setOpen(false)}><Minus className="h-4 w-4" /></Button>
             <Button variant="ghost" size="icon" aria-label="Close" onClick={() => { setOpen(false); setMsgs([]); }}><X className="h-4 w-4" /></Button>
