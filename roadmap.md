@@ -69,6 +69,8 @@
 
 # Sidebar refinement
 
+- [x] Refine the white/plum companion surround, remove chat suggestions, fix dropdown toggling and add previous-page navigation throughout the app; verified across all public and signed-in pages on phone/desktop with isolated auth mocks. Live account/AI checks remain unavailable.
+
 - [x] Group existing destinations into three expandable categories without changing the dashboard or services.
 - [x] Preserve Ask Meno character, white launcher and profile; add a compact phone navigation drawer.
 - [x] Verify all dropdowns, seven destination links, history/gallery access, launcher and sign-out using isolated browser mocks on desktop/phone; 161 tests pass. Real external Supabase sign-in and live AI replies remain unverified.

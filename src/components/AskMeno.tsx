@@ -8,14 +8,6 @@ import { isUrgent } from "@/lib/urgent";
 import { cn } from "@/lib/utils";
 
 const WELCOME = "Hello! I'm Meno, your wellness companion. Whether you have questions about menopause, symptoms, nutrition, sleep or everyday wellbeing, I'm here to help you understand things better.";
-const PROMPTS = [
-  "Why am I experiencing hot flashes?",
-  "How can I improve my sleep?",
-  "What foods can support my wellbeing?",
-  "Why are my menstrual cycles changing?",
-  "What can I do to manage everyday stress?",
-  "How can I prepare for my next doctor's visit?",
-];
 const NO_ANSWER = "I don't have an answer for that yet. A healthcare professional can help with personal questions.";
 const FAILED = "Meno is resting for a moment and couldn't answer. Please try again shortly.";
 const URGENT = "This may need urgent care. If you have chest pain, heavy bleeding, fainting, trouble breathing or thoughts of harming yourself, please contact emergency services or a doctor right away.";
@@ -90,9 +82,6 @@ export function AskMeno({ variant = "floating" }: { variant?: "floating" | "side
           </header>
           <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
             <p className="rounded-2xl bg-muted px-3 py-2 text-sm leading-relaxed">{WELCOME}</p>
-            {msgs.length === 0 && <div className="flex flex-wrap gap-2">{PROMPTS.map((p) => (
-              <button key={p} type="button" onClick={() => ask(p)} className="rounded-full border border-border bg-secondary px-3 py-1.5 text-left text-xs transition hover:border-primary">{p}</button>
-            ))}</div>}
             {msgs.map((m, i) => (
               <div key={i} className={m.role === "user" ? "flex justify-end" : "flex"}>
                 <p className={`whitespace-pre-line rounded-2xl px-3 py-2 text-sm leading-relaxed ${m.role === "user" ? "max-w-[85%] bg-primary text-primary-foreground" : m.urgent ? "w-full bg-destructive/10 text-destructive" : "w-full bg-muted"}`}>{m.text}</p>
@@ -110,7 +99,7 @@ export function AskMeno({ variant = "floating" }: { variant?: "floating" | "side
       );
   const buttonEl = variant === "sidebar" ? (
         <Button variant="outline" type="button" onClick={() => setOpen((o) => !o)} aria-label="Open Ask Meno" aria-expanded={open} className="h-auto w-full justify-start gap-3 rounded-xl bg-card px-3 py-2.5 text-sm font-semibold shadow-sm transition hover:bg-card hover:shadow-md [&_svg]:size-full">
-          <MenoFace className="h-9 w-9" />
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-plum bg-card"><MenoFace className="h-9 w-9" /></span>
           <span>Ask Meno</span>
         </Button>
       ) : !open ? (

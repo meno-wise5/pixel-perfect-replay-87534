@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, Flower2, HeartPulse, Files } from "lucide-react";
-import { useState } from "react";
+import { ChevronDown, ChevronUp, Flower2, HeartPulse, Files } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -25,17 +25,18 @@ const GROUPS = [
 
 export function SidebarNavigation({ path, onNavigate }: { path: string; onNavigate?: () => void }) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  useEffect(() => { setExpanded({}); }, [path]);
   return <nav className="flex flex-col gap-2" aria-label="Main navigation">
     {GROUPS.map((group) => {
       const active = group.paths.some((destination) => destination === path);
-      const open = active || Boolean(expanded[group.id]);
+      const open = expanded[group.id] ?? active;
       return <div key={group.id}>
         <Button variant="ghost" aria-expanded={open} aria-controls={`navigation-${group.id}`}
           onClick={() => setExpanded((previous) => ({ ...previous, [group.id]: !open }))}
           className={cn("h-12 w-full justify-start gap-3 rounded-xl px-3 text-sidebar-foreground hover:bg-sidebar-accent", active && "bg-secondary text-secondary-foreground")}>
           <group.icon className="h-5 w-5 shrink-0" strokeWidth={1.75} />
           <span className="flex-1 text-left">{group.label}</span>
-          <ChevronDown className={cn("h-4 w-4 transition-transform duration-200 motion-reduce:transition-none", open && "rotate-180")} />
+          {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         </Button>
         <div id={`navigation-${group.id}`} inert={!open} aria-hidden={!open}
           className={cn("grid transition-[grid-template-rows,opacity] duration-200 motion-reduce:transition-none", open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>

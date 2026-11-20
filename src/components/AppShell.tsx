@@ -6,6 +6,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { SidebarNavigation } from "@/components/SidebarNavigation";
 import { useApp } from "@/lib/store";
 import { AskMeno } from "@/components/AskMeno";
+import { BackButton } from "@/components/BackButton";
 import { cn } from "@/lib/utils";
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -44,6 +45,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <main className="px-4 pb-[calc(9rem+var(--ask-panel-h,0px))] pt-6 md:ml-64 md:px-10 md:pb-[calc(6rem+var(--ask-panel-h,0px))] md:pt-10">
         <div className="mx-auto max-w-5xl">
+          <div className="mb-4"><BackButton /></div>
           {dataError && <div role="alert" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
             <span>Your saved data couldn't be loaded: {dataError}</span>
             <Button variant="outline" size="sm" onClick={() => void reloadData()}>Try again</Button>

@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -16,6 +17,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@/lib/auth";
+import { BackButton } from "@/components/BackButton";
 
 function toIdentity(user: { id: string; email?: string | undefined; user_metadata?: Record<string, unknown> }): Session {
   const email = user.email || "";
@@ -134,6 +136,8 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  const path = useRouterState({ select: (state) => state.location.pathname });
+  const publicPage = ["/", "/welcome", "/auth", "/reset-password"].includes(path);
   const [identity, setIdentity] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(false);
 
@@ -162,6 +166,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <AppProvider identity={identity} authReady={authReady}>
+        {publicPage && <div className="bg-background px-4 py-2"><BackButton /></div>}
         <Outlet />
         <Toaster position="top-center" />
       </AppProvider>
