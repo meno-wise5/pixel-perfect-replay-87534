@@ -25,7 +25,7 @@ function fixture(granted = true, saved = true, failConsentSave = false) {
       order: async () => ({ data: [row], error: null }),
     }; return chain;
   };
-  return { context: { userId: "verified-owner", supabase: { from } }, tables, filters, upsert };
+  return { context: { userId: "verified-owner", supabase: { from } }, tables, filters, upsert, consent };
 }
 afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
 describe("Wellness Summary consent and delivery", () => {
@@ -52,6 +52,11 @@ describe("Wellness Summary consent and delivery", () => {
     const options = fetcher.mock.calls[0] as unknown as [string, RequestInit];
     const payload = JSON.parse(String(options[1].body)) as Record<string, unknown>;
     expect(payload['request_id']).toBe(requestId); expect(payload['user_id']).toBe("verified-owner");
+    expect(payload['ai_consent']).toBe(true);
+    expect(payload['consent_table']).toBe("wellness_ai_consents");
+    expect(payload['consent_version']).toBe("2026-11-20.v1");
+    expect(payload['consent_timestamp']).toBe("2026-11-20T00:00:00Z");
+    expect(options[1].headers).toMatchObject({ Authorization: "Bearer test-session" });
     expect(payload['input_tables']).toEqual(["symptom_entries", "daily_checkins", "period_entries", "quest_completions", "profiles", "health_reports"]);
     expect(payload).not.toHaveProperty("doctor_summary_id"); expect(f.tables).not.toContain("doctor_visit_summaries");
     expect(f.filters).toContainEqual(["wellness_summaries", "request_id", requestId]);
@@ -60,6 +65,26 @@ describe("Wellness Summary consent and delivery", () => {
   it("does not show success for an unsaved webhook reply", async () => {
     const f = fixture(true, false); vi.stubGlobal("fetch", vi.fn(async () => new Response('{"summary":"Not saved"}')));
     expect(await call(requestWellnessSummary, { data: { request_id: requestId, ai_consent: true }, context: f.context })).toMatchObject({ ok: false, code: "save_failed" });
+  });
+  it("rejects an old consent version even when the stored boolean is true", async () => {
+    const f = fixture(); f.consent.consent_version = "2026-11-19.v1";
+    const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
+    expect(await call(requestWellnessSummary, { data: { request_id: requestId, ai_consent: true }, context: f.context })).toMatchObject({ ok: false, code: "consent_required" });
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(f.tables).toEqual(["wellness_ai_consents"]);
+  });
+  it("rechecks stored consent on retry and blocks a withdrawal despite stale client consent", async () => {
+    const f = fixture(); const fetcher = vi.fn(async () => new Response('{}'));
+    vi.stubGlobal("fetch", fetcher);
+    const args = { data: { request_id: requestId, ai_consent: true }, context: f.context };
+    expect(await call(requestWellnessSummary, args)).toMatchObject({ ok: true });
+    f.consent.granted = false;
+    expect(await call(requestWellnessSummary, args)).toMatchObject({ ok: false, code: "consent_required" });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(f.filters.filter(([table]) => table === "wellness_ai_consents")).toEqual([
+      ["wellness_ai_consents", "user_id", "verified-owner"],
+      ["wellness_ai_consents", "user_id", "verified-owner"],
+    ]);
   });
   it("loads newest-first owner summaries without fetching doctor records", async () => {
     const f = fixture(); await call(listWellnessRecords, { context: f.context });

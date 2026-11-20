@@ -3,9 +3,10 @@
 # Wellness consent verification mismatch
 
 - [x] Inspect saved consent, real authenticated preview responses, column types, primary key and owner policies.
-- [ ] Inspect the existing n8n Wellness Summary workflow; compare exact table, authenticated user ID, granted boolean, version and timestamp; correct only the consent-check mismatch — requires workflow access.
-- [ ] Test the corrected workflow with the authenticated user and report the exact cause and correction — requires workflow access and an available external Supabase session.
-- [ ] Regression-test grant, withdrawal, version mismatch and fresh server verification; real signed-in end-to-end test requires an available external Supabase session.
+- [x] Locate rejection: server logs show three n8n 403 responses; the authenticated preview and owner-scoped database read confirm granted=true, version 2026-11-20.v1 and timestamp 2026-11-20T19:03:54.409493Z. Authenticated SELECT/INSERT/UPDATE grants and owner RLS are intact.
+- [ ] Inspect the existing n8n Wellness Summary workflow and correct only the exact consent-check mismatch — blocked: n8n access declined; requested a redacted workflow export instead.
+- [ ] Test the corrected workflow with the authenticated user — blocked: no workflow access or external Supabase test session. No real grant/withdrawal changes made to the user's consent.
+- [x] All 18 focused regression tests pass: grant, withdrawal, exact webhook metadata, version mismatch and fresh stored-consent verification. These use mocked sessions/storage, not live n8n or authenticated end-to-end execution.
 
 # Final Wellness Summary refinements
 
