@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Json } from "@/integrations/supabase/types";
 import { WELLNESS_CONSENT_VERSION, WELLNESS_INPUT_TABLES, wellnessError, wellnessSections } from "./wellness-content";
 
-export const WELLNESS_WEBHOOK_URL = "https://visionnex.app.n8n.cloud/webhook-test/menowise-wellness-summary";
+export const WELLNESS_WEBHOOK_URL = "https://visionnex.app.n8n.cloud/webhook/menowise-wellness-summary";
 
 export type WellnessResult = { ok: true; id: string; content: Json; created_at: string } | { ok: false; code: string; message: string };
 

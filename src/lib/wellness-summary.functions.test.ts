@@ -29,7 +29,7 @@ function fixture(granted = true, saved = true, failConsentSave = false) {
 }
 afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
 describe("Wellness Summary consent and delivery", () => {
-  it("keeps the supplied test webhook", () => expect(WELLNESS_WEBHOOK_URL).toBe("https://visionnex.app.n8n.cloud/webhook-test/menowise-wellness-summary"));
+  it("keeps the supplied test webhook", () => expect(WELLNESS_WEBHOOK_URL).toBe("https://visionnex.app.n8n.cloud/webhook/menowise-wellness-summary"));
   it("returns 403 consent_required before accessing records or calling n8n when consent is withdrawn", async () => {
     const f = fixture(false); const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
     expect(await call(requestWellnessSummary, { data: { request_id: requestId, ai_consent: true }, context: f.context })).toMatchObject({ ok: false, code: "consent_required" });
