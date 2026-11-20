@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { WellnessSummary } from "./_authenticated.wellness-summary";
@@ -30,18 +30,22 @@ describe("wellness summary page", () => {
     expect(screen.queryByText(/Wellness Summary generation is not connected yet/)).toBeNull();
   });
 
-  it("drops the reports upload link, comments field, consent checkbox and record pickers", () => {
+  it("drops the reports upload link, comments field and record pickers", () => {
     renderPage({ reports: [report], doctors: [doctor], summaries: [] });
     expect(document.querySelector('a[href="/reports"]')).toBeNull();
     expect(document.querySelector("#wellness-comments")).toBeNull();
     expect(screen.queryByRole("radio")).toBeNull();
-    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
     expect(screen.queryByText("blood-work.pdf")).toBeNull();
   });
 
-  it("enables the generate button now n8n is connected", () => {
+  it("shows the consent text and keeps the button disabled until agreed", () => {
     renderPage(empty);
-    expect(screen.getByRole("button", { name: "Generate Wellness Summary" })).toBeEnabled();
+    const button = screen.getByRole("button", { name: "Generate Wellness Summary" });
+    expect(screen.getByText("Consent for AI-Powered Wellness Summary")).toBeInTheDocument();
+    expect(screen.getByText("I have read and agree to the above.")).toBeInTheDocument();
+    expect(button).toBeDisabled();
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(button).toBeEnabled();
   });
 
   it("keeps the Previous Wellness Summaries section and its saved entries", () => {

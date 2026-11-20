@@ -23,7 +23,7 @@ function pickSummary(body: unknown): string {
 
 export const requestWellnessSummary = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ request_id: z.string().uuid() }).parse(input))
+  .inputValidator((input: unknown) => z.object({ request_id: z.string().uuid(), ai_consent: z.literal(true) }).parse(input))
   .handler(async ({ data, context }): Promise<WellnessResult> => {
     const header = getRequest()?.headers.get("authorization") ?? "";
     const token = header.startsWith("Bearer ") ? header.slice(7) : "";
@@ -33,7 +33,7 @@ export const requestWellnessSummary = createServerFn({ method: "POST" })
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         signal: AbortSignal.timeout(90_000),
-        body: JSON.stringify({ event: "wellness_summary.requested", user_id: context.userId, request_id: data.request_id }),
+        body: JSON.stringify({ event: "wellness_summary.requested", user_id: context.userId, request_id: data.request_id, ai_consent: true }),
       });
       const text = await res.text();
       if (!res.ok) {
