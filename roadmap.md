@@ -2,6 +2,9 @@
 
 # My Meno Journey refinements
 
+- [x] Replace Journey illustrations with six vibrant lifestyle photographs in two columns; preserve detail views, heading, sidebar and saved-data integrations.
+- [x] Verify six loaded photographs, three equal-sized rows, all detail views and overview navigation at 1280px, 390px and 320px using isolated sample records; all 168 tests pass. Live external-account data remains unverified.
+
 - [x] Replace Journey sections with six original illustrated entry cards and on-click detail views, preserving saved-data access and chart controls.
 - [x] Check all six detail views, overview Back/focus action, equal card sizes, image loading and chart filters at desktop, 390px and 320px phone widths using isolated records; 168 tests pass. Real external-account verification remains unavailable.
 
