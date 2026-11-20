@@ -85,8 +85,8 @@ function MyMenoJourney() {
         onClick={() => openSection(card.title)}
         className={`group flex h-auto min-w-0 flex-col items-stretch justify-start gap-0 overflow-hidden rounded-3xl border bg-card p-0 text-left whitespace-normal shadow-soft transition duration-300 hover:bg-card hover:shadow-lift motion-safe:hover:-translate-y-1 motion-safe:active:scale-[0.99] focus-visible:ring-2 ${card.tone}`}
       >
-        <span className="block aspect-[3/4] w-full overflow-hidden sm:aspect-[4/3]"><img src={card.image} alt={card.alt} width={1448} height={1086} className="h-full w-full object-cover transition-transform duration-700 motion-safe:group-hover:scale-105" /></span>
-        <span className="flex min-h-28 w-full flex-1 flex-col items-start justify-between gap-2 px-3 py-3 sm:min-h-36 sm:flex-row sm:items-center sm:gap-4 sm:px-6 sm:py-5">
+        <span className="block aspect-[3/5] w-full overflow-hidden sm:aspect-[4/3]"><img src={card.image} alt={card.alt} width={1448} height={1086} className="h-full w-full object-cover transition-transform duration-700 motion-safe:group-hover:scale-105" /></span>
+        <span className="flex min-h-[7.5rem] w-full flex-1 flex-col items-start justify-between gap-2 px-3 py-3 sm:min-h-36 sm:flex-row sm:items-center sm:gap-4 sm:px-6 sm:py-5">
           <span className="min-w-0 font-display text-sm font-semibold leading-snug text-plum sm:text-xl">{card.title}</span>
           <span className={`flex shrink-0 items-center gap-1 text-xs font-semibold sm:text-sm ${card.accent}`} aria-hidden="true">Explore<ArrowRight className="h-4 w-4 transition-transform motion-safe:group-hover:translate-x-0.5" /></span>
         </span>
