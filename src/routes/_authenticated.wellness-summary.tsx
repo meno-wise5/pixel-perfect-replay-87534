@@ -31,6 +31,7 @@ export function WellnessSummary() {
   const [result, setResult] = useState<WellnessResult | null>(null);
   const [consentError, setConsentError] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
+  const [resultOpen, setResultOpen] = useState(false);
   async function changeConsent(granted: boolean) {
     if (locked.current || consentBusy) return;
     setConsentBusy(true); setConsentError("");
@@ -49,7 +50,7 @@ export function WellnessSummary() {
     setRequestId(id); setBusy(true); setResult(null);
     try {
       const r = await requestSummary({ data: { request_id: id, ai_consent: true } });
-      setResult(r);
+      setResult(r); setResultOpen(false);
       if (r.ok) { setRequestId(null); await qc.invalidateQueries({ queryKey: recordsQuery.queryKey }); }
       else if (r.code === "consent_required") await qc.invalidateQueries({ queryKey: recordsQuery.queryKey });
     } catch { setResult({ ok: false, code: "webhook_error", message: "We couldn't prepare your summary. Please try again." }); }
@@ -84,17 +85,26 @@ export function WellnessSummary() {
       <Button onClick={generate} disabled={busy || consentBusy || !consented}>{busy && <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />}{busy ? "Preparing your summary…" : result && !result.ok ? "Try again" : "Generate Wellness Summary"}</Button>
       {busy && <p role="status" className="text-sm text-muted-foreground">Your records and reports are being reviewed. This may take a few minutes.</p>}
       {result && (result.ok
-        ? <><p role="status" className="text-sm text-primary">Wellness Summary generated and saved privately.</p><SummaryContent content={result.content} /><Button variant="outline" onClick={() => void downloadWellnessPdf(result.content)}><Download className="size-4" /> Download PDF</Button></>
+        ? <article className="rounded-lg border border-border bg-card p-5"><h3 className="font-semibold">Wellness Summary · {new Date().toLocaleDateString()}</h3>
+          {resultOpen ? <SummaryContent content={result.content} framed={false} /> : <p className="mt-3 leading-relaxed">{summaryPreview(result.content)}</p>}
+          <Button variant="outline" className="mt-4" onClick={() => setResultOpen(!resultOpen)} aria-expanded={resultOpen}>{resultOpen ? "Close Summary" : "View Summary"}</Button>
+          <Button variant="outline" className="ml-2 mt-4" onClick={() => void downloadWellnessPdf(result.content)}><Download className="size-4" /> Download PDF</Button>
+        </article>
         : <p role="alert" className="text-sm text-destructive">{result.message}</p>)}
     </section>
     <h2 className="mb-4 mt-8 text-xl font-semibold">Previous Wellness Summaries</h2>
     {!data.summaries.length && <p className="text-muted-foreground">No Wellness Summaries saved yet.</p>}
     {data.summaries.map(item => <article key={item.id} className="mb-4 rounded-lg border border-border bg-card p-5"><h3 className="font-semibold">{new Date(item.created_at).toLocaleDateString()}</h3>
-      {openId === item.id ? <SummaryContent content={item.wellness_content} framed={false} /> : <p className="mt-3 leading-relaxed">{wellnessSections(item.wellness_content).map(section => section.text).join(" ").slice(0, 220)}{wellnessSections(item.wellness_content).map(section => section.text).join(" ").length > 220 ? "…" : ""}</p>}
+      {openId === item.id ? <SummaryContent content={item.wellness_content} framed={false} /> : <p className="mt-3 leading-relaxed">{summaryPreview(item.wellness_content)}</p>}
       <Button variant="outline" className="mt-4" onClick={() => setOpenId(openId === item.id ? null : item.id)} aria-expanded={openId === item.id}>{openId === item.id ? "Close Summary" : "View Summary"}</Button>
       <Button variant="outline" className="ml-2 mt-4" onClick={() => void downloadWellnessPdf(item.wellness_content, item.created_at)}><Download className="size-4" /> Download PDF</Button>
     </article>)}
   </>;
+}
+
+function summaryPreview(content: unknown) {
+  const text = wellnessSections(content).map(section => section.text).join(" ");
+  return text.length > 220 ? `${text.slice(0, 220)}…` : text;
 }
 
 function SummaryContent({ content, framed = true }: { content: unknown; framed?: boolean }) {

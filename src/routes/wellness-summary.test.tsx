@@ -1,10 +1,11 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-const { save, request } = vi.hoisted(() => ({ save: vi.fn(), request: vi.fn() }));
+const { save, request, pdf } = vi.hoisted(() => ({ save: vi.fn(), request: vi.fn(), pdf: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/components/AppShell", () => ({ PageHeader: ({ title, subtitle }: { title: string; subtitle: string }) => <header><h1>{title}</h1><p>{subtitle}</p></header> }));
 vi.mock("@/lib/wellness-summary.functions", () => ({ saveWellnessConsent: save, requestWellnessSummary: request, listWellnessRecords: vi.fn() }));
+vi.mock("@/lib/wellness-pdf", () => ({ downloadWellnessPdf: pdf }));
 import { WellnessSummary } from "./_authenticated.wellness-summary";
 import { WELLNESS_CONSENT_VERSION } from "@/lib/wellness-content";
 afterEach(() => { cleanup(); vi.resetAllMocks(); });
@@ -51,5 +52,32 @@ describe("Wellness consent controls", () => {
     const second = request.mock.calls[1]?.[0] as { data: { request_id: string } } | undefined;
     expect(first?.data.request_id).toMatch(/^[0-9a-f-]{36}$/);
     expect(second?.data.request_id).toBe(first?.data.request_id);
+  });
+});
+describe("Generated summary presentation", () => {
+  const content = { wellness_overview: "Your records show steady patterns.", lifestyle_modifications: "Consider regular sleep and movement." };
+  it("hides the full summary and offers View Summary plus Download PDF", async () => {
+    request.mockResolvedValue({ ok: true, content }); renderPage(true);
+    fireEvent.click(screen.getByRole("button", { name: "Generate Wellness Summary" }));
+    await screen.findByRole("button", { name: "View Summary" });
+    expect(screen.queryByText("Lifestyle Modifications")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Download PDF" })).toBeInTheDocument();
+    expect(pdf).not.toHaveBeenCalled();
+  });
+  it("opens and closes the summary from the View Summary button", async () => {
+    request.mockResolvedValue({ ok: true, content }); renderPage(true);
+    fireEvent.click(screen.getByRole("button", { name: "Generate Wellness Summary" }));
+    const view = await screen.findByRole("button", { name: "View Summary" });
+    fireEvent.click(view);
+    expect(screen.getByText("Lifestyle Modifications")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Close Summary" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close Summary" }));
+    expect(screen.queryByText("Lifestyle Modifications")).not.toBeInTheDocument();
+  });
+  it("downloads the generated summary as PDF", async () => {
+    request.mockResolvedValue({ ok: true, content }); renderPage(true);
+    fireEvent.click(screen.getByRole("button", { name: "Generate Wellness Summary" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Download PDF" }));
+    expect(pdf).toHaveBeenCalledWith(content);
   });
 });
