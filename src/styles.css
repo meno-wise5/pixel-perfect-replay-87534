@@ -171,6 +171,9 @@
 .symptom-choice-icon { transition: transform 180ms ease; }
 .symptom-choice:hover .symptom-choice-icon,
 .symptom-choice[aria-pressed="true"] .symptom-choice-icon { transform: rotate(-6deg) scale(1.06); }
+.symptom-choice-photo { transition: transform 500ms ease; }
+.symptom-choice:hover .symptom-choice-photo,
+.symptom-choice[aria-pressed="true"] .symptom-choice-photo { transform: scale(1.06); }
 .save-bloom { animation: save-bloom 650ms ease-out both; }
 .save-sparkle { animation: save-sparkle 800ms ease-out both; }
 @keyframes save-bloom {
@@ -185,6 +188,9 @@
   .symptom-choice-icon { transition: none; }
   .symptom-choice:hover .symptom-choice-icon,
   .symptom-choice[aria-pressed="true"] .symptom-choice-icon { transform: none; }
+  .symptom-choice-photo { transition: none; }
+  .symptom-choice:hover .symptom-choice-photo,
+  .symptom-choice[aria-pressed="true"] .symptom-choice-photo { transform: none; }
   .save-bloom, .save-sparkle { animation: none; }
 }
 @layer base {
