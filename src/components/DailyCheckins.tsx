@@ -96,9 +96,9 @@ function DailyWellness({ date, today }: { date: string; today: string }) {
     finally { setSaving(false); }
   }
   return <>
-    <form onSubmit={submit} className="mt-10 space-y-7 border-t border-border pt-8">
-      <h2 className="font-display text-2xl font-semibold text-plum">Daily Wellness Questions</h2>
-      <fieldset disabled={saving} className="space-y-3"><legend className="mb-3 font-semibold">How was your mood today?</legend><div className="grid grid-cols-2 gap-3 sm:grid-cols-5">{MOODS.map((item) => <ResponseCard key={item} selected={mood === item} onClick={() => setMood(item)} emoji={MOOD_EMOJIS[item]} label={item} />)}</div></fieldset>
+    <form onSubmit={submit} className="mt-12 space-y-9 border-t border-border pt-10">
+      <h2 className="font-display text-3xl font-semibold text-plum">Daily Wellness Questions</h2>
+      <fieldset disabled={saving} className="space-y-3"><legend className="mb-4 text-lg font-semibold text-plum">How was your mood today?</legend><div className="grid grid-cols-2 gap-4 sm:grid-cols-5">{MOODS.map((item) => <ResponseCard key={item} selected={mood === item} onClick={() => setMood(item)} emoji={MOOD_EMOJIS[item]} label={item} />)}</div></fieldset>
       <WellnessRating question="Did you sleep well today?" label="Sleep quality" value={sleep} onChange={setSleep} disabled={saving} options={[["😫", "Restless"], ["🥱", "Poor"], ["😐", "Fair"], ["😌", "Good"], ["😴", "Restful"]]} />
       <WellnessRating question="How were your energy levels today?" label="Energy level" value={energy} onChange={setEnergy} disabled={saving} options={[["🪫", "Very low"], ["😔", "Low"], ["🙂", "Moderate"], ["😊", "High"], ["⚡", "Very high"]]} />
       <div className="max-w-2xl space-y-2"><Label htmlFor="wellness-notes">Daily wellness notes (optional)</Label><Textarea id="wellness-notes" value={notes} disabled={saving} onChange={(event) => setNotes(event.target.value)} className="bg-card" /></div>
@@ -110,8 +110,8 @@ function DailyWellness({ date, today }: { date: string; today: string }) {
 }
 
 function ResponseCard({ selected, onClick, emoji, label, ariaLabel }: { selected: boolean; onClick: () => void; emoji: string; label: string; ariaLabel?: string }) {
-  return <Button type="button" variant="outline" aria-label={ariaLabel ?? label} aria-pressed={selected} onClick={onClick} className={cn("h-auto min-h-24 flex-col gap-2 whitespace-normal rounded-2xl bg-card px-3 py-4 shadow-soft transition-transform motion-safe:hover:-translate-y-0.5", selected && "border-teal bg-teal/10 ring-1 ring-teal")}><span aria-hidden="true" className="text-3xl">{emoji}</span><span>{label}</span></Button>;
+  return <Button type="button" variant="outline" aria-label={ariaLabel ?? label} aria-pressed={selected} onClick={onClick} className={cn("h-auto min-h-28 flex-col gap-2.5 whitespace-normal rounded-2xl border-transparent bg-transparent px-3 py-4 shadow-none transition-transform hover:bg-transparent motion-safe:hover:-translate-y-1", selected && "bg-teal/10 text-teal hover:bg-teal/10")}><span aria-hidden="true" className="text-5xl leading-none">{emoji}</span><span className={cn("text-base", selected && "font-semibold text-teal")}>{label}</span></Button>;
 }
 function WellnessRating({ question, label, value, onChange, options, disabled }: { question: string; label: string; value: number; onChange: (value: number) => void; options: readonly (readonly [string, string])[]; disabled: boolean }) {
-  return <fieldset disabled={disabled} className="space-y-3"><legend className="mb-3 font-semibold">{question}</legend><div className="grid grid-cols-2 gap-3 sm:grid-cols-5">{options.map(([emoji, text], index) => <ResponseCard key={text} selected={value === index + 1} onClick={() => onChange(index + 1)} emoji={emoji} label={text} ariaLabel={`${label} ${index + 1} out of 5`} />)}</div></fieldset>;
+  return <fieldset disabled={disabled} className="space-y-3"><legend className="mb-4 text-lg font-semibold text-plum">{question}</legend><div className="grid grid-cols-2 gap-4 sm:grid-cols-5">{options.map(([emoji, text], index) => <ResponseCard key={text} selected={value === index + 1} onClick={() => onChange(index + 1)} emoji={emoji} label={text} ariaLabel={`${label} ${index + 1} out of 5`} />)}</div></fieldset>;
 }
