@@ -33,6 +33,7 @@ export function DoctorSummaryPage() {
   const [start, setStart] = useState(toLocalDateKey(new Date(today.getTime() - 29 * 86400000)));
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<SummaryOk | null>(null);
+  const [resultOpen, setResultOpen] = useState(false);
   const [failure, setFailure] = useState<SummaryFail | null>(null);
   const rangeOk = validRange(start, end);
 
@@ -42,7 +43,7 @@ export function DoctorSummaryPage() {
     if (!rangeOk) return;
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) { navigate({ to: "/auth" }); return; }
-    setBusy(true); setFailure(null); setResult(null);
+    setBusy(true); setFailure(null); setResult(null); setResultOpen(false);
     try {
       const call = () => ask({ data: { start_date: start, end_date: end } }).catch((): SummaryFail => ({ ok: false, httpStatus: 401, error_code: "invalid_token", message: "Please sign in again." }));
       let r = await call();
@@ -111,12 +112,20 @@ export function DoctorSummaryPage() {
       {result.saved === true && <p className="mt-1 text-sm text-muted-foreground">Saved privately for your Wellness Summary.</p>}
       <p className="mt-1 text-sm text-muted-foreground">{result.start_date || start} to {result.end_date || end} · Generated on {new Date(result.generated_at).toLocaleString()}</p>
       {based && <p className="mt-1 text-xs text-muted-foreground">{based}</p>}
-      <div className="mt-4 space-y-3 whitespace-pre-line leading-relaxed">{result.summary.split(/\n\s*\n/).map((p, i) => <p key={i}>{p}</p>)}</div>
+      {resultOpen
+        ? <div className="mt-4 space-y-3 whitespace-pre-line leading-relaxed">{result.summary.split(/\n\s*\n/).map((p, i) => <p key={i}>{p}</p>)}</div>
+        : <p className="mt-4 leading-relaxed">{summaryPreview(result.summary)}</p>}
       {result.status === "limited" && <p className="mt-4 rounded-2xl bg-peach p-3 text-sm text-berry">Try choosing a wider date range to include more of your records.</p>}
       <div className="mt-5 flex flex-wrap gap-2">
+        <Button variant="outline" onClick={() => setResultOpen(!resultOpen)} aria-expanded={resultOpen}>{resultOpen ? "Close Summary" : "View Summary"}</Button>
+        <Button variant="outline" onClick={pdf}><Download className="h-4 w-4" /> Download PDF</Button>
         <Button variant="outline" onClick={copy}><Copy className="h-4 w-4" /> Copy</Button>
-        <Button variant="outline" onClick={pdf}><Download className="h-4 w-4" /> Download as PDF</Button>
       </div>
     </section>}
   </>;
+}
+
+function summaryPreview(text: string) {
+  const flat = text.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).join(" ");
+  return flat.length > 220 ? `${flat.slice(0, 220)}…` : flat;
 }
