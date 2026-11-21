@@ -10,7 +10,7 @@ export function SymptomChoices({ selected, onToggle, disabled = false, showInfo 
   selected: readonly Symptom[]; onToggle: (symptom: Symptom) => void; disabled?: boolean; showInfo?: boolean;
 }) {
   const [info, setInfo] = useState<Symptom | null>(null);
-  return <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+  return <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5">
     {SYMPTOMS.map((symptom) => <div key={symptom} className="group relative min-w-0">
       <Button type="button" variant="outline" aria-pressed={selected.includes(symptom)} disabled={disabled} onClick={() => onToggle(symptom)}
         className={cn("symptom-choice relative h-auto min-h-32 w-full flex-col gap-0 overflow-hidden whitespace-normal rounded-2xl p-0 text-center", selected.includes(symptom) ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary" : "border-border bg-card")}>
