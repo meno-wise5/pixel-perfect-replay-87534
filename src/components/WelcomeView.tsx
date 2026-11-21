@@ -13,9 +13,8 @@ export function WelcomeView({ cta }: { cta: ReactNode }) {
   return (
     <main className="bg-welcome min-h-screen text-w-plum">
       <div className="mx-auto max-w-4xl px-5 pb-16 pt-6">
-        <div className="mb-8"><Brand /></div>
+        <div className="mb-8 flex justify-center"><Brand large /></div>
         <header className="animate-rise text-center">
-          <h1 className="font-display text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">Your Menopause Journey, Supported.</h1>
           <p className="mx-auto mt-4 max-w-2xl font-display text-xl italic leading-snug text-w-teal sm:text-2xl">“Your companion to help you through your menopause journey.”</p>
           <p className="mx-auto mt-6 max-w-lg rounded-2xl border border-w-rose/30 bg-w-cream px-5 py-4 text-sm leading-relaxed shadow-sm">
             Understand your body, manage your symptoms and embrace every stage of life with personalised guidance and support.

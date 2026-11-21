@@ -58,11 +58,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-export function Brand() {
+export function Brand({ large = false }: { large?: boolean }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-gradient text-primary-foreground shadow-soft"><Flower2 className="h-5 w-5" strokeWidth={1.75} /></span>
-      <span className="font-display text-lg font-semibold">MenoWise AI</span>
+      <span className={cn("flex items-center justify-center rounded-full bg-brand-gradient text-primary-foreground shadow-soft", large ? "h-12 w-12" : "h-9 w-9")}><Flower2 className={large ? "h-7 w-7" : "h-5 w-5"} strokeWidth={1.75} /></span>
+      <span className={cn("font-display font-semibold", large ? "text-4xl tracking-tight sm:text-5xl" : "text-lg")}>MenoWise AI</span>
     </div>
   );
 }
