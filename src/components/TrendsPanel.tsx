@@ -1,18 +1,13 @@
 import { useState } from "react";
-import { Bar, BarChart, Cell, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { countBySymptom, filterByDays, neutralSummaries, parseDateKey, type SymptomEntry } from "@/lib/symptoms";
+import { Bar, BarChart, Cell, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { countBySymptom, filterByDays, neutralSummaries, type SymptomEntry } from "@/lib/symptoms";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
-export function TrendsPanel({ entries, compact = false, showSummary = true, stacked = false }: { entries: SymptomEntry[]; compact?: boolean; showSummary?: boolean; stacked?: boolean }) {
+export function TrendsPanel({ entries, showSummary = true }: { entries: SymptomEntry[]; compact?: boolean; showSummary?: boolean; stacked?: boolean }) {
   const [days, setDays] = useState<7 | 30>(30);
   const inRange = filterByDays(entries, days).sort((a, b) => a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt));
-  const counts = countBySymptom(inRange).map((c) => ({ ...c, label: c.symptom.replace("Joint and muscular pain", "Joint/muscle") }));
-  const line = inRange.map((e) => ({
-    label: parseDateKey(e.date).toLocaleDateString(undefined, { day: "numeric", month: "short" }),
-    severity: e.severity,
-    symptom: e.symptom,
-  }));
+  const counts = countBySymptom(inRange);
 
   return (
     <div className="space-y-5">
@@ -39,37 +34,23 @@ export function TrendsPanel({ entries, compact = false, showSummary = true, stac
         <p className="rounded-2xl bg-muted px-4 py-8 text-center text-muted-foreground">Record a few symptoms to see your personal trends.</p>
       ) : (
         <>
-          <div className={cn("grid gap-6", !compact && !stacked && "lg:grid-cols-2")}>
-            <figure>
+          <div className="grid min-w-0 gap-6">
+            <figure className="min-w-0">
               <figcaption className="mb-2 text-sm font-medium">Entries per symptom</figcaption>
-              <div className="h-96">
+              <div className="overflow-x-auto">
+              <div className="h-[30rem] min-w-[800px]">
                 <ResponsiveContainer>
-                  <BarChart data={counts} layout="vertical" margin={{ left: 0, right: 16 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
-                    <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
-                    <YAxis type="category" dataKey="label" width={130} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} interval={0} />
+                  <BarChart data={counts} margin={{ left: 12, right: 24, bottom: 10 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                    <XAxis type="category" dataKey="symptom" height={170} angle={-45} textAnchor="end" tickMargin={12} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} interval={0} />
+                    <YAxis type="number" allowDecimals={false} width={48} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} label={{ value: "Recorded entries", angle: -90, position: "insideLeft", fill: "var(--muted-foreground)", fontSize: 11 }} />
                     <Tooltip cursor={{ fill: "var(--muted)" }} />
-                    <Bar dataKey="count" name="Entries" radius={[0, 8, 8, 0]}>{counts.map((c, i) => <Cell key={c.symptom} fill={`var(--chart-${(i % 5) + 1})`} />)}</Bar>
+                    <Bar dataKey="count" name="Entries" radius={[8, 8, 0, 0]}>{counts.map((c, i) => <Cell key={c.symptom} fill={`var(--chart-${(i % 5) + 1})`} />)}</Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
+              </div>
             </figure>
-            {!compact && (
-              <figure>
-                <figcaption className="mb-2 text-sm font-medium">Severity of each recorded entry</figcaption>
-                <div className="h-56">
-                  <ResponsiveContainer>
-                    <LineChart data={line} margin={{ left: -20 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                      <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
-                      <YAxis domain={[0, 10]} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
-                      <Tooltip formatter={(v, _n, p) => [`${v} / 10`, p.payload.symptom]} />
-                      <Line type="linear" dataKey="severity" stroke="var(--lavender)" strokeWidth={2.5} dot={{ r: 4, fill: "var(--coral)", stroke: "var(--card)" }} connectNulls={false} />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-              </figure>
-            )}
           </div>
           {showSummary && <ul className="space-y-1 text-sm text-muted-foreground">
             {neutralSummaries(inRange).map((s) => <li key={s}>• {s}</li>)}
