@@ -1,5 +1,10 @@
 # Supabase connection
 
+# Remove redundant sections
+
+- [x] Remove dashboard-only symptom trends and Nutrition Food & Water interface; retain cards, Preferences, Plan History and all saved-data integrations.
+- [x] Eleven nutrition regression tests pass; isolated desktop/phone checks confirm retained cards, tab switching and no horizontal overflow; preview builds cleanly.
+
 # Wellness and symptom quests
 
 - [x] Add five wellness and ten symptom quests using shared cards and unchanged completion storage; connect sidebar/dashboard access.

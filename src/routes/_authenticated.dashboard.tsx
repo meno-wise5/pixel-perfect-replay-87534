@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, ChevronDown, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { PageHeader } from "@/components/AppShell";
-import { TrendsPanel } from "@/components/TrendsPanel";
 import { Button } from "@/components/ui/button";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -233,7 +232,7 @@ function FeatureCard({ feature }: { feature: Feature }) {
 }
 
 function Dashboard() {
-  const { session, entries, dataLoading } = useApp();
+  const { session, dataLoading } = useApp();
   const [sectionId, setSectionId] = useState<SectionId | null>(null);
   const active = SECTIONS.find((item) => item.id === sectionId);
 
@@ -284,12 +283,6 @@ function Dashboard() {
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {active.features.map((feature) => <FeatureCard key={feature.title} feature={feature} />)}
         </div>
-        {active.id === "health" && (
-          <section className="lift-card mt-6 rounded-3xl border border-border bg-card p-6 shadow-soft">
-            <h2 className="mb-4 text-xl font-semibold">Symptom Trends</h2>
-            <TrendsPanel entries={entries} />
-          </section>
-        )}
       </>
     )}
   </>;
