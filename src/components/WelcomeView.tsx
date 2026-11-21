@@ -33,7 +33,7 @@ export function WelcomeView({ cta }: { cta: ReactNode }) {
             </div>
           ))}
         </section>
-        <section className="mx-auto mt-16 max-w-2xl rounded-3xl bg-gradient-to-r from-w-lavender to-w-rose/40 px-6 py-10 text-center shadow-sm">
+        <section className="mx-auto mt-16 max-w-2xl rounded-3xl bg-gradient-to-r from-w-rose/40 to-w-cream px-6 py-10 text-center shadow-sm">
           <h2 className="font-display text-2xl font-semibold leading-snug sm:text-3xl">You deserve to feel understood, supported and empowered.</h2>
           <p className="mt-4 leading-relaxed opacity-85">Every woman's journey is different. Let MenoWise AI help you navigate yours with confidence.</p>
         </section>

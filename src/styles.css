@@ -97,7 +97,7 @@
   --welcome-rose: #DDA4B2;
   --welcome-teal: #5E9C96;
   --welcome-cream: #FFF9F2;
-  --welcome-plum: #493B55;
+  --welcome-plum: #39333B;
   --background: var(--cream);
   --foreground: var(--ink);
   --card: oklch(1 0 0);
@@ -220,7 +220,7 @@
 }
 
 @utility bg-welcome {
-  background-image: linear-gradient(180deg, var(--welcome-cream) 0%, var(--welcome-lavender) 55%, var(--welcome-cream) 100%);
+  background-image: var(--gradient-dashboard);
 }
 @utility animate-rise {
   animation: rise 0.9s ease-out both;
