@@ -39,7 +39,10 @@ export function QuestActivities({ activities }: { activities: readonly Quest[] }
         return <section key={quest.name} aria-label={quest.name} className={`lift-card flex h-80 flex-col rounded-3xl border-t-4 bg-card p-6 shadow-soft ${accents[i % 3]}`}>
           <span className={`mb-4 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink ${iconTones[i % 3]}`}>{done ? <Check className="h-5 w-5" /> : <ClipboardCheck className="h-5 w-5" />}</span>
           <h2 className="text-xl font-semibold">{quest.name}</h2>
-          <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{quest.description}</p>
+          <div className="mt-2 flex-1">
+            <p className="text-sm leading-relaxed text-muted-foreground">{quest.description}</p>
+            {quest.name === "Vaginal Dryness" && <p role="note" className="mt-2 text-sm font-semibold text-plum">Medical Advice Needed</p>}
+          </div>
           <Button className="mt-6 shrink-0" variant={done ? "outline" : "default"} disabled={done || saving !== null} onClick={() => void complete(quest.name)}>{saving === quest.name ? "Saving…" : done ? "Completed today" : "Mark as Complete"}</Button>
         </section>;
       })}
