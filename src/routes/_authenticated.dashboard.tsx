@@ -279,7 +279,7 @@ function Dashboard() {
         >
           <ArrowLeft className="h-4 w-4" /> Back to dashboard
         </button>
-        <h2 className="mb-4 text-xl font-semibold">{active.label}</h2>
+        <h2 className="mb-6 text-center text-3xl font-semibold md:text-4xl">{active.label}</h2>
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {active.features.map((feature) => <FeatureCard key={feature.title} feature={feature} />)}
         </div>
