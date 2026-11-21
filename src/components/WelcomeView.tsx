@@ -26,7 +26,7 @@ export function WelcomeView({ cta }: { cta: ReactNode }) {
         <section aria-label="Life stages" className="mt-6 grid grid-cols-3 divide-x divide-border overflow-hidden rounded-2xl border border-coral/30 bg-card shadow-soft">
           {STAGES.map((s) => (
             <div key={s.name} className={`min-w-0 border-t-2 px-1.5 py-4 text-center sm:px-4 sm:py-5 ${s.tone}`}>
-              <h2 className="font-display text-sm font-semibold text-primary sm:text-lg">{s.name}</h2>
+              <h2 className="font-display text-xs font-semibold text-primary sm:text-lg">{s.name}</h2>
               <span aria-hidden className={`mx-auto mt-2 block h-px w-10 ${s.accent}`} />
               <p className="mt-2 text-xs opacity-80 sm:text-sm">{s.line}</p>
             </div>
