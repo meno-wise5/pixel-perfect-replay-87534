@@ -2,7 +2,7 @@
 export type ModuleStatus = { status: string; records: number };
 export type SummaryOk = {
   ok: true; status: "ok" | "limited"; start_date: string; end_date: string;
-  summary: string; module_status: Record<string, ModuleStatus>; generated_at: string; saved?: boolean;
+  summary: string; module_status: Record<string, ModuleStatus>; generated_at: string; summary_id: string; created_at: string;
 };
 export type SummaryFail = { ok: false; httpStatus: number; error_code: string; message: string };
 export type SummaryResponse = SummaryOk | SummaryFail;
@@ -12,6 +12,10 @@ const AUTH_CODES = ["missing_token", "invalid_token", "token_rejected"];
 export function parseSummaryReply(httpStatus: number, body: unknown): SummaryResponse {
   const b = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
   const str = (v: unknown) => (typeof v === "string" ? v : "");
+  if (b["status"] === "save_failed" || b["error_code"] === "save_failed") {
+    return { ok: false, httpStatus: httpStatus >= 400 ? httpStatus : 500, error_code: "save_failed",
+      message: "Your summary was prepared but could not be saved, so it isn't shown. Please try again." };
+  }
   if (httpStatus === 200 && (b["status"] === "ok" || b["status"] === "limited") && str(b["summary"])) {
     const raw = (b["module_status"] && typeof b["module_status"] === "object" ? b["module_status"] : {}) as Record<string, unknown>;
     const module_status: Record<string, ModuleStatus> = {};
@@ -20,7 +24,8 @@ export function parseSummaryReply(httpStatus: number, body: unknown): SummaryRes
       module_status[k] = { status: str(m["status"]), records: typeof m["records"] === "number" ? m["records"] : 0 };
     }
     return { ok: true, status: b["status"] as "ok" | "limited", start_date: str(b["start_date"]), end_date: str(b["end_date"]),
-      summary: str(b["summary"]), module_status, generated_at: str(b["generated_at"]) || new Date().toISOString() };
+      summary: str(b["summary"]), module_status, generated_at: str(b["generated_at"]) || str(b["created_at"]) || new Date().toISOString(),
+      summary_id: str(b["summary_id"]), created_at: str(b["created_at"]) };
   }
   const status = httpStatus === 200 ? 502 : httpStatus;
   return { ok: false, httpStatus: status, error_code: str(b["error_code"]) || (status === 401 ? "invalid_token" : "workflow_error"),

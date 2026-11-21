@@ -32,9 +32,22 @@ export const requestDoctorSummary = createServerFn({ method: "POST" })
     try { body = JSON.parse(text); } catch { /* not JSON */ }
     if (!res.ok) console.error(`Doctor summary failed [${res.status}]: ${text}`);
     const result = parseSummaryReply(res.status, body);
-    if (result.ok) {
-      const saved = await context.supabase.from("doctor_visit_summaries").insert({ user_id: context.userId, start_date: result.start_date || data.start_date, end_date: result.end_date || data.end_date, summary: result.summary, module_status: result.module_status, generated_at: result.generated_at });
-      return { ...result, saved: !saved.error };
-    }
-    return result;
+    if (!result.ok) return result;
+    // n8n saves the record; confirm it exists for this user before reporting success.
+    const unconfirmed: SummaryResponse = { ok: false, httpStatus: 502, error_code: "save_failed", message: "We couldn't confirm your summary was saved, so it isn't shown. Please try again." };
+    if (!result.summary_id) return unconfirmed;
+    const { data: row, error } = await context.supabase.from("doctor_visit_summaries")
+      .select("id, created_at").eq("id", result.summary_id).eq("user_id", context.userId).maybeSingle();
+    if (error || !row) { console.error("Doctor summary save not confirmed:", error?.message ?? "row not found"); return unconfirmed; }
+    return { ...result, summary_id: row.id, created_at: row.created_at };
+  });
+
+export const listDoctorSummaries = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase.from("doctor_visit_summaries")
+      .select("id, start_date, end_date, summary, generated_at, created_at")
+      .eq("user_id", context.userId).order("created_at", { ascending: false });
+    if (error) throw new Error("Your previous summaries could not be loaded. Please try again.");
+    return data ?? [];
   });

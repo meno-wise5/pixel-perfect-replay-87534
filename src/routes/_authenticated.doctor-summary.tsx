@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Copy, Download, Loader2, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { requestDoctorSummary } from "@/lib/doctor-summary.functions";
+import { listDoctorSummaries, requestDoctorSummary } from "@/lib/doctor-summary.functions";
 import { basedOnLine, failAction, validRange, type SummaryFail, type SummaryOk } from "@/lib/doctor-summary";
 import { toLocalDateKey } from "@/lib/symptoms";
 
@@ -36,6 +36,9 @@ export function DoctorSummaryPage() {
   const [resultOpen, setResultOpen] = useState(false);
   const [failure, setFailure] = useState<SummaryFail | null>(null);
   const rangeOk = validRange(start, end);
+  const list = useServerFn(listDoctorSummaries);
+  const past = useQuery({ queryKey: ["doctor-summaries"], queryFn: () => list() });
+  const [openId, setOpenId] = useState<string | null>(null);
 
   async function signOut() { await supabase.auth.signOut(); navigate({ to: "/auth" }); }
 
@@ -52,7 +55,7 @@ export function DoctorSummaryPage() {
         if (!error) r = await call();
         if (!r.ok && failAction(r) === "refresh") { toast.error("Your sign-in has expired. Please sign in again."); await signOut(); return; }
       }
-      if (r.ok) { setResult(r); await queryClient.invalidateQueries({ queryKey: ["health-records"] }); if (r.saved === false) toast.error("Your summary is ready, but could not be saved. Download a copy before leaving this page."); return; }
+      if (r.ok) { setResult(r); toast.success("Summary saved"); await Promise.all([queryClient.invalidateQueries({ queryKey: ["health-records"] }), queryClient.invalidateQueries({ queryKey: ["doctor-summaries"] })]); return; }
       if (failAction(r) === "signout") { toast.error("Something went wrong with your account session"); await signOut(); return; }
       setFailure(r);
     } catch {
@@ -66,8 +69,9 @@ export function DoctorSummaryPage() {
     toast.success("Summary copied");
   }
 
-  async function pdf() {
-    if (!result) return;
+  async function pdf(item: { summary: string; start_date: string; end_date: string; generated_at: string } | null = result) {
+    if (!item) return;
+    const result = item;
     const { jsPDF } = await import("jspdf");
     const doc = new jsPDF();
     doc.setFontSize(16); doc.text("MenoWise AI — Doctor-Visit Summary", 14, 18);
@@ -102,14 +106,14 @@ export function DoctorSummaryPage() {
       {busy && <p className="mt-2 text-sm text-muted-foreground">This can take up to a minute.</p>}
     </section>
 
-    {action === "retry" && failure && <section role="alert" className="mb-6 rounded-3xl border border-destructive/40 bg-card p-6">
+    {(action === "retry" || failure?.error_code === "save_failed") && failure && <section role="alert" className="mb-6 rounded-3xl border border-destructive/40 bg-card p-6">
       <p className="text-sm">{failure.message}</p>
       <Button variant="outline" className="mt-3" onClick={generate}><RotateCcw className="h-4 w-4" /> Try again</Button>
     </section>}
 
     {result && <section className="lift-card rounded-3xl border border-border bg-card p-6 shadow-soft">
       <h2 className="text-xl font-semibold">Your summary</h2>
-      {result.saved === true && <p className="mt-1 text-sm text-muted-foreground">Saved privately for your Wellness Summary.</p>}
+      <p className="mt-1 text-sm text-muted-foreground">Saved privately for your Wellness Summary.</p>
       <p className="mt-1 text-sm text-muted-foreground">{result.start_date || start} to {result.end_date || end} · Generated on {new Date(result.generated_at).toLocaleString()}</p>
       {based && <p className="mt-1 text-xs text-muted-foreground">{based}</p>}
       {resultOpen
@@ -118,10 +122,29 @@ export function DoctorSummaryPage() {
       {result.status === "limited" && <p className="mt-4 rounded-2xl bg-peach p-3 text-sm text-berry">Try choosing a wider date range to include more of your records.</p>}
       <div className="mt-5 flex flex-wrap gap-2">
         <Button variant="outline" onClick={() => setResultOpen(!resultOpen)} aria-expanded={resultOpen}>{resultOpen ? "Close Summary" : "View Summary"}</Button>
-        <Button variant="outline" onClick={pdf}><Download className="h-4 w-4" /> Download PDF</Button>
+        <Button variant="outline" onClick={() => pdf()}><Download className="h-4 w-4" /> Download PDF</Button>
         <Button variant="outline" onClick={copy}><Copy className="h-4 w-4" /> Copy</Button>
       </div>
     </section>}
+
+    <section className="lift-card mt-6 rounded-3xl border border-border bg-card p-6 shadow-soft">
+      <h2 className="text-xl font-semibold">Previous summaries</h2>
+      {past.isLoading && <p className="mt-2 text-sm text-muted-foreground">Loading…</p>}
+      {past.isError && <p role="alert" className="mt-2 text-sm text-destructive">Your previous summaries could not be loaded. Please try again.</p>}
+      {past.data && past.data.length === 0 && <p className="mt-2 text-sm text-muted-foreground">No saved summaries yet.</p>}
+      <ul className="mt-3 space-y-4">
+        {past.data?.map((s) => <li key={s.id} className="rounded-2xl border border-border p-4">
+          <p className="text-sm text-muted-foreground">{s.start_date} to {s.end_date} · Saved on {new Date(s.created_at).toLocaleString()}</p>
+          {openId === s.id
+            ? <div className="mt-3 space-y-3 whitespace-pre-line leading-relaxed">{s.summary.split(/\n\s*\n/).map((p, i) => <p key={i}>{p}</p>)}</div>
+            : <p className="mt-2 leading-relaxed">{summaryPreview(s.summary)}</p>}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" onClick={() => setOpenId(openId === s.id ? null : s.id)} aria-expanded={openId === s.id}>{openId === s.id ? "Close Summary" : "View Summary"}</Button>
+            <Button variant="outline" size="sm" onClick={() => pdf(s)}><Download className="h-4 w-4" /> Download PDF</Button>
+          </div>
+        </li>)}
+      </ul>
+    </section>
   </>;
 }
 
