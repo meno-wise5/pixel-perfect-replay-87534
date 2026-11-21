@@ -98,7 +98,7 @@ export function AskMeno({ variant = "floating" }: { variant?: "floating" | "side
         </section>
       );
   const buttonEl = variant === "sidebar" ? (
-        <Button variant="outline" type="button" onClick={() => setOpen((o) => !o)} aria-label="Open Ask Meno" aria-expanded={open} className="h-auto w-full justify-start gap-3 rounded-xl bg-card px-3 py-2.5 text-sm font-semibold shadow-sm transition hover:bg-card hover:shadow-md [&_svg]:size-full">
+        <Button variant="outline" type="button" onClick={() => setOpen((o) => !o)} aria-label="Open Ask Meno" aria-expanded={open} className="h-auto w-full justify-start gap-3 rounded-xl bg-card px-3 py-2.5 text-lg font-semibold shadow-sm transition hover:bg-card hover:shadow-md [&_svg]:size-full">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-plum bg-card"><MenoFace className="h-9 w-9" /></span>
           <span>Ask Meno</span>
         </Button>

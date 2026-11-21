@@ -26,7 +26,7 @@ export function SidebarNavigation({ path, onNavigate }: { path: string; onNaviga
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   useEffect(() => { setExpanded({}); }, [path]);
   return <nav className="flex flex-col gap-2" aria-label="Main navigation">
-    <Button asChild variant="ghost" className="h-12 w-full justify-start gap-3 rounded-xl px-3 text-sidebar-foreground hover:bg-sidebar-accent">
+    <Button asChild variant="ghost" className="h-12 w-full justify-start gap-3 rounded-xl px-3 text-lg text-sidebar-foreground hover:bg-sidebar-accent">
       <Link to="/welcome" onClick={onNavigate} aria-current={path === "/welcome" ? "page" : undefined}>
         <House className="h-5 w-5 shrink-0" strokeWidth={1.75} /> Home
       </Link>
@@ -37,7 +37,7 @@ export function SidebarNavigation({ path, onNavigate }: { path: string; onNaviga
       return <div key={group.id}>
         <Button variant="ghost" aria-expanded={open} aria-controls={`navigation-${group.id}`}
           onClick={() => setExpanded((previous) => ({ ...previous, [group.id]: !open }))}
-          className={cn("h-12 w-full justify-start gap-3 rounded-xl px-3 text-sidebar-foreground hover:bg-sidebar-accent", active && "bg-secondary text-secondary-foreground")}>
+          className={cn("h-12 w-full justify-start gap-3 rounded-xl px-3 text-lg text-sidebar-foreground hover:bg-sidebar-accent", active && "bg-secondary text-secondary-foreground")}>
           <group.icon className="h-5 w-5 shrink-0" strokeWidth={1.75} />
           <span className="flex-1 text-left">{group.label}</span>
           {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
@@ -48,7 +48,7 @@ export function SidebarNavigation({ path, onNavigate }: { path: string; onNaviga
             <ul className="ml-5 space-y-1 border-l border-border py-2 pl-3">
               {group.items.map((item) => <li key={item.label}>
                 <Link to={item.to} onClick={onNavigate} aria-current={path === item.to ? "page" : undefined}
-                  className={cn("block rounded-lg px-3 py-2 text-sm leading-snug text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent", path === item.to && "bg-sidebar-accent font-semibold text-sidebar-accent-foreground")}>{item.label}</Link>
+                  className={cn("block rounded-lg px-3 py-2 text-base leading-snug text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent", path === item.to && "bg-sidebar-accent font-semibold text-sidebar-accent-foreground")}>{item.label}</Link>
               </li>)}
             </ul>
           </div>

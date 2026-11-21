@@ -13,11 +13,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { session, signOut, dataError, reloadData } = useApp();
   const path = useRouterState({ select: (state) => state.location.pathname });
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const profile = <div className="mt-auto border-t border-sidebar-border pt-4 text-sm">
+  const profile = <div className="mt-auto border-t border-sidebar-border pt-4 text-base">
     <p className="truncate font-semibold">Hi, {session?.displayName}</p>
-    <p className="truncate text-xs text-muted-foreground">{session?.email}</p>
-    <p className="mt-1 text-xs text-muted-foreground">Private account · saved data</p>
-    <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => void signOut()}><LogOut className="h-4 w-4" /> Sign out</Button>
+    <p className="truncate text-sm text-muted-foreground">{session?.email}</p>
+    <p className="mt-1 text-sm text-muted-foreground">Private account · saved data</p>
+    <Button variant="outline" size="sm" className="mt-3 w-full text-base" onClick={() => void signOut()}><LogOut className="h-4 w-4" /> Sign out</Button>
   </div>;
 
   return (
