@@ -8,7 +8,7 @@ const GROUPS = [
   { id: "health", label: "My Health", icon: HeartPulse, paths: ["/journey", "/track", "/check-in", "/period", "/history", "/symptoms"], items: [
     { label: "My Meno Journey", to: "/journey" },
     { label: "Daily Check-ins", to: "/track" },
-    { label: "Period Calendar", to: "/period" },
+    { label: "Periods Calendar", to: "/period" },
   ] },
   { id: "wellness", label: "My Wellness", icon: Flower2, paths: ["/nutrition", "/quests", "/symptom-quests"], items: [
     { label: "My Nutrition", to: "/nutrition" },

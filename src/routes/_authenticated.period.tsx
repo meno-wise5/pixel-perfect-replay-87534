@@ -11,10 +11,10 @@ const periodQuery = queryOptions({ queryKey: ["my-period-entries"], queryFn: () 
 export const Route = createFileRoute("/_authenticated/period")({
   loader: ({ context }) => context.queryClient.ensureQueryData(periodQuery),
   head: () => ({ meta: [
-    { title: "Period Tracker · MenoWise AI" },
-    { name: "description", content: "Your private period calendar, daily flow and symptom records, and cycle history." },
-    { property: "og:title", content: "Period Tracker · MenoWise AI" },
-    { property: "og:description", content: "Your private period calendar, daily flow and symptom records, and cycle history." },
+    { title: "Periods Calendar · MenoWise AI" },
+    { name: "description", content: "Your private periods calendar, daily flow records, and cycle history." },
+    { property: "og:title", content: "Periods Calendar · MenoWise AI" },
+    { property: "og:description", content: "Your private periods calendar, daily flow records, and cycle history." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: PeriodPage,

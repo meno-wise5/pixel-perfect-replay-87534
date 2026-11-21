@@ -1,5 +1,12 @@
 # Supabase connection
 
+# Periods Calendar and shared navigation
+
+- [x] Rename calendar navigation and heading; replace mode options with Log a Period; remove pain/symptom controls without changing saved fields or storage.
+- [x] Show shared history Back and dashboard link on every page; retain Vaginal Dryness recommendation unchanged.
+- [x] All 213 tests pass; isolated desktop/phone checks verify range logging, preserved history, dashboard navigation and history Back with no overflow or runtime errors. Public dashboard access correctly requests sign-in.
+- [ ] Live signed-in calendar save/reload verification — blocked by external unmanaged Supabase with no available test session.
+
 # Remove redundant sections
 
 - [x] Remove dashboard-only symptom trends and Nutrition Food & Water interface; retain cards, Preferences, Plan History and all saved-data integrations.

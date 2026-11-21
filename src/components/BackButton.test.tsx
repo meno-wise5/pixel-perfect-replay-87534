@@ -9,12 +9,13 @@ vi.mock("@/lib/store", () => ({ useApp: () => ({ session: state.session }) }));
 afterEach(() => { cleanup(); vi.clearAllMocks(); state.path = "/track"; state.canGoBack = true; state.session = null; });
 
 describe("previous-page navigation", () => {
-  it.each(["/", "/welcome", "/dashboard"])("omits navigation actions on %s", (path) => {
+  it.each(["/", "/welcome", "/dashboard", "/auth", "/reset-password", "/period"])("provides previous-page navigation and direct dashboard access on %s", (path) => {
     state.path = path;
     state.session = { id: "test" };
     render(<BackButton />);
-    expect(screen.queryByRole("button", { name: "Back to previous page" })).toBeNull();
-    expect(screen.queryByRole("link", { name: "Back to dashboard" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Back to previous page" }));
+    expect(state.back).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("link", { name: "Back to Dashboard" }).getAttribute("href")).toBe("/dashboard");
   });
   it("returns to the previous history entry rather than a fixed page", () => {
     render(<BackButton />);
@@ -40,6 +41,6 @@ describe("previous-page navigation", () => {
   it("provides a separate dashboard link for signed-in visitors", () => {
     state.session = { id: "test" };
     render(<BackButton />);
-    expect(screen.getByRole("link", { name: "Back to dashboard" }).getAttribute("href")).toBe("/dashboard");
+    expect(screen.getByRole("link", { name: "Back to Dashboard" }).getAttribute("href")).toBe("/dashboard");
   });
 });

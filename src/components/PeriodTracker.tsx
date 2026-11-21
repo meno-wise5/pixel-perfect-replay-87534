@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { addDays, addMonths, endOfMonth, endOfWeek, eachDayOfInterval, format, startOfMonth, startOfWeek } from "date-fns";
 import { CalendarDays, CalendarRange, ChevronLeft, ChevronRight, Droplets, Save, Trash2 } from "lucide-react";
 import { Button } from "./ui/button";
@@ -7,7 +7,7 @@ import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Checkbox } from "./ui/checkbox";
 import { Disclaimer, PageHeader } from "./AppShell";
-import { cycleSummary, findOverlaps, FLOWS, PAINS, PERIOD_SYMPTOMS, periodInputSchema, periodRangeInputSchema, rangeDays, type PeriodEntry, type PeriodInput } from "@/lib/period";
+import { cycleSummary, findOverlaps, FLOWS, periodInputSchema, periodRangeInputSchema, rangeDays, type PeriodEntry, type PeriodInput } from "@/lib/period";
 import { parseDateKey, toLocalDateKey } from "@/lib/symptoms";
 import { cn } from "@/lib/utils";
 
@@ -19,12 +19,13 @@ export function PeriodTracker({ entries, onSave, onSaveMany, onDelete }: Props) 
   const [month, setMonth] = useState(startOfMonth(parseDateKey(today)));
   const [selected, setSelected] = useState(today);
   const [mode, setMode] = useState<"day" | "range">("day");
+  const editorRef = useRef<HTMLElement>(null);
   const summary = cycleSummary(entries, today);
   const days = eachDayOfInterval({ start: startOfWeek(startOfMonth(month)), end: endOfWeek(endOfMonth(month)) });
   const record = entries.find((entry) => entry.date === selected);
   const future = selected > today;
   return <>
-    <PageHeader title="Period Tracker" tone="track" subtitle="Your cycle, at your own rhythm." action={<CalendarDays className="h-10 w-10 text-berry" strokeWidth={1.5} />} />
+    <PageHeader title="Periods Calendar" tone="track" subtitle="Your cycle, at your own rhythm." action={<CalendarDays className="h-10 w-10 text-berry" strokeWidth={1.5} />} />
     <div className="mb-8 grid grid-cols-2 gap-4 border-y border-border py-5 lg:grid-cols-4">
       <Stat label="Current cycle" value={summary.currentDay ? `Day ${summary.currentDay}` : "Not recorded"} />
       <Stat label="Average cycle" value={summary.average ? `${summary.average} days` : "Not enough records"} />
@@ -37,7 +38,7 @@ export function PeriodTracker({ entries, onSave, onSaveMany, onDelete }: Props) 
           <h2 aria-live="polite" className="text-xl font-semibold">{format(month, "MMMM yyyy")}</h2>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" aria-label="Previous month" title="Previous month" onClick={() => setMonth(addMonths(month, -1))}><ChevronLeft className="h-4 w-4" /></Button>
-            <Button variant="outline" size="sm" onClick={() => { setMonth(startOfMonth(parseDateKey(today))); setSelected(today); }}>Today</Button>
+            <Button variant="outline" size="sm" onClick={() => { setMonth(startOfMonth(parseDateKey(today))); setSelected(today); setMode("day"); }}>Today</Button>
             <Button variant="ghost" size="icon" aria-label="Next month" title="Next month" onClick={() => setMonth(addMonths(month, 1))}><ChevronRight className="h-4 w-4" /></Button>
           </div>
         </div>
@@ -48,7 +49,7 @@ export function PeriodTracker({ entries, onSave, onSaveMany, onDelete }: Props) 
             const saved = entries.find((entry) => entry.date === key);
             const estimate = summary.estimated && key > today && key >= summary.estimated.start && key <= toLocalDateKey(addDays(parseDateKey(summary.estimated.end), summary.estimated.duration - 1));
             const current = summary.latest && key >= summary.latest.start && key <= today;
-            return <Button key={key} variant="ghost" aria-label={`${format(day, "MMMM d, yyyy")}${saved ? `, ${saved.flow} flow, ${saved.pain} pain` : estimate ? ", estimated period" : ""}`} aria-pressed={key === selected} onClick={() => setSelected(key)} className={cn("relative h-auto min-w-0 flex-col gap-0 rounded-lg p-1 aspect-square text-sm", current && "bg-teal/10", estimate && "border border-dashed border-lavender bg-lavender/10", saved && FLOW_TONES[saved.flow], day.getMonth() !== month.getMonth() && "opacity-45", key === today && "font-bold underline underline-offset-4", key === selected && "ring-2 ring-primary ring-offset-2 ring-offset-background")}>
+            return <Button key={key} variant="ghost" aria-label={`${format(day, "MMMM d, yyyy")}${saved ? `, ${saved.flow} flow` : estimate ? ", estimated period" : ""}`} aria-pressed={key === selected} onClick={() => { setSelected(key); setMode("day"); }} className={cn("relative h-auto min-w-0 flex-col gap-0 rounded-lg p-1 aspect-square text-sm", current && "bg-teal/10", estimate && "border border-dashed border-lavender bg-lavender/10", saved && FLOW_TONES[saved.flow], day.getMonth() !== month.getMonth() && "opacity-45", key === today && "font-bold underline underline-offset-4", key === selected && "ring-2 ring-primary ring-offset-2 ring-offset-background")}>
               <span>{format(day, "d")}</span><span aria-hidden className="h-3 text-[9px] leading-3">{saved ? "●" : estimate ? "○" : ""}</span>
             </Button>;
           })}
@@ -62,19 +63,18 @@ export function PeriodTracker({ entries, onSave, onSaveMany, onDelete }: Props) 
         <p className="mt-5 text-sm text-muted-foreground">{summary.estimated ? `Recent cycles ranged from ${summary.min} to ${summary.max} days. Shaded future dates are estimates, not confirmed periods. Timing may vary, especially with irregular cycles.` : "Future estimates appear after three recorded period starts. Irregular cycles may make timing less certain."}</p>
         <p className="mt-2 text-xs text-muted-foreground">Calculations use consecutive logged flow days; missing days can split a period. Spotting alone does not start a period unless marked as a new start. Durations reflect recorded days only. Estimates are not suitable for contraception.</p>
       </section>
-      <section className="min-w-0 border-t border-border pt-6 xl:border-l xl:border-t-0 xl:pl-8 xl:pt-0">
+      <section ref={editorRef} className="min-w-0 scroll-mt-24 border-t border-border pt-6 xl:border-l xl:border-t-0 xl:pl-8 xl:pt-0">
         <h2 className="mb-1 text-xl font-semibold">{format(parseDateKey(selected), "EEEE, d MMMM yyyy")}</h2>
         <p className="mb-5 text-sm text-muted-foreground">{future ? "Future date · estimates only" : record ? "Your saved daily record" : "A moment to note how you feel"}</p>
-        <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="How would you like to record?">
-          <Button type="button" size="sm" variant={mode === "day" ? "default" : "outline"} aria-pressed={mode === "day"} onClick={() => setMode("day")}><CalendarDays className="h-4 w-4" />One day</Button>
-          <Button type="button" size="sm" variant={mode === "range" ? "default" : "outline"} aria-pressed={mode === "range"} onClick={() => setMode("range")}><CalendarRange className="h-4 w-4" />Whole period</Button>
+        <div className="mb-5 flex flex-wrap gap-2">
+          <Button type="button" size="sm" onClick={() => setMode("range")}><CalendarRange className="h-4 w-4" />Log a Period</Button>
         </div>
         {mode === "range" ? <RangePicker entries={entries} onSaveMany={onSaveMany} /> : future ? <p className="text-sm text-muted-foreground">Daily records can be added for today and earlier dates.</p> : <PeriodEditor key={`${selected}-${record ? JSON.stringify(record) : "new"}`} date={selected} record={record} entries={entries} onSave={onSave} onDelete={onDelete} />}
       </section>
     </div>
     <section className="mt-10 border-t border-border pt-6">
       <h2 className="mb-4 text-xl font-semibold">Period history</h2>
-      {!summary.periods.length ? <p className="text-sm text-muted-foreground">No periods recorded yet.</p> : <ul className="divide-y divide-border">{[...summary.periods].reverse().map((period) => <li key={period.start} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="font-medium">{format(parseDateKey(period.start), "d MMM yyyy")} – {format(parseDateKey(period.end), "d MMM yyyy")}</p><p className="text-sm text-muted-foreground">{period.duration} recorded day{period.duration === 1 ? "" : "s"} · {period.cycleLength === null ? "Cycle length pending next start" : `${period.cycleLength}-day cycle`}</p></div><Button variant="outline" size="sm" onClick={() => { setSelected(period.start); setMonth(startOfMonth(parseDateKey(period.start))); }}>View record</Button></li>)}</ul>}
+      {!summary.periods.length ? <p className="text-sm text-muted-foreground">No periods recorded yet.</p> : <ul className="divide-y divide-border">{[...summary.periods].reverse().map((period) => <li key={period.start} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="font-medium">{format(parseDateKey(period.start), "d MMM yyyy")} – {format(parseDateKey(period.end), "d MMM yyyy")}</p><p className="text-sm text-muted-foreground">{period.duration} recorded day{period.duration === 1 ? "" : "s"} · {period.cycleLength === null ? "Cycle length pending next start" : `${period.cycleLength}-day cycle`}</p></div><Button variant="outline" size="sm" onClick={() => { setSelected(period.start); setMonth(startOfMonth(parseDateKey(period.start))); setMode("day"); editorRef.current?.scrollIntoView({ block: "start" }); }}>View record</Button></li>)}</ul>}
     </section>
     <Disclaimer className="mt-8" />
   </>;
@@ -128,8 +128,6 @@ function PeriodEditor({ date, record, entries, onSave, onDelete }: { date: strin
     <fieldset disabled={busy} className="space-y-5">
       <fieldset><legend className="mb-2 flex items-center gap-2 text-sm font-semibold"><Droplets className="h-4 w-4 text-coral" />Flow</legend><div className="flex flex-wrap gap-2">{FLOWS.map((flow) => <Button type="button" key={flow} variant={input.flow === flow ? "default" : "outline"} size="sm" aria-pressed={input.flow === flow} onClick={() => setInput({ ...input, flow, periodStart: flow === "None" ? false : input.periodStart })}>{flow}</Button>)}</div></fieldset>
       <Label className="flex items-center gap-2"><Checkbox checked={input.periodStart} disabled={input.flow === "None"} onCheckedChange={(checked) => setInput({ ...input, periodStart: checked === true })} />Start of a new period</Label>
-      <fieldset><legend className="mb-2 text-sm font-semibold">Cramps &amp; Pain</legend><div className="flex flex-wrap gap-2">{PAINS.map((pain) => <Button type="button" key={pain} variant={input.pain === pain ? "default" : "outline"} size="sm" aria-pressed={input.pain === pain} onClick={() => setInput({ ...input, pain })}>{pain}</Button>)}</div></fieldset>
-      <fieldset><legend className="mb-3 text-sm font-semibold">Other Symptoms</legend><div className="grid grid-cols-2 gap-x-3 gap-y-3">{PERIOD_SYMPTOMS.map((symptom) => <Label key={symptom} className="flex items-start gap-2 text-sm leading-5"><Checkbox className="mt-0.5" checked={input.symptoms.includes(symptom)} onCheckedChange={(checked) => setInput({ ...input, symptoms: checked === true ? [...input.symptoms, symptom] : input.symptoms.filter((item) => item !== symptom) })} />{symptom}</Label>)}</div></fieldset>
       <div><Label htmlFor="period-notes">Daily Notes</Label><Textarea id="period-notes" className="mt-2" maxLength={2000} value={input.notes} onChange={(event) => setInput({ ...input, notes: event.target.value })} placeholder="Anything you’d like to remember…" /></div>
       <div className="flex flex-wrap gap-2"><Button type="submit"><Save className="h-4 w-4" />{busy ? "Saving…" : record ? "Update record" : "Save record"}</Button>{record && <Button type="button" variant="ghost" className="text-destructive" onClick={() => setConfirmDelete(true)}><Trash2 className="h-4 w-4" />Delete</Button>}{range.length > 1 && <Button type="button" variant="ghost" className="text-destructive" onClick={() => setConfirmRange(true)}><Trash2 className="h-4 w-4" />Delete whole period</Button>}</div>
       {confirmDelete && record && <div role="alert" className="space-y-3 border-t border-border pt-3"><p className="text-sm">Delete this daily record? This cannot be undone.</p><div className="flex gap-2"><Button type="button" variant="destructive" onClick={async () => { setBusy(true); try { await onDelete(record.id); } catch (error) { setMessage(error instanceof Error ? error.message : "Deletion failed."); } finally { setBusy(false); } }}>Delete record</Button><Button type="button" variant="outline" onClick={() => setConfirmDelete(false)}>Cancel</Button></div></div>}
@@ -157,7 +155,7 @@ function RangePicker({ entries, onSaveMany }: Pick<Props, "entries" | "onSaveMan
     setBusy(true);
     try {
       await onSaveMany(days.map((date, index) => ({ date, flow: "Medium" as const, pain: "None" as const, symptoms: [], notes: "", periodStart: index === 0 })));
-      setMessage(`Your period from ${format(parseDateKey(valid.data.start), "d MMM yyyy")} to ${format(parseDateKey(valid.data.end), "d MMM yyyy")} is saved. You can adjust each day’s flow and symptoms on the calendar.`);
+      setMessage(`Your period from ${format(parseDateKey(valid.data.start), "d MMM yyyy")} to ${format(parseDateKey(valid.data.end), "d MMM yyyy")} is saved. You can adjust each day’s flow on the calendar.`);
       setStart(""); setEnd("");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Your period couldn't be saved."); }
     finally { setBusy(false); }

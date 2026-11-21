@@ -7,15 +7,13 @@ import type { PeriodEntry } from "@/lib/period";
 afterEach(cleanup);
 beforeEach(() => vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} }));
 describe("daily period records", () => {
-  it("saves chosen flow, pain, symptoms and notes for the selected date", async () => {
+  it("saves chosen flow and notes with valid unchanged defaults for the selected date", async () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
     render(<PeriodTracker entries={[]} onSave={onSave} onSaveMany={vi.fn()} onDelete={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Heavy" }));
-    fireEvent.click(screen.getByRole("button", { name: "Severe" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Bloating" }));
     fireEvent.change(screen.getByLabelText("Daily Notes"), { target: { value: "Tired after lunch" } });
     fireEvent.click(screen.getByRole("button", { name: "Save record" }));
-    await waitFor(() => expect(onSave).toHaveBeenCalledWith({ date: toLocalDateKey(new Date()), flow: "Heavy", pain: "Severe", symptoms: ["Bloating"], notes: "Tired after lunch", periodStart: false }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith({ date: toLocalDateKey(new Date()), flow: "Heavy", pain: "None", symptoms: [], notes: "Tired after lunch", periodStart: false }));
   });
   it("updates a saved date without creating a separate entry, and confirms deletion", async () => {
     const record: PeriodEntry = { id: "saved-id", date: toLocalDateKey(new Date()), flow: "Medium", pain: "Mild", symptoms: ["Headache"], notes: "Existing note", periodStart: false };
@@ -24,7 +22,7 @@ describe("daily period records", () => {
     render(<PeriodTracker entries={[record]} onSave={onSave} onSaveMany={vi.fn()} onDelete={onDelete} />);
     fireEvent.click(screen.getByRole("button", { name: "Light" }));
     fireEvent.click(screen.getByRole("button", { name: "Update record" }));
-    await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ date: record.date, flow: "Light", notes: "Existing note" })));
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ date: record.date, flow: "Light", pain: "Mild", symptoms: ["Headache"], notes: "Existing note" })));
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
     expect(onDelete).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Delete record" }));
@@ -42,7 +40,7 @@ describe("whole-period range picking", () => {
   it("saves every day from start to last date, marking the first day as the period start", async () => {
     const onSaveMany = vi.fn().mockResolvedValue(undefined);
     render(<PeriodTracker entries={[]} onSave={vi.fn()} onSaveMany={onSaveMany} onDelete={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Whole period" }));
+    fireEvent.click(screen.getByRole("button", { name: "Log a Period" }));
     fireEvent.change(screen.getByLabelText("First day of period"), { target: { value: "2026-10-01" } });
     fireEvent.change(screen.getByLabelText("Last day of period"), { target: { value: "2026-10-03" } });
     fireEvent.click(screen.getByRole("button", { name: "Save period" }));
@@ -56,7 +54,7 @@ describe("whole-period range picking", () => {
     const record: PeriodEntry = { id: "saved-id", date: "2026-10-02", flow: "Medium", pain: "None", symptoms: [], notes: "", periodStart: false };
     const onSaveMany = vi.fn().mockResolvedValue(undefined);
     render(<PeriodTracker entries={[record]} onSave={vi.fn()} onSaveMany={onSaveMany} onDelete={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Whole period" }));
+    fireEvent.click(screen.getByRole("button", { name: "Log a Period" }));
     fireEvent.change(screen.getByLabelText("First day of period"), { target: { value: "2026-10-01" } });
     fireEvent.change(screen.getByLabelText("Last day of period"), { target: { value: "2026-10-03" } });
     fireEvent.click(screen.getByRole("button", { name: "Save period" }));

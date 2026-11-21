@@ -61,7 +61,7 @@ const MY_HEALTH: Feature[] = [
     action: { to: "/track", label: "Open" },
   },
   {
-    title: "Period Calendar",
+    title: "Periods Calendar",
     description: "Monitor your menstrual cycle and changes.",
     image: imgPeriod,
     toolkit: [
