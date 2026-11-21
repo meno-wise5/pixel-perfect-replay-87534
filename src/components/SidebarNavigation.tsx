@@ -10,9 +10,9 @@ const GROUPS = [
     { label: "Daily Check-ins", to: "/track" },
     { label: "Period Calendar", to: "/period" },
   ] },
-  { id: "wellness", label: "My Wellness", icon: Flower2, paths: ["/nutrition", "/quests"], items: [
+  { id: "wellness", label: "My Wellness", icon: Flower2, paths: ["/nutrition", "/quests", "/symptom-quests"], items: [
     { label: "My Nutrition", to: "/nutrition" },
-    { label: "Symptom Management Quests" },
+    { label: "Symptom Management Quests", to: "/symptom-quests" },
     { label: "My Wellness Quests", to: "/quests" },
   ] },
   { id: "records", label: "Health Records", icon: Files, paths: ["/doctor-summary", "/reports", "/wellness-summary"], items: [
@@ -47,9 +47,8 @@ export function SidebarNavigation({ path, onNavigate }: { path: string; onNaviga
           <div className="min-h-0 overflow-hidden">
             <ul className="ml-5 space-y-1 border-l border-border py-2 pl-3">
               {group.items.map((item) => <li key={item.label}>
-                {"to" in item ? <Link to={item.to} onClick={onNavigate} aria-current={path === item.to ? "page" : undefined}
+                <Link to={item.to} onClick={onNavigate} aria-current={path === item.to ? "page" : undefined}
                   className={cn("block rounded-lg px-3 py-2 text-sm leading-snug text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent", path === item.to && "bg-sidebar-accent font-semibold text-sidebar-accent-foreground")}>{item.label}</Link>
-                  : <span aria-disabled="true" className="block px-3 py-2 text-sm leading-snug text-muted-foreground">{item.label}<span className="mt-0.5 block text-[11px]">Coming soon</span></span>}
               </li>)}
             </ul>
           </div>

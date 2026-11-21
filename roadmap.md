@@ -1,5 +1,11 @@
 # Supabase connection
 
+# Wellness and symptom quests
+
+- [x] Add five wellness and ten symptom quests using shared cards and unchanged completion storage; connect sidebar/dashboard access.
+- [x] All 208 tests pass; isolated desktop/phone checks confirm equal cards and completion display without confirmation prompts.
+- [ ] Live signed-in quest save/reload verification — blocked: external unmanaged Supabase has no available test session.
+
 # Separate AI processing agreement button
 
 - [x] Separate checkbox selection from saving agreement; add explicit save and withdrawal buttons without changing consent storage or n8n.

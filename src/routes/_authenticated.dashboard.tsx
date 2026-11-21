@@ -98,6 +98,7 @@ const MY_WELLNESS: Feature[] = [
       "Follow practical self-care suggestions.",
       "Track completed activities.",
     ],
+    action: { to: "/symptom-quests", label: "View" },
   },
   {
     title: "My Wellness Quests",

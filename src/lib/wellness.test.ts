@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkinInputSchema, profileInputSchema, questInputSchema, MOODS, MOOD_EMOJIS, WELLNESS_QUESTS } from "./wellness";
+import { checkinInputSchema, profileInputSchema, questInputSchema, MOODS, MOOD_EMOJIS, WELLNESS_QUESTS, SYMPTOM_QUESTS } from "./wellness";
 
 const checkin = { date: "2026-11-11", mood: "Calm", sleepQuality: 3, energyLevel: 3 };
 
@@ -20,8 +20,15 @@ describe("wellness data rules", () => {
     expect(checkinInputSchema.safeParse({ ...checkin, energyLevel: 0 }).success).toBe(false);
     expect(checkinInputSchema.safeParse({ ...checkin, energyLevel: 6 }).success).toBe(false);
   });
-  it("accepts only the three fixed wellness quests", () => {
-    for (const quest of WELLNESS_QUESTS) expect(questInputSchema.parse({ questName: quest.name }).questName).toBe(quest.name);
+  it("provides exactly eight general wellness activities", () => {
+    expect(WELLNESS_QUESTS).toHaveLength(8);
+  });
+  it("provides exactly ten separate symptom activities", () => {
+    expect(SYMPTOM_QUESTS).toHaveLength(10);
+    expect(SYMPTOM_QUESTS.filter(q => WELLNESS_QUESTS.some(w => String(w.name) === q.name))).toEqual([]);
+  });
+  it("accepts all eighteen quests through the existing completion validator", () => {
+    for (const quest of [...WELLNESS_QUESTS, ...SYMPTOM_QUESTS]) expect(questInputSchema.parse({ questName: quest.name }).questName).toBe(quest.name);
     expect(questInputSchema.safeParse({ questName: "Invented quest" }).success).toBe(false);
   });
   it("has an emoji for every mood", () => {
