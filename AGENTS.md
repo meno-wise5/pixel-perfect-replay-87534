@@ -25,7 +25,7 @@
 - Food Wellness uses four questionnaire sections and a five-meal default; preserve hidden legacy food, activity, preparation-time, budget and goal values on edits and supply valid legacy defaults for new records so the unchanged storage schema and n8n contract remain compatible.
 - Share grouped sidebar navigation between desktop and the mobile drawer; keep unavailable dashboard features non-navigable. Daily Check-ins at /track unifies symptom selection, gallery information and wellness questions; legacy /check-in and /symptoms redirect there, while history remains separate.
 - Reuse SymptomChoices for logging and history edits to preserve photos/icons; multi-selection saves through addEntry once per symptom and removes successful choices before retries to prevent duplicates after partial failures.
-- Scope the balanced SymptomChoices presentation to Daily Check-ins through its optional variant so history editing keeps its existing layout.
+- Scope the balanced SymptomChoices presentation to Daily Check-ins through its optional balanced prop so history editing keeps its existing layout.
 - Render shared BackButton on every page with history-only Back, disabled without prior history, and a separate dashboard Link; this preserves browser navigation without silent fallback redirects. The shared sidebar Home Link opens the signed-in welcome page.
 - Period logging uses one range-entry action and calendar-selected daily editing; retain hidden pain and symptom values on edits so simplified controls never erase saved details.
 - Health Reports use private owner-folder storage and protected server functions with signature/type/size validation and failed-metadata cleanup; signed links last 60 seconds so medical files never require public access.
