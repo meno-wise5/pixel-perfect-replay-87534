@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { ASSISTANT_WEBHOOK_URL, pickAnswer, stripIds } from "./assistant.functions";
+import { ASSISTANT_WEBHOOK_URL, buildAssistantPayload, pickAnswer, stripIds } from "./assistant.functions";
 it("uses the published answer-library webhook", () => {
   expect(ASSISTANT_WEBHOOK_URL).toBe("https://visionnex.app.n8n.cloud/webhook/menowise-answer-library");
+});
+it("sends only the question text, with no event name or personal data", () => {
+  const payload = JSON.parse(buildAssistantPayload("What dietary changes are helpful during menopause?"));
+  expect(payload).toEqual({ question: "What dietary changes are helpful during menopause?" });
+  expect(payload).not.toHaveProperty("event");
+  expect(payload).not.toHaveProperty("user_id");
 });
 describe("pickAnswer", () => {
   it("reads answer field from n8n array reply", () => expect(pickAnswer([{ answer: "Hi" }])).toBe("Hi"));

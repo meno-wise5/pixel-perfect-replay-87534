@@ -123,6 +123,10 @@
 - [x] Call the menowise-doctor-visit-summary webhook with the user's token; handle ok/limited/401/400/403/5xx/timeout.
 - [ ] Saved past summaries, optional discussion note, consent step (from the first brief) — waiting on whether n8n stores summaries and accepts a note.
 
+# Ask Meno question-only payload
+
+- [x] Remove event name and account ID from the n8n request so only the question text is sent; sign-in requirement, answer cleaning and urgent-care notice unchanged.
+
 # AI assistant answer library
 
 - [x] Show two suggested questions instead of four and let answers display in full instead of inside a fixed-height box.

@@ -53,14 +53,20 @@ export function pickAnswer(raw: unknown): string {
   return "";
 }
 
+// Ask Meno is questions only: the workflow receives just the question text,
+// never an event name, account ID or any other personal data.
+export function buildAssistantPayload(question: string): string {
+  return JSON.stringify({ question });
+}
+
 export const askAssistant = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ question: z.string().trim().min(1).max(1000) }).parse(d))
-  .handler(async ({ data, context }) => {
+  .handler(async ({ data }) => {
     const res = await fetch(ASSISTANT_WEBHOOK_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ event: "assistant.question", question: data.question, user_id: context.userId }),
+      body: buildAssistantPayload(data.question),
     });
     const text = await res.text();
     if (!res.ok) {
