@@ -1,0 +1,547 @@
+{
+  "name": "MenoWise_Symptom_Login",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lovable",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "de0388db-dc67-4ccc-8407-29d18c72e884",
+      "name": "lovable",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -384,
+        464
+      ],
+      "webhookId": "50b2dd78-881c-49e1-b2e1-9fd3e883e490"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.record }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "e9ebff6b-c458-4bd9-89bf-1ff2b524d630"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Symptom log"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.question }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "cb0b6efb-da4c-4038-96a3-7955572528a2"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Question"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Unknown request"
+        }
+      },
+      "id": "769153de-76f2-495a-9620-dbe662bd08b2",
+      "name": "Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        -224,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "worksheet",
+        "operation": "readRows",
+        "workbook": {
+          "__rl": true,
+          "mode": "id",
+          "value": "5313D2A6854FDD93!s33918f21bb2b4d9a9e1e91097671037b"
+        },
+        "worksheet": {
+          "__rl": true,
+          "mode": "list",
+          "value": "{00000000-0001-0000-0200-000000000000}",
+          "cachedResultName": "Linked Findings"
+        },
+        "options": {}
+      },
+      "id": "db59d7f3-e383-4cac-a17c-c0881b65c083",
+      "name": "Read Linked Findings",
+      "type": "n8n-nodes-base.microsoftExcel",
+      "typeVersion": 2.2,
+      "position": [
+        64,
+        352
+      ],
+      "credentials": {
+        "microsoftExcelOAuth2Api": {
+          "id": "edKSTdDfU1I8CBRy",
+          "name": "Microsoft Excel account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "worksheet",
+        "operation": "readRows",
+        "workbook": {
+          "__rl": true,
+          "mode": "id",
+          "value": "5313D2A6854FDD93!s33918f21bb2b4d9a9e1e91097671037b"
+        },
+        "worksheet": {
+          "__rl": true,
+          "mode": "list",
+          "value": "{92ABD27C-9074-49F7-9DEE-5493A30B4FFC}",
+          "cachedResultName": "management of symptoms"
+        },
+        "options": {}
+      },
+      "id": "12319633-5c54-4412-b075-16f3bf1fb224",
+      "name": "Read Management Tips",
+      "type": "n8n-nodes-base.microsoftExcel",
+      "typeVersion": 2.2,
+      "position": [
+        288,
+        416
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "microsoftExcelOAuth2Api": {
+          "id": "edKSTdDfU1I8CBRy",
+          "name": "Microsoft Excel account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "worksheet",
+        "operation": "readRows",
+        "workbook": {
+          "__rl": true,
+          "mode": "id",
+          "value": "5313D2A6854FDD93!s7c7fb08aa2d14c38ab5c0de5bc97f9d8",
+          "cachedResultName": "Test_Questions_Sheet.xlsx"
+        },
+        "worksheet": {
+          "__rl": true,
+          "mode": "list",
+          "value": "{00000000-0001-0000-0400-000000000000}",
+          "cachedResultName": "Answer Quality Test Set"
+        },
+        "options": {}
+      },
+      "id": "c0ff6a81-8557-4e11-a2e1-bd7be0c4ba01",
+      "name": "Read Answer Library",
+      "type": "n8n-nodes-base.microsoftExcel",
+      "typeVersion": 2.3,
+      "position": [
+        64,
+        704
+      ],
+      "credentials": {
+        "microsoftExcelOAuth2Api": {
+          "id": "c4MiMYbMSWuIqEIV",
+          "name": "Microsoft Excel account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "rows",
+        "options": {}
+      },
+      "id": "69410db1-b6c0-43e3-83ca-403a938857fe",
+      "name": "Combine Answer Rows",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        256,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5.4-mini",
+          "cachedResultName": "GPT-5.4-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=User question:\n{{ $(\"lovable\").first().json.body.question }}\n\nAnswer library (JSON rows from the Answer Quality Test Set):\n{{ JSON.stringify($json.rows) }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "instructions": "You are MenoWise, a supportive assistant for women going through perimenopause and menopause. Answer the user question using the answer library provided. Find the rows most relevant to the question. Make sure your answer covers the points in \"Expected answer must include\", cites the matching \"Must cite (Source IDs)\", and never does anything listed in \"Must NOT do\". Do not diagnose. Suggest seeing a doctor when symptoms affect daily life or seem serious. If the library has nothing relevant, give brief general guidance and say a healthcare professional is the best source. Reply in plain, warm language, in under 200 words.",
+          "maxTokens": 2000,
+          "reasoning": {
+            "reasoningOptions": {
+              "effort": "low",
+              "summary": "none"
+            }
+          }
+        }
+      },
+      "id": "2c426185-85b5-4c5a-b639-5f84d1df7bd9",
+      "name": "Generate Answer",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        480,
+        736
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ question: $(\"lovable\").first().json.body.question, answer: $json.output[0].content[0].text }) }}",
+        "options": {}
+      },
+      "id": "1e141708-8099-40fc-8df9-a865becf1eba",
+      "name": "Respond with Answer",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        800,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"error\": \"Send either a \\\"record\\\" (symptom log) or a \\\"question\\\" in the request body.\" }",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "8bf8cd68-6350-4fb9-896b-b77a11ddbff5",
+      "name": "Respond Unknown Request",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1552,
+        496
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "862ee3b8-4aa2-4315-a70a-ae50053f91b6",
+      "name": "Merge Findings and Management",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        496,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "findings",
+        "options": {}
+      },
+      "id": "17d4d546-3d3f-4803-9d6c-9c54c2e635cc",
+      "name": "Combine Findings",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        688,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Symptom data sent by the app (latest entry, plus any previous entries if included):\n{{ JSON.stringify($(\"lovable\").first().json.body) }}\n\nReference rows: research findings and management guidance (JSON):\n{{ JSON.stringify($json.findings) }}",
+        "options": {
+          "systemMessage": "You are MenoWise AI. Write a personalised symptom summary for the user of a menopause symptom tracking app. You receive the symptom data the app saved for this user (the latest symptom entry, and previous entries only if they are included) and reference rows: research findings (rows with a \"Finding ID\") and management guidance (rows with a \"Management (one sentence)\" column).\n\nWrite exactly TWO paragraphs, separated by one blank line.\n\nParagraph 1, Symptom Findings (40 to 50 words): summarise what the user reported, using only the saved data: the symptom, its severity (for example 5 out of 10), the date, duration, frequency or recurring patterns, changes compared with previous entries, and any notes or context the user gave. Mention duration, patterns or trends only if the data shows them; if there is only one entry, do not describe it as recurring or worsening, and do not comment on missing or earlier entries or list what the data lacks; instead acknowledge the experience kindly (for example how it may affect rest or daily life, without claiming facts not in the data). Never call a symptom severe, frequent or long-lasting unless the data says so. Do not assume the symptom is caused by perimenopause or menopause.\n\nParagraph 2, Symptom Management (40 to 50 words): give practical, safe, evidence-informed suggestions that fit the reported symptom. Use the management row whose \"Symptom\" best matches the saved symptom (for example \"Sleep disturbances\" matches \"Sleep disturbance\", \"Hot flashes\" matches \"Hot flashes / night sweats\") and any matching research findings as your evidence base. Where relevant, cover lifestyle changes, sleep and relaxation, physical activity and diet, continuing to track the symptom, and when to seek professional medical advice. Every suggestion must relate to the reported symptom. Spell out terms in plain words and avoid abbreviations (say \"talking therapy for sleep\" rather than \"CBT-I\"). Do not diagnose, do not prescribe or name medicines or supplements, and do not suggest changing any existing treatment.\n\nStyle: warm, supportive, clear and clinically appropriate; speak to the user as \"you\". No headings, labels, bullet points, numbered lists, Finding IDs, citations, markdown or introductory or closing text. Output only the two paragraphs.\n\nNever invent information that is not in the data. Before you reply, count the words in each paragraph. If either paragraph has fewer than 40 or more than 50 words, rewrite it until it has 40 to 50 words."
+        }
+      },
+      "id": "59303ba1-14a7-40a5-b480-fb7acd24b0de",
+      "name": "Summarize Findings",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        944,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5.4-mini",
+          "cachedResultName": "gpt-5.4-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "329d8b5a-414c-4338-8823-572da970f850",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        976,
+        320
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { event: $(\"lovable\").first().json.body.event, date: $(\"lovable\").first().json.body.record.date, symptom: $(\"lovable\").first().json.body.record.symptom, matched: !!($json.output && $json.output.trim().length > 0), summary: $json.output } }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "1b32a34e-9220-41f3-b828-4101d56cbfae",
+      "name": "Respond to lovable",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1360,
+        160
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "lovable": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Read Linked Findings",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Management Tips",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Answer Library",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Unknown Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Linked Findings": {
+      "main": [
+        [
+          {
+            "node": "Merge Findings and Management",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Management Tips": {
+      "main": [
+        [
+          {
+            "node": "Merge Findings and Management",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Read Answer Library": {
+      "main": [
+        [
+          {
+            "node": "Combine Answer Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Answer Rows": {
+      "main": [
+        [
+          {
+            "node": "Generate Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Answer": {
+      "main": [
+        [
+          {
+            "node": "Respond with Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Findings and Management": {
+      "main": [
+        [
+          {
+            "node": "Combine Findings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Findings": {
+      "main": [
+        [
+          {
+            "node": "Summarize Findings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize Findings": {
+      "main": [
+        [
+          {
+            "node": "Respond to lovable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summarize Findings",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "eee73b69-fe93-4944-88c7-2b393a140718",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ecb1134c81ad871e5d0bdaa4d5142c098e8e8140cb58e189485977a95264246a"
+  },
+  "nodeGroups": [
+    {
+      "id": "13243d19-1bef-4b86-9402-f712c133ade7",
+      "name": "Explain symptom findings",
+      "nodeIds": [
+        "862ee3b8-4aa2-4315-a70a-ae50053f91b6",
+        "17d4d546-3d3f-4803-9d6c-9c54c2e635cc",
+        "59303ba1-14a7-40a5-b480-fb7acd24b0de",
+        "329d8b5a-414c-4338-8823-572da970f850",
+        "1b32a34e-9220-41f3-b828-4101d56cbfae"
+      ],
+      "description": "For a logged symptom, combines findings and management rows, then replies with a cited summary ending in one tip"
+    },
+    {
+      "id": "ca2b4fe2-65db-4973-84c0-3bc5728c7101",
+      "name": "Answer user question",
+      "nodeIds": [
+        "c0ff6a81-8557-4e11-a2e1-bd7be0c4ba01",
+        "69410db1-b6c0-43e3-83ca-403a938857fe",
+        "2c426185-85b5-4c5a-b639-5f84d1df7bd9",
+        "1e141708-8099-40fc-8df9-a865becf1eba"
+      ],
+      "description": "For a typed question, drafts a safe answer from the answer library and replies to the app"
+    }
+  ],
+  "id": "thZJ7tDRQ5o5jSQh",
+  "tags": []
+}

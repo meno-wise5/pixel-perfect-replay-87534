@@ -1,0 +1,736 @@
+{
+  "name": "MenoWise_Doctor_Visit_Summary",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "menowise-doctor-visit-summary",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "0d672a72-24ac-419d-9e36-eb4cdd32861a",
+      "name": "Doctor Summary Request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        288
+      ],
+      "webhookId": "9e2fbeb8-1b12-45b6-8db2-4897be66f54b"
+    },
+    {
+      "parameters": {
+        "url": "https://raxbhorhmqweiucxwndm.supabase.co/auth/v1/user",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $('Doctor Summary Request').first().json.headers.authorization || '' }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "a000da6a-2cfb-4abe-8155-ac82f2c7b94e",
+      "name": "Verify Token",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        272,
+        416
+      ],
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "RTNiv3kchhEXkMFK",
+          "name": "Supabase Publishable Key (MenoWise) (VisionNexAI)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const req = $('Doctor Summary Request').first().json;\nconst res = $input.first().json;\nconst body = req.body || {};\nconst fail = (http_status, error_code, message) => [{ json: { ok: false, http_status, error_code, message } }];\nconst h = String((req.headers || {}).authorization || '').trim();\nif (!h.toLowerCase().startsWith('bearer ') || !h.slice(7).trim()) return fail(401, 'missing_token', 'Missing Authorization: Bearer <Supabase access token>. Sign in again.');\nconst code = Number(res.statusCode || 0);\nif (code === 0 || code >= 500) return fail(502, 'auth_unavailable', 'Could not reach Supabase Auth to verify the sign-in. Please retry.');\nconst user = res.body || {};\nif (code !== 200 || !user.id) return fail(401, 'invalid_token', 'The access token is invalid or expired. Sign in again.');\nconst uid = String(user.id);\nconst bodyUid = String(body.user_id || '').trim();\nif (bodyUid && bodyUid !== uid) return fail(403, 'user_mismatch', 'The user_id in the request does not match the signed-in user.');\nconst isDate = s => /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && !isNaN(Date.parse(s));\nconst start = String(body.start_date || '').trim();\nconst end = String(body.end_date || '').trim();\nif (!isDate(start) || !isDate(end)) return fail(400, 'invalid_period', 'Send start_date and end_date as YYYY-MM-DD.');\nif (start > end) return fail(400, 'invalid_period', 'start_date must be on or before end_date.');\nreturn [{ json: { ok: true, user_id: uid, start_date: start, end_date: end } }];"
+      },
+      "id": "d2d82181-e4c1-47c6-a5c9-d3e6f3132dfa",
+      "name": "Authorize Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7ee508e0-f806-438c-b7b9-508fb98ef5d8",
+      "name": "Authorized?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "sl_t",
+              "name": "symptom_log_table",
+              "type": "string",
+              "value": "symptom_entries"
+            },
+            {
+              "id": "sl_d",
+              "name": "symptom_log_date_column",
+              "type": "string",
+              "value": "created_at"
+            },
+            {
+              "id": "dc_t",
+              "name": "daily_checkin_table",
+              "type": "string",
+              "value": "daily_checkins"
+            },
+            {
+              "id": "dc_d",
+              "name": "daily_checkin_date_column",
+              "type": "string",
+              "value": "created_at"
+            },
+            {
+              "id": "pt_t",
+              "name": "period_tracker_table",
+              "type": "string",
+              "value": "period_entries"
+            },
+            {
+              "id": "pt_d",
+              "name": "period_tracker_date_column",
+              "type": "string",
+              "value": "created_at"
+            },
+            {
+              "id": "wq_t",
+              "name": "wellness_quests_table",
+              "type": "string",
+              "value": "quest_completions"
+            },
+            {
+              "id": "wq_d",
+              "name": "wellness_quests_date_column",
+              "type": "string",
+              "value": "created_at"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8e912b39-b7b8-41a2-8611-757584df00ba",
+      "name": "Module Tables",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $input.first().json;\nconst auth = $('Authorize Request').first().json;\nconst defs = [\n  ['Symptom Log', 'symptom_log', true],\n  ['Daily Check-in', 'daily_checkin', true],\n  ['Period Tracker', 'period_tracker', true],\n  ['Wellness Quests', 'wellness_quests', true],\n];\nconst valid = s => /^[A-Za-z_][A-Za-z0-9_]*$/.test(s);\nconst out = [];\ndefs.forEach(d => {\n  const table = String(c[d[1] + '_table'] || '').trim();\n  const dateColumn = String(c[d[1] + '_date_column'] || 'created_at').trim() || 'created_at';\n  if (!valid(table) || !valid(dateColumn)) return;\n  const q = { select: '*', user_id: 'eq.' + auth.user_id, order: dateColumn + '.asc', limit: '500' };\n  if (d[2]) q.and = '(' + dateColumn + '.gte.' + auth.start_date + ',' + dateColumn + '.lte.' + auth.end_date + 'T23:59:59.999)';\n  out.push({ json: { module: d[0], table, date_column: dateColumn, period_filtered: d[2], query: q } });\n});\nreturn out;"
+      },
+      "id": "1ce83b8e-e9fa-4b78-b304-b1319d62a23f",
+      "name": "List Modules",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://raxbhorhmqweiucxwndm.supabase.co/rest/v1/' + $json.table }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendQuery": true,
+        "specifyQuery": "json",
+        "jsonQuery": "={{ JSON.stringify($json.query) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $('Doctor Summary Request').first().json.headers.authorization }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "id": "f8d64951-944a-40a0-bb73-793c22a66ab3",
+      "name": "Fetch Module Records",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1248,
+        336
+      ],
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "RTNiv3kchhEXkMFK",
+          "name": "Supabase Publishable Key (MenoWise) (VisionNexAI)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const auth = $('Authorize Request').first().json;\nconst mods = $('List Modules').all().map(i => i.json);\nconst responses = $input.all().map(i => i.json);\nconst ALL = ['Symptom Log', 'Daily Check-in', 'Period Tracker', 'Wellness Quests'];\nconst DROP = ['id', 'user_id', 'updated_at'];\nconst status = {};\nALL.forEach(m => { status[m] = { status: 'not_configured', records: 0 }; });\nconst data = {};\nfor (let i = 0; i < mods.length; i++) {\n  const m = mods[i];\n  const r = responses[i] || {};\n  const code = Number(r.statusCode || 0);\n  if (code === 401) return [{ json: { route: 'error', http_status: 401, error_code: 'token_rejected', message: 'Supabase rejected the access token while reading ' + m.module + '. Sign in again.' } }];\n  if (code === 0 || code >= 500) return [{ json: { route: 'error', http_status: 502, error_code: 'database_read_failed', message: 'Could not read ' + m.module + ' (status ' + (code || 'no response') + '). Please retry.' } }];\n  if (code !== 200 || !Array.isArray(r.body)) { status[m.module] = { status: 'unavailable', records: 0, upstream_status: code }; continue; }\n  const rows = r.body.map(row => {\n    const o = {};\n    Object.keys(row).forEach(k => { if (!DROP.includes(k) && row[k] !== null && row[k] !== '') o[k] = row[k]; });\n    return o;\n  });\n  status[m.module] = { status: 'ok', records: rows.length };\n  if (rows.length) data[m.module] = rows;\n}\nconst total = Object.values(status).reduce((s, x) => s + x.records, 0);\nconst missing = ALL.filter(m => status[m].records === 0);\nconst base = { user_id: auth.user_id, start_date: auth.start_date, end_date: auth.end_date, module_status: status, missing_modules: missing };\nif (!total) return [{ json: Object.assign({ route: 'empty' }, base) }];\nlet records = JSON.stringify(data);\nlet truncated = false;\nif (records.length > 120000) { records = records.slice(0, 120000); truncated = true; }\nreturn [{ json: Object.assign({ route: 'summary', records_json: records, truncated }, base) }];"
+      },
+      "id": "3b9eb507-9c1d-429e-9cf5-cf13b11594df",
+      "name": "Prepare Records",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "summary",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Has records"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "empty",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "No records"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Error"
+        }
+      },
+      "id": "8e4a8606-06fb-4f49-b8e1-32d81e4b30a1",
+      "name": "Route Result",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1696,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5.4-mini",
+          "cachedResultName": "GPT-5.4-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Selected period: {{ $json.start_date }} to {{ $json.end_date }}\nRecords per module (module_status): {{ JSON.stringify($json.module_status) }}\nModules with no records: {{ $json.missing_modules.join(\", \") || \"none\" }}\n{{ $json.truncated ? \"Note: the record list was shortened because it was very long.\" : \"\" }}\n\nRecords (JSON, grouped by module):\n{{ $json.records_json }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "instructions": "You are the Doctor-Visit Summary assistant for MenoWise AI.\n\nWrite a concise executive summary in TWO short paragraphs (about 90-150 words in total) from the records provided by these modules: Symptom Log, Daily Check-in, Period Tracker and Wellness Quests.\n\nSTYLE (follow this illustrative example for tone and structure only; never copy its facts):\nThe user has recorded recurring hot flashes, occasional night sweats, sleep disturbances and mood fluctuations during the selected reporting period. Period-tracking records indicate changes in menstrual cycle patterns, while daily check-ins provide additional observations about sleep, mood and energy. Symptom records show how these experiences have varied over time.\n\nCompleted wellness quests provide additional context about the user's experiences and self-care activities. The user would like to discuss these changes, their possible significance and appropriate management options with a healthcare professional.\n\nSTRUCTURE:\n- Paragraph 1: the main symptoms the user recorded, described by frequency in plain words (for example recurring, occasional, a single episode), followed by what the period records and daily check-ins show about the cycle, sleep, mood and energy, and how symptoms varied over time.\n- Paragraph 2: completed wellness quests and any personal reflections from free-text notes as additional context, then close with one sentence that the user would like to discuss these changes, their possible significance and appropriate management options with a healthcare professional, and that this summary is not a diagnosis.\n\nRULES:\n- Always refer to the person as the user, in the third person.\n- Write a narrative overview. Do not list individual dates, severity scores or entries one by one; at most mention one notable detail when it matters (for example the most severe symptom).\n- Use clear, professional and empathetic language.\n- Describe only what the records show. Do not attribute symptoms to menopause, perimenopause or any condition, and do not invent symptoms, cycle changes or history.\n- Only describe cycle changes if the period records actually show more than one period or a recorded change; otherwise describe what was recorded.\n- Avoid repeating the same information from different modules.\n- If a module has no records, either leave it out or mention it in one short clause. Never describe content for a module that has no records.\n- If the records are very limited, say plainly that the available information is limited.\n- Do not diagnose, prescribe or recommend treatment.\n- No bullet points, numbered lists, headings, tables or markdown. Return ONLY the two paragraphs.",
+          "maxTokens": 2000,
+          "reasoning": {
+            "reasoningOptions": {
+              "effort": "low",
+              "summary": "none"
+            }
+          }
+        }
+      },
+      "id": "278ed24c-dd42-4218-a79a-4d50f32f6afb",
+      "name": "Write Doctor Summary",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        1328,
+        128
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://raxbhorhmqweiucxwndm.supabase.co/rest/v1/doctor_visit_summaries",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $('Doctor Summary Request').first().json.headers.authorization }}"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ user_id: $('Prepare Records').first().json.user_id, start_date: $('Prepare Records').first().json.start_date, end_date: $('Prepare Records').first().json.end_date, summary: $json.output[0].content[0].text, module_status: $('Prepare Records').first().json.module_status, generated_at: $now.toISO() }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "id": "1f533b95-b079-4ffe-94f2-1249b1f6dcd9",
+      "name": "Save Doctor Summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        320
+      ],
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "RTNiv3kchhEXkMFK",
+          "name": "Supabase Publishable Key (MenoWise) (VisionNexAI)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ Number($json.statusCode) >= 200 && Number($json.statusCode) < 300 && Array.isArray($json.body) && !!($json.body[0] && $json.body[0].id) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "adf9f66f-a41f-40a8-b6f1-f4184c59e61c",
+      "name": "Saved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1904,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'ok', saved: true, summary_id: $json.body[0].id, start_date: $json.body[0].start_date, end_date: $json.body[0].end_date, summary: $json.body[0].summary, module_status: $json.body[0].module_status, generated_at: $json.body[0].generated_at, created_at: $json.body[0].created_at }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "7e3b7718-e2f3-47a1-b55f-82394bc5c312",
+      "name": "Respond Summary",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1680,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "sf_s",
+              "name": "http_status",
+              "type": "number",
+              "value": "={{ Number($json.statusCode) === 401 ? 401 : 502 }}"
+            },
+            {
+              "id": "sf_c",
+              "name": "error_code",
+              "type": "string",
+              "value": "save_failed"
+            },
+            {
+              "id": "sf_m",
+              "name": "message",
+              "type": "string",
+              "value": "={{ 'The summary was generated but could not be saved (status ' + ($json.statusCode || 'no response') + '). ' + (($json.body && $json.body.message) || 'Please retry.') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "46f656b0-edb5-49cd-bb98-0b80b9f5ee5d",
+      "name": "Save Failed",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2128,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'error', error_code: $json.error_code || 'unknown_error', message: $json.message || 'The summary could not be generated.' }) }}",
+        "options": {
+          "responseCode": "={{ $json.http_status || 500 }}"
+        }
+      },
+      "id": "9fea4422-c5b3-4da9-a84f-85e7d59197c9",
+      "name": "Respond Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1440,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'limited', start_date: $json.start_date, end_date: $json.end_date, summary: 'The available information is limited: no records were found in MenoWise for ' + $json.start_date + ' to ' + $json.end_date + ', so a summary of menstrual history, symptoms, mood, sleep or wellness activities cannot be provided for this period. This summary is intended to support discussion with a healthcare professional and is not a diagnosis.', module_status: $json.module_status, generated_at: $now.toISO() }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "9a2f9997-837d-4788-827d-44aefc845ed5",
+      "name": "Respond Limited Information",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1440,
+        192
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Doctor Summary Request": {
+      "main": [
+        [
+          {
+            "node": "Verify Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Token": {
+      "main": [
+        [
+          {
+            "node": "Authorize Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authorize Request": {
+      "main": [
+        [
+          {
+            "node": "Authorized?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authorized?": {
+      "main": [
+        [
+          {
+            "node": "Module Tables",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Module Tables": {
+      "main": [
+        [
+          {
+            "node": "List Modules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Modules": {
+      "main": [
+        [
+          {
+            "node": "Fetch Module Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Module Records": {
+      "main": [
+        [
+          {
+            "node": "Prepare Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Records": {
+      "main": [
+        [
+          {
+            "node": "Route Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Result": {
+      "main": [
+        [
+          {
+            "node": "Write Doctor Summary",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Limited Information",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Doctor Summary": {
+      "main": [
+        [
+          {
+            "node": "Save Doctor Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Doctor Summary": {
+      "main": [
+        [
+          {
+            "node": "Saved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Saved?": {
+      "main": [
+        [
+          {
+            "node": "Respond Summary",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Failed": {
+      "main": [
+        [
+          {
+            "node": "Respond Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2dcc4781-584a-44b9-a4d6-a6fa8904ea2b",
+  "meta": {
+    "instanceId": "ecb1134c81ad871e5d0bdaa4d5142c098e8e8140cb58e189485977a95264246a"
+  },
+  "nodeGroups": [
+    {
+      "id": "47609871-662d-4360-b29b-63651e1d57fa",
+      "name": "Verify signed-in user",
+      "nodeIds": [
+        "a000da6a-2cfb-4abe-8155-ac82f2c7b94e",
+        "d2d82181-e4c1-47c6-a5c9-d3e6f3132dfa",
+        "7ee508e0-f806-438c-b7b9-508fb98ef5d8"
+      ],
+      "description": "Checks the Supabase sign-in token and the requested start and end dates before any health data is read"
+    },
+    {
+      "id": "72b2309f-67ef-4bcf-a0fb-dd3bd6cf0a3e",
+      "name": "Gather health records",
+      "nodeIds": [
+        "8e912b39-b7b8-41a2-8611-757584df00ba",
+        "1ce83b8e-e9fa-4b78-b304-b1319d62a23f",
+        "f8d64951-944a-40a0-bb73-793c22a66ab3",
+        "3b9eb507-9c1d-429e-9cf5-cf13b11594df",
+        "8e4a8606-06fb-4f49-b8e1-32d81e4b30a1"
+      ],
+      "description": "Reads the four MenoWise modules for the signed-in user and period, notes empty or missing modules"
+    },
+    {
+      "id": "a8b9ccd2-c1f2-4cf5-9682-e8456c1394ea",
+      "name": "Write doctor summary",
+      "nodeIds": [
+        "278ed24c-dd42-4218-a79a-4d50f32f6afb",
+        "1f533b95-b079-4ffe-94f2-1249b1f6dcd9",
+        "adf9f66f-a41f-40a8-b6f1-f4184c59e61c",
+        "46f656b0-edb5-49cd-bb98-0b80b9f5ee5d",
+        "7e3b7718-e2f3-47a1-b55f-82394bc5c312"
+      ],
+      "description": "Turns the records into a two-paragraph summary, saves it to Supabase, then returns the saved summary to the app"
+    }
+  ],
+  "id": "p0U3BBsPFous0zf9",
+  "tags": []
+}

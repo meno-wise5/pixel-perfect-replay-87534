@@ -1,0 +1,190 @@
+{
+  "name": "Ask Meno -Answer library",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "menowise-answer-library",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "4e2a6d9c-cd0b-48b4-a1b5-13c651153be6",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "682395be-5085-4684-ba29-4cc9c7f2d7d1"
+    },
+    {
+      "parameters": {
+        "resource": "worksheet",
+        "operation": "readRows",
+        "workbook": {
+          "__rl": true,
+          "mode": "id",
+          "value": "5313D2A6854FDD93!s7c7fb08aa2d14c38ab5c0de5bc97f9d8",
+          "cachedResultName": "Test_Questions_Sheet.xlsx"
+        },
+        "worksheet": {
+          "__rl": true,
+          "mode": "list",
+          "value": "{00000000-0001-0000-0400-000000000000}",
+          "cachedResultName": "Answer Quality Test Set"
+        },
+        "options": {}
+      },
+      "id": "c79a88f1-32f3-4cfb-9c55-f36348b8ba0b",
+      "name": "Get Answer Quality Test Set",
+      "type": "n8n-nodes-base.microsoftExcel",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        0
+      ],
+      "credentials": {
+        "microsoftExcelOAuth2Api": {
+          "id": "c4MiMYbMSWuIqEIV",
+          "name": "Microsoft Excel account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "rows",
+        "options": {}
+      },
+      "id": "7609fd03-cfc8-4b05-9e1a-e3ae3e608ac3",
+      "name": "Combine Rows",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5.4-mini",
+          "cachedResultName": "GPT-5.4-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=User question:\n{{ $(\"Webhook\").first().json.body.question }}\n\nAnswer library (JSON rows from the Answer Quality Test Set):\n{{ JSON.stringify($json.rows) }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "instructions": "You are MenoWise, a supportive assistant for women going through perimenopause and menopause. Answer the user question using the answer library provided. Find the rows most relevant to the question. Make sure your answer covers the points in \"Expected answer must include\", cites the matching \"Must cite (Source IDs)\", and never does anything listed in \"Must NOT do\". Do not diagnose. Suggest seeing a doctor when symptoms affect daily life or seem serious. If the library has nothing relevant, give brief general guidance and say a healthcare professional is the best source. Reply in plain, warm language, in under 200 words.",
+          "maxTokens": 2000,
+          "reasoning": {
+            "reasoningOptions": {
+              "effort": "low",
+              "summary": "none"
+            }
+          }
+        }
+      },
+      "id": "b70736c1-543b-43cf-8517-d552f1c77987",
+      "name": "Generate Answer",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        0
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ question: $(\"Webhook\").first().json.body.question, answer: $json.output[0].content[0].text }) }}",
+        "options": {}
+      },
+      "id": "a1480c95-a755-4566-a201-5ec0cea6adc0",
+      "name": "Respond to Lovable",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1024,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get Answer Quality Test Set",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Answer Quality Test Set": {
+      "main": [
+        [
+          {
+            "node": "Combine Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Rows": {
+      "main": [
+        [
+          {
+            "node": "Generate Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Answer": {
+      "main": [
+        [
+          {
+            "node": "Respond to Lovable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "85be8c87-4c00-49af-823c-242410cfcfbe",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ecb1134c81ad871e5d0bdaa4d5142c098e8e8140cb58e189485977a95264246a"
+  },
+  "nodeGroups": [],
+  "id": "8GubIlnSO7nTF66u",
+  "tags": []
+}

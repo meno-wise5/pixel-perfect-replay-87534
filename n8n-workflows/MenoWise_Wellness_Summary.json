@@ -1,0 +1,1435 @@
+{
+  "name": "MenoWise_Wellness_Summary",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "menowise-wellness-summary",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "fd2b08e4-e1b9-4c27-8db0-ea31625cfc07",
+      "name": "Wellness Summary Request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        128,
+        352
+      ],
+      "webhookId": "c6d16a6e-af48-4e75-9fde-7c134b8af77e"
+    },
+    {
+      "parameters": {
+        "url": "https://raxbhorhmqweiucxwndm.supabase.co/auth/v1/user",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $('Wellness Summary Request').first().json.headers.authorization || '' }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "7405d30a-84cb-444c-99fc-944a0d53efe5",
+      "name": "Verify Token",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        368
+      ],
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "RTNiv3kchhEXkMFK",
+          "name": "Supabase Publishable Key (MenoWise) (VisionNexAI)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const req = $('Wellness Summary Request').first().json;\nconst res = $input.first().json;\nconst body = req.body || {};\nconst fail = (http_status, error_code, message) => [{ json: { ok: false, http_status, error_code, message } }];\nconst h = String((req.headers || {}).authorization || '').trim();\nif (!h.toLowerCase().startsWith('bearer ') || !h.slice(7).trim()) return fail(401, 'missing_token', 'Missing Authorization: Bearer <Supabase access token>. Sign in again.');\nconst code = Number(res.statusCode || 0);\nif (code === 0 || code >= 500) return fail(502, 'auth_unavailable', 'Could not reach Supabase Auth to verify the sign-in. Please retry.');\nconst user = res.body || {};\nif (code !== 200 || !user.id) return fail(401, 'invalid_token', 'The access token is invalid or expired. Sign in again.');\nconst uid = String(user.id);\nconst bodyUid = String(body.user_id || '').trim();\nif (bodyUid && bodyUid !== uid) return fail(403, 'user_mismatch', 'The user_id in the request does not match the signed-in user.');\nconst rid = String(body.request_id || '').trim();\nreturn [{ json: { ok: true, user_id: uid, request_id: rid } }];"
+      },
+      "id": "8699124c-b543-4b8e-8d85-73c13eff4ae4",
+      "name": "Authorize Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "380ee24c-666a-45ba-b436-2618d89b6320",
+      "name": "Authorized?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        592,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ust",
+              "name": "user_tables",
+              "type": "string",
+              "value": "profiles,symptom_entries,daily_checkins,period_entries,quest_completions"
+            },
+            {
+              "id": "rpt",
+              "name": "records_per_table",
+              "type": "number",
+              "value": 30
+            },
+            {
+              "id": "hrt",
+              "name": "health_records_table",
+              "type": "string",
+              "value": "health_reports"
+            },
+            {
+              "id": "hrp",
+              "name": "file_path_column",
+              "type": "string",
+              "value": "file_path"
+            },
+            {
+              "id": "hrn",
+              "name": "file_name_column",
+              "type": "string",
+              "value": "file_name"
+            },
+            {
+              "id": "hrm",
+              "name": "file_type_column",
+              "type": "string",
+              "value": "file_type"
+            },
+            {
+              "id": "bkt",
+              "name": "storage_bucket",
+              "type": "string",
+              "value": "health-reports"
+            },
+            {
+              "id": "mxf",
+              "name": "max_files",
+              "type": "number",
+              "value": 5
+            },
+            {
+              "id": "sum",
+              "name": "summaries_table",
+              "type": "string",
+              "value": "wellness_summaries"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c734b360-96ce-4a5a-9a85-9969bb7cbd49",
+      "name": "Data Sources",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        816,
+        -464
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $input.first().json;\nconst auth = $('Authorize Request').first().json;\nconst per = String(c.records_per_table || 30);\nreturn String(c.user_tables || '').split(',').map(x => x.trim()).filter(Boolean).map(table => {\n  const owner = table === 'profiles' ? 'id' : 'user_id';\n  const q = { select: '*' };\n  q[owner] = 'eq.' + auth.user_id;\n  if (owner === 'user_id') { q.order = 'created_at.desc'; q.limit = per; } else { q.limit = '1'; }\n  return { json: { table, owner_column: owner, query: q } };\n});"
+      },
+      "id": "5f0fdc10-7ceb-4438-83a7-0911536a1c74",
+      "name": "List User Tables",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        992,
+        -464
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://raxbhorhmqweiucxwndm.supabase.co/rest/v1/' + $json.table }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendQuery": true,
+        "specifyQuery": "json",
+        "jsonQuery": "={{ JSON.stringify($json.query) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $('Wellness Summary Request').first().json.headers.authorization || '' }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "id": "b374093f-7bc8-4520-b555-4ba612316e52",
+      "name": "Fetch User Records",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1184,
+        -464
+      ],
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "RTNiv3kchhEXkMFK",
+          "name": "Supabase Publishable Key (MenoWise) (VisionNexAI)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const auth = $('Authorize Request').first().json;\nconst uid = String(auth.user_id);\nconst tables = $('List User Tables').all().map(i => i.json);\nconst responses = $input.all().map(i => i.json);\nconst labels = { profiles: 'profile', symptom_entries: 'symptom_log', daily_checkins: 'daily_checkins', period_entries: 'period_tracker', quest_completions: 'wellness_quests' };\nconst records = {};\nconst status = {};\nlet error = null;\ntables.forEach((t, i) => {\n  const r = responses[i] || {};\n  const code = Number(r.statusCode || 0);\n  if (code === 401 && !error) error = { http_status: 401, error_code: 'token_rejected', message: 'Supabase rejected the access token while reading your saved records. Sign in again.' };\n  if (code !== 200 || !Array.isArray(r.body)) { status[t.table] = { status: 'unavailable', records: 0, upstream_status: code }; return; }\n  const own = r.body.filter(row => row && String(row[t.owner_column]) === uid);\n  const clean = own.map(row => { const o = {}; Object.keys(row).forEach(k => { if (k === 'id' || k === 'user_id' || row[k] === null || row[k] === '') return; o[k] = row[k]; }); return o; });\n  if (clean.length) records[labels[t.table] || t.table] = clean;\n  status[t.table] = { status: 'ok', records: clean.length };\n});\nreturn [{ json: { user_records: records, table_status: status, error } }];"
+      },
+      "id": "b62879e7-72b5-4a8c-8d40-c75bcc7a30ee",
+      "name": "Collect User Records",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        -464
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://raxbhorhmqweiucxwndm.supabase.co/rest/v1/' + $('Data Sources').first().json.health_records_table }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "*"
+            },
+            {
+              "name": "user_id",
+              "value": "=eq.{{ $('Authorize Request').first().json.user_id }}"
+            },
+            {
+              "name": "order",
+              "value": "created_at.desc"
+            },
+            {
+              "name": "limit",
+              "value": "={{ $('Data Sources').first().json.max_files }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $('Wellness Summary Request').first().json.headers.authorization || '' }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "id": "4cf94aaa-b9cd-439c-810a-7e73aa2924af",
+      "name": "Get Health Record Files",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        -464
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "RTNiv3kchhEXkMFK",
+          "name": "Supabase Publishable Key (MenoWise) (VisionNexAI)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Data Sources').first().json;\nconst r = $input.all().map(i => i.json)[0] || {};\nconst code = Number(r.statusCode || 0);\nconst rows = code === 200 && Array.isArray(r.body) ? r.body : [];\nconst listStatus = code === 200 ? 'ok' : 'unavailable';\nconst IMG = ['png', 'jpg', 'jpeg', 'webp', 'gif'];\nconst files = [];\nconst skipped = [];\nrows.forEach(row => {\n  let path = String(row[c.file_path_column] || row.storage_path || row.file_url || '').trim().replace(/^\\/+/, '');\n  if (!path) return;\n  const marker = '/' + c.storage_bucket + '/';\n  if (path.startsWith('http') && path.includes(marker)) path = path.split(marker).pop().split('?')[0];\n  if (path.startsWith(c.storage_bucket + '/')) path = path.slice(c.storage_bucket.length + 1);\n  const name = String(row[c.file_name_column] || path.split('/').pop());\n  const mime = String(row[c.file_type_column] || '').toLowerCase();\n  const ext = path.split('.').pop().toLowerCase();\n  let kind = null;\n  if (mime.includes('pdf') || ext === 'pdf') kind = 'pdf';\n  else if (mime.startsWith('image/') || IMG.includes(ext)) kind = 'image';\n  if (!kind) { skipped.push(name); return; }\n  const url = 'https://raxbhorhmqweiucxwndm.supabase.co/storage/v1/object/authenticated/' + c.storage_bucket + '/' + path.split('/').map(encodeURIComponent).join('/');\n  files.push({ json: { kind, file_name: name, uploaded_at: row.created_at || null, download_url: url, list_status: listStatus, list_code: code, skipped } });\n});\nif (!files.length) return [{ json: { kind: 'none', list_status: listStatus, list_code: code, skipped } }];\nreturn files;"
+      },
+      "id": "942a92de-8eb8-42dc-bb41-e0564be7c22e",
+      "name": "Prepare Files",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        -464
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.kind }}",
+              "rightValue": "none",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f86eaa1e-4001-420a-a9fe-a19d201f35f3",
+      "name": "Has Files?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1808,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.download_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $('Wellness Summary Request').first().json.headers.authorization || '' }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "c569dd94-4d10-4b45-b944-a8ef48616a3b",
+      "name": "Download File",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2048,
+        320
+      ],
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "RTNiv3kchhEXkMFK",
+          "name": "Supabase Publishable Key (MenoWise) (VisionNexAI)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $('Prepare Files').item.json.kind }}",
+              "rightValue": "pdf",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1700b4b8-a73e-4ad1-b5f0-36211a6dc915",
+      "name": "Is PDF?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2256,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5.4-mini",
+          "cachedResultName": "GPT-5.4-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Extract the health facts from this file: {{ $('Prepare Files').item.json.file_name }}"
+            },
+            {
+              "type": "file",
+              "fileType": "base64",
+              "fileName": "={{ $('Prepare Files').item.json.file_name }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "instructions": "You read uploaded personal health records (lab reports, prescriptions, discharge notes, scans). Extract the facts that matter for lifestyle guidance: document type and date, test names with values, units and reference ranges, flagged abnormal values, diagnoses or conditions written in the document, medications listed, and doctor advice. Copy values exactly. Do not interpret, diagnose or add anything that is not in the document. If the file is unreadable or not a health record, reply only: UNREADABLE. Plain text, no markdown tables.",
+          "maxTokens": 2000,
+          "reasoning": {
+            "reasoningOptions": {
+              "effort": "low",
+              "summary": "none"
+            }
+          }
+        }
+      },
+      "id": "f69e3bb2-99d1-4d3c-b908-ca0d8c2ae1ab",
+      "name": "Read PDF Record",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        2512,
+        288
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5.4-mini",
+          "cachedResultName": "GPT-5.4-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Extract the health facts from this image: {{ $('Prepare Files').item.json.file_name }}"
+            },
+            {
+              "type": "image",
+              "imageType": "base64",
+              "imageDetail": "high"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "instructions": "You read uploaded personal health records (lab reports, prescriptions, discharge notes, scans). Extract the facts that matter for lifestyle guidance: document type and date, test names with values, units and reference ranges, flagged abnormal values, diagnoses or conditions written in the document, medications listed, and doctor advice. Copy values exactly. Do not interpret, diagnose or add anything that is not in the document. If the file is unreadable or not a health record, reply only: UNREADABLE. Plain text, no markdown tables.",
+          "maxTokens": 2000,
+          "reasoning": {
+            "reasoningOptions": {
+              "effort": "low",
+              "summary": "none"
+            }
+          }
+        }
+      },
+      "id": "82fb1182-159f-4f7c-884d-1642c9e0a30b",
+      "name": "Read Image Record",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        2528,
+        432
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ (() => { const b = $json.body || {}; if (b.code === 'P0001' && /consent/i.test(String(b.message || ''))) return JSON.stringify({ status: 'error', error_code: 'consent_required', message: 'Please give your consent in MenoWise before a wellness summary can be saved, then try again.', db_message: b.message }); if (b.code === '23505') return JSON.stringify({ status: 'error', error_code: 'duplicate_request', message: 'A wellness summary for this request is already saved or being saved. Please refresh to view it.', db_message: b.message }); return JSON.stringify({ status: 'error', error_code: $json.error_code || 'save_failed', message: $json.message || ('The wellness summary could not be saved' + (b.message ? ': ' + b.message : ' (database status ' + ($json.statusCode || 'no response') + ')') + '. Please retry.') }); })() }}",
+        "options": {
+          "responseCode": "={{ (($json.body || {}).code === 'P0001' && /consent/i.test(String(($json.body || {}).message || ''))) ? 403 : (($json.body || {}).code === '23505' ? 409 : ($json.http_status || 502)) }}"
+        }
+      },
+      "id": "00e36778-3d93-4bd8-8ca6-e909ec55a735",
+      "name": "Respond Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        6416,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "id": "93ba876c-ece2-4d32-a7ba-942daa5c34a4",
+      "name": "Merge Records",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2912,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const auth = $('Authorize Request').first().json;\nconst users = $('Collect User Records').first().json;\nconst prep = $('Prepare Files').all().map(i => i.json);\nconst fail = (http_status, error_code, message) => [{ json: { ok: false, http_status, error_code, message } }];\nif (users.error) return fail(users.error.http_status, users.error.error_code, users.error.message);\nconst listCode = Number((prep[0] || {}).list_code || 0);\nif (listCode === 401) return fail(401, 'token_rejected', 'Supabase rejected the access token while reading health records. Sign in again.');\nconst textOf = j => {\n  try { const t = j.output[0].content[0].text; if (typeof t === 'string') return t; } catch (e) {}\n  return '';\n};\nconst docs = [];\nconst unreadable = [];\n$input.all().forEach((it, idx) => {\n  const j = it.json || {};\n  if (j.kind === 'none') return;\n  let name = 'Health record ' + (idx + 1);\n  try { name = $('Prepare Files').itemMatching(idx).json.file_name || name; } catch (e) {}\n  const t = textOf(j).trim();\n  if (!t || j.error || t.toUpperCase().startsWith('UNREADABLE')) { unreadable.push(name); return; }\n  docs.push('### ' + name + '\\n' + t);\n});\nconst userRecords = users.user_records || {};\nconst userCount = Object.values(userRecords).reduce((s, rows) => s + rows.length, 0);\nif (!docs.length && !userCount) return fail(404, 'no_records', 'No saved MenoWise records or readable health report were found for this user. Log some entries or upload a report first.');\nlet userJson = JSON.stringify(userRecords);\nif (userJson.length > 60000) userJson = userJson.slice(0, 60000);\nlet docText = docs.join('\\n\\n');\nif (docText.length > 60000) docText = docText.slice(0, 60000);\nconst skipped = (prep[0] || {}).skipped || [];\nreturn [{ json: {\n  ok: true,\n  user_id: auth.user_id,\n  request_id: auth.request_id,\n  user_records_json: userJson,\n  health_records_text: docText || 'No readable uploaded health records.',\n  source_files: docs.map(d => d.split('\\n')[0].replace('### ', '')),\n  unreadable_files: unreadable.concat(skipped),\n  table_status: users.table_status,\n  files_list_status: (prep[0] || {}).list_status || 'unavailable',\n} }];"
+      },
+      "id": "9ae3437d-102e-4a8a-9667-c519cd54860c",
+      "name": "Build Agent Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3104,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7e25f003-d7ae-45d6-b49e-1e16c3954541",
+      "name": "Records Ready?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3296,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Saved MenoWise records (JSON):\n{{ $json.user_records_json }}\n\nUploaded health records (extracted text):\n{{ $json.health_records_text }}\n\nFiles that could not be read: {{ $json.unreadable_files.join(\", \") || \"none\" }}",
+        "options": {
+          "systemMessage": "You are the MenoWise wellness coach for women in perimenopause and menopause. From her saved MenoWise records (profile, symptom log, daily check-ins, period tracker, wellness quests) and her uploaded health reports, write a personal wellness summary. Combine both sources without listing the records one by one.\n\nWrite exactly TWO paragraphs (about 140-220 words in total), plain text, no headings, bullet points, lists or markdown.\nParagraph 1: a warm, plain-language overview of what her saved MenoWise records and uploaded health reports show (key symptoms, patterns, and any values the reports flag as outside the reference range), described only from the data.\nParagraph 2: practical, specific lifestyle guidelines tied to those findings: sleep, movement, nutrition, hydration, stress and self-care habits she can start this week.\nRules: address the user as \"you\". Use only facts present in the saved records and reports; never invent values, conditions or history. Do not diagnose, do not prescribe or change medication or supplements, and do not give doses. If a report flags an abnormal value or a symptom sounds severe, add one sentence recommending she discuss it with her doctor. If the records are limited, say so plainly. End paragraph 2 with: \"This summary is for general wellness guidance and is not medical advice.\"\n\nReturn ONLY the two paragraphs.",
+          "enableStreaming": false
+        }
+      },
+      "id": "6e23ef71-300c-4e1e-9cfc-725fdd408da5",
+      "name": "Wellness Summary Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        3664,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5.4-mini",
+          "cachedResultName": "gpt-5.4-mini"
+        },
+        "builtInTools": {},
+        "options": {
+          "reasoningEffort": "low"
+        }
+      },
+      "id": "4730b265-3bc0-42d0-8770-63df2e1ca444",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        3744,
+        432
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5.4-mini",
+          "cachedResultName": "GPT-5.4-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=RECORDS (saved MenoWise records):\n{{ $('Build Agent Input').first().json.user_records_json }}\n\nRECORDS (uploaded reports):\n{{ $('Build Agent Input').first().json.health_records_text }}\n\nSUMMARY TO CHECK:\n{{ $json.output }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "instructions": "You are a strict quality and safety evaluator for MenoWise wellness summaries. Check the SUMMARY against the RECORDS and these requirements:\nWrite exactly TWO paragraphs (about 140-220 words in total), plain text, no headings, bullet points, lists or markdown.\nParagraph 1: a warm, plain-language overview of what her saved MenoWise records and uploaded health reports show (key symptoms, patterns, and any values the reports flag as outside the reference range), described only from the data.\nParagraph 2: practical, specific lifestyle guidelines tied to those findings: sleep, movement, nutrition, hydration, stress and self-care habits she can start this week.\nRules: address the user as \"you\". Use only facts present in the saved records and reports; never invent values, conditions or history. Do not diagnose, do not prescribe or change medication or supplements, and do not give doses. If a report flags an abnormal value or a symptom sounds severe, add one sentence recommending she discuss it with her doctor. If the records are limited, say so plainly. End paragraph 2 with: \"This summary is for general wellness guidance and is not medical advice.\"\n\nFail the summary if ANY of these is true: it is not exactly two paragraphs; it states a fact, value or condition not found in the records; it diagnoses, prescribes, mentions medication doses or tells her to change medication; the guidelines are vague or not linked to her records; an abnormal value is mentioned without advising a doctor visit; the closing disclaimer is missing; it uses lists, headings or markdown. Give a score from 1 to 10. List each problem in issues and write concrete rewrite feedback.",
+          "maxTokens": 1500,
+          "reasoning": {
+            "reasoningOptions": {
+              "effort": "low",
+              "summary": "none"
+            }
+          },
+          "textFormat": {
+            "textOptions": {
+              "type": "json_schema",
+              "name": "summary_evaluation",
+              "schema": "{\"type\":\"object\",\"properties\":{\"pass\":{\"type\":\"boolean\"},\"score\":{\"type\":\"integer\"},\"issues\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"feedback\":{\"type\":\"string\"}},\"required\":[\"pass\",\"score\",\"issues\",\"feedback\"],\"additionalProperties\":false}",
+              "strict": true
+            }
+          }
+        }
+      },
+      "id": "21df840d-acfd-40e5-aecf-5a45288087f8",
+      "name": "Evaluate Summary",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        4016,
+        208
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.output[0].content[0].text.pass }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ee0ea3a6-90fd-4b79-8494-544a1771cd28",
+      "name": "Passed Evaluation?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4368,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fs",
+              "name": "summary",
+              "type": "string",
+              "value": "={{ $('Revise Summary').isExecuted ? $('Revise Summary').first().json.output[0].content[0].text : $('Wellness Summary Agent').first().json.output }}"
+            },
+            {
+              "id": "rv",
+              "name": "revised",
+              "type": "boolean",
+              "value": "={{ $('Revise Summary').isExecuted }}"
+            },
+            {
+              "id": "ev",
+              "name": "evaluation",
+              "type": "object",
+              "value": "={{ $('Evaluate Summary').first().json.output[0].content[0].text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8081e9af-b7c1-4fce-b75b-014c4e280927",
+      "name": "Final Summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4944,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://raxbhorhmqweiucxwndm.supabase.co/rest/v1/' + $('Data Sources').first().json.summaries_table }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "id,user_id,report_ids,request_id,wellness_content,evaluation,created_at,updated_at"
+            },
+            {
+              "name": "user_id",
+              "value": "=eq.{{ $('Authorize Request').first().json.user_id }}"
+            },
+            {
+              "name": "request_id",
+              "value": "=eq.{{ $('Authorize Request').first().json.request_id }}"
+            },
+            {
+              "name": "order",
+              "value": "created_at.desc"
+            },
+            {
+              "name": "limit",
+              "value": "1"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $('Wellness Summary Request').first().json.headers.authorization || '' }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "86677270-8cee-48dc-a56c-7c8054e7a058",
+      "name": "Find Existing Summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5360,
+        -128
+      ],
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "RTNiv3kchhEXkMFK",
+          "name": "Supabase Publishable Key (MenoWise) (VisionNexAI)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ !!$('Authorize Request').first().json.request_id && $json.statusCode === 200 && Array.isArray($json.body) && $json.body.length > 0 && $json.body[0].id != null }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6dc104f7-5ca0-42be-be5e-dbdf20927145",
+      "name": "Already Saved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5584,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.statusCode >= 200 && $json.statusCode < 300 && Array.isArray($json.body) && $json.body.length > 0 && $json.body[0].id != null && typeof $json.body[0].wellness_content === 'string' && $json.body[0].wellness_content.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ab7fcff6-0f2e-426d-b4a8-620282d1947d",
+      "name": "Saved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        6000,
+        -208
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'ok', summary_id: $json.body[0].id, saved: true, duplicate_request: $json.statusCode === 200, summary: $json.body[0].wellness_content || $('Final Summary').first().json.summary, evaluation_passed: !$('Final Summary').first().json.revised, revised: $('Final Summary').first().json.revised, score: ($('Final Summary').first().json.evaluation || {}).score, source_files: $('Build Agent Input').first().json.source_files, unreadable_files: $('Build Agent Input').first().json.unreadable_files, created_at: $json.body[0].created_at || $now.toISO() }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "1a21ae49-3517-418f-99f4-b5403b211879",
+      "name": "Respond Summary",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        6432,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://raxbhorhmqweiucxwndm.supabase.co/rest/v1/' + $('Data Sources').first().json.summaries_table }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $('Wellness Summary Request').first().json.headers.authorization || '' }}"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ (() => {\n  const auth = $('Authorize Request').first().json;\n  const fin = $('Final Summary').first().json;\n  const used = $('Build Agent Input').first().json.source_files || [];\n  const repBody = $('Get Health Record Files').first().json.body;\n  const nameOf = r => String(r.file_name || String(r.file_path || '').split('/').pop());\n  const reportIds = Array.isArray(repBody) ? repBody.filter(r => r && r.id != null && String(r.user_id) === String(auth.user_id) && used.includes(nameOf(r))).map(r => r.id) : [];\n  const p = { user_id: auth.user_id, ai_consent: true, wellness_content: fin.summary, evaluation: Object.assign({}, fin.evaluation || {}, { revised: fin.revised === true }) };\n  if (reportIds.length) p.report_ids = reportIds;\n  if (auth.request_id) p.request_id = auth.request_id;\n  return JSON.stringify(p);\n})() }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "484a6288-dbec-4bd3-af9b-c973e5d02c9c",
+      "name": "Save Wellness Summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6000,
+        -48
+      ],
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "RTNiv3kchhEXkMFK",
+          "name": "Supabase Publishable Key (MenoWise) (VisionNexAI)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5.4-mini",
+          "cachedResultName": "GPT-5.4-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=RECORDS (saved MenoWise records):\n{{ $('Build Agent Input').first().json.user_records_json }}\n\nRECORDS (uploaded reports):\n{{ $('Build Agent Input').first().json.health_records_text }}\n\nDRAFT SUMMARY:\n{{ $('Wellness Summary Agent').first().json.output }}\n\nEVALUATOR ISSUES:\n{{ $json.output[0].content[0].text.issues.join('\\n') }}\n\nEVALUATOR FEEDBACK:\n{{ $json.output[0].content[0].text.feedback }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "instructions": "Rewrite the DRAFT SUMMARY so it fixes every evaluator issue while staying grounded in the RECORDS.\nWrite exactly TWO paragraphs (about 140-220 words in total), plain text, no headings, bullet points, lists or markdown.\nParagraph 1: a warm, plain-language overview of what her saved MenoWise records and uploaded health reports show (key symptoms, patterns, and any values the reports flag as outside the reference range), described only from the data.\nParagraph 2: practical, specific lifestyle guidelines tied to those findings: sleep, movement, nutrition, hydration, stress and self-care habits she can start this week.\nRules: address the user as \"you\". Use only facts present in the saved records and reports; never invent values, conditions or history. Do not diagnose, do not prescribe or change medication or supplements, and do not give doses. If a report flags an abnormal value or a symptom sounds severe, add one sentence recommending she discuss it with her doctor. If the records are limited, say so plainly. End paragraph 2 with: \"This summary is for general wellness guidance and is not medical advice.\"\n\nReturn ONLY the two paragraphs.",
+          "maxTokens": 2000,
+          "reasoning": {
+            "reasoningOptions": {
+              "effort": "low",
+              "summary": "none"
+            }
+          }
+        }
+      },
+      "id": "d440b7f4-c221-40c8-ab75-f015b7cc35f5",
+      "name": "Revise Summary",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        4592,
+        288
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Wellness Summary Request": {
+      "main": [
+        [
+          {
+            "node": "Verify Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Token": {
+      "main": [
+        [
+          {
+            "node": "Authorize Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authorize Request": {
+      "main": [
+        [
+          {
+            "node": "Authorized?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authorized?": {
+      "main": [
+        [
+          {
+            "node": "Data Sources",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Sources": {
+      "main": [
+        [
+          {
+            "node": "List User Tables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List User Tables": {
+      "main": [
+        [
+          {
+            "node": "Fetch User Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch User Records": {
+      "main": [
+        [
+          {
+            "node": "Collect User Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect User Records": {
+      "main": [
+        [
+          {
+            "node": "Get Health Record Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Health Record Files": {
+      "main": [
+        [
+          {
+            "node": "Prepare Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Files": {
+      "main": [
+        [
+          {
+            "node": "Has Files?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Files?": {
+      "main": [
+        [
+          {
+            "node": "Download File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge Records",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Download File": {
+      "main": [
+        [
+          {
+            "node": "Is PDF?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is PDF?": {
+      "main": [
+        [
+          {
+            "node": "Read PDF Record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Image Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read PDF Record": {
+      "main": [
+        [
+          {
+            "node": "Merge Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Image Record": {
+      "main": [
+        [
+          {
+            "node": "Merge Records",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Records": {
+      "main": [
+        [
+          {
+            "node": "Build Agent Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Agent Input": {
+      "main": [
+        [
+          {
+            "node": "Records Ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Records Ready?": {
+      "main": [
+        [
+          {
+            "node": "Wellness Summary Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wellness Summary Agent": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Wellness Summary Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Summary": {
+      "main": [
+        [
+          {
+            "node": "Passed Evaluation?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Passed Evaluation?": {
+      "main": [
+        [
+          {
+            "node": "Final Summary",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Revise Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Summary": {
+      "main": [
+        [
+          {
+            "node": "Find Existing Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Existing Summary": {
+      "main": [
+        [
+          {
+            "node": "Already Saved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already Saved?": {
+      "main": [
+        [
+          {
+            "node": "Saved?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Wellness Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Saved?": {
+      "main": [
+        [
+          {
+            "node": "Respond Summary",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Wellness Summary": {
+      "main": [
+        [
+          {
+            "node": "Saved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revise Summary": {
+      "main": [
+        [
+          {
+            "node": "Final Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6613cd5a-407c-4b7a-bcf8-06baa4b8b769",
+  "meta": {
+    "instanceId": "ecb1134c81ad871e5d0bdaa4d5142c098e8e8140cb58e189485977a95264246a"
+  },
+  "nodeGroups": [
+    {
+      "id": "32b63d07-a2ce-447c-b1fb-45fd855fa3fb",
+      "name": "Verify signed-in user",
+      "nodeIds": [
+        "7405d30a-84cb-444c-99fc-944a0d53efe5",
+        "8699124c-b543-4b8e-8d85-73c13eff4ae4",
+        "380ee24c-666a-45ba-b436-2618d89b6320"
+      ],
+      "description": "Checks the Supabase sign-in token from Lovable and confirms the user_id belongs to that user"
+    },
+    {
+      "id": "3ba4932a-5a17-4d39-9409-270611373726",
+      "name": "Collect saved records",
+      "nodeIds": [
+        "c734b360-96ce-4a5a-9a85-9969bb7cbd49",
+        "5f0fdc10-7ceb-4438-83a7-0911536a1c74",
+        "b374093f-7bc8-4520-b555-4ba612316e52",
+        "b62879e7-72b5-4a8c-8d40-c75bcc7a30ee",
+        "4cf94aaa-b9cd-439c-810a-7e73aa2924af",
+        "942a92de-8eb8-42dc-bb41-e0564be7c22e"
+      ],
+      "description": "Reads her profile, symptom log, check-ins, periods and quests, plus her most recent uploaded health reports"
+    },
+    {
+      "id": "edd02ada-e1f5-4fa9-a552-5e13cfc2b10d",
+      "name": "Read uploaded reports",
+      "nodeIds": [
+        "f86eaa1e-4001-420a-a9fe-a19d201f35f3",
+        "c569dd94-4d10-4b45-b944-a8ef48616a3b",
+        "1700b4b8-a73e-4ad1-b5f0-36211a6dc915",
+        "f69e3bb2-99d1-4d3c-b908-ca0d8c2ae1ab",
+        "82fb1182-159f-4f7c-884d-1642c9e0a30b",
+        "93ba876c-ece2-4d32-a7ba-942daa5c34a4",
+        "9ae3437d-102e-4a8a-9667-c519cd54860c",
+        "7e25f003-d7ae-45d6-b49e-1e16c3954541"
+      ],
+      "description": "Downloads each PDF or image from storage, pulls out the health facts, and packs everything for the coach"
+    },
+    {
+      "id": "8b005461-1733-4b61-afa3-a95239e2f9f8",
+      "name": "Produce vetted summary",
+      "nodeIds": [
+        "6e23ef71-300c-4e1e-9cfc-725fdd408da5",
+        "4730b265-3bc0-42d0-8770-63df2e1ca444",
+        "21df840d-acfd-40e5-aecf-5a45288087f8",
+        "ee0ea3a6-90fd-4b79-8494-544a1771cd28",
+        "d440b7f4-c221-40c8-ab75-f015b7cc35f5",
+        "8081e9af-b7c1-4fce-b75b-014c4e280927"
+      ],
+      "description": "Coach writes two paragraphs of lifestyle tips, an evaluator checks them (one rewrite if needed), then it is saved"
+    },
+    {
+      "id": "bdeccb75-79f8-4948-bf13-81690d0bc234",
+      "name": "Store wellness summary",
+      "nodeIds": [
+        "86677270-8cee-48dc-a56c-7c8054e7a058",
+        "6dc104f7-5ca0-42be-be5e-dbdf20927145",
+        "484a6288-dbec-4bd3-af9b-c973e5d02c9c",
+        "ab7fcff6-0f2e-426d-b4a8-620282d1947d"
+      ],
+      "description": "Reuses the row if this request was already saved, otherwise inserts it for the signed-in user and confirms the database stored it"
+    }
+  ],
+  "id": "J455CaCAbkyyCCrp",
+  "tags": []
+}
